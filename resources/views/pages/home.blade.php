@@ -41,7 +41,7 @@
              @mouseleave="paused = false">
 
             <!-- Slides Container -->
-            <div class="relative w-full h-[210px] sm:h-[300px] md:h-[380px] lg:h-[440px] overflow-hidden">
+            <div class="relative w-full h-[180px] sm:h-[300px] md:h-[380px] lg:h-[440px] overflow-hidden">
                 <template x-for="(slide, index) in slides" :key="slide.id || index">
                     <div x-show="activeSlide === index"
                          x-transition:enter="transition-opacity duration-700 ease-in-out"
@@ -57,22 +57,21 @@
                             <img :src="slide.image_url"
                                  :alt="slide.title"
                                  class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.01] block"
-                                 style="width: 100% !important; min-width: 100%;"
                                  loading="eager">
 
                             <!-- Floating Content Overlay across mobile, tablet & desktop -->
-                            <div class="absolute inset-0 z-20 flex flex-col justify-end p-4 sm:p-6 md:p-8 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none">
+                            <div class="absolute inset-0 z-20 flex flex-col justify-end p-3 sm:p-6 md:p-8 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none">
                                 <div class="max-w-xl space-y-1 sm:space-y-2 pointer-events-auto">
                                     <span x-show="slide.badge"
                                           x-text="slide.badge"
-                                          class="inline-block bg-emerald-500/95 text-white font-bold text-[10px] sm:text-xs px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs tracking-wide"></span>
+                                          class="inline-block bg-emerald-500/95 text-white font-bold text-[9px] sm:text-xs px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs tracking-wide"></span>
                                     <h2 x-text="slide.title"
-                                        class="text-sm sm:text-2xl md:text-3xl font-extrabold text-white font-heading drop-shadow-md leading-tight line-clamp-2"></h2>
+                                        class="text-xs sm:text-2xl md:text-3xl font-extrabold text-white font-heading drop-shadow-md leading-tight line-clamp-2"></h2>
                                     <p x-show="slide.subtitle"
                                        x-text="slide.subtitle"
                                        class="text-[11px] sm:text-xs md:text-sm text-slate-200 line-clamp-1 sm:line-clamp-2 drop-shadow-xs max-w-lg hidden sm:block"></p>
-                                    <div class="pt-1 sm:pt-1.5">
-                                        <span class="inline-flex items-center gap-1.5 bg-white text-slate-900 font-extrabold text-[10px] sm:text-xs px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full shadow-lg hover:bg-emerald-600 hover:text-white transition duration-200 border border-white/40">
+                                    <div class="pt-0.5 sm:pt-1.5">
+                                        <span class="inline-flex items-center gap-1.5 bg-white text-slate-900 font-extrabold text-[9px] sm:text-xs px-2.5 py-1 sm:px-5 sm:py-2.5 rounded-full shadow-lg hover:bg-emerald-600 hover:text-white transition duration-200 border border-white/40">
                                             <span x-text="slide.button_text"></span>
                                             <span>&rarr;</span>
                                         </span>
@@ -131,13 +130,13 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-6 justify-items-center">
+        <div class="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-4 lg:gap-6 justify-items-center">
             @foreach($categories as $category)
                 <a href="{{ route('categories.show', $category->slug) }}"
-                   class="group flex flex-col items-center text-center cursor-pointer transition-transform duration-200 hover:-translate-y-1 w-full max-w-[110px]">
+                   class="group flex flex-col items-center text-center cursor-pointer transition-transform duration-200 hover:-translate-y-1 w-full max-w-[80px] sm:max-w-[110px]">
                     
                     <!-- Round Circle Image Container -->
-                    <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-26 md:h-26 rounded-full border-2 border-emerald-500/40 group-hover:border-emerald-600 ring-4 ring-emerald-50 group-hover:ring-emerald-200/80 p-1 bg-white shadow-sm group-hover:shadow-xl transition-all duration-300 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
+                    <div class="w-16 h-16 sm:w-22 sm:h-22 md:w-24 md:h-24 rounded-full border-2 border-emerald-500/40 group-hover:border-emerald-600 ring-2 sm:ring-4 ring-emerald-50 group-hover:ring-emerald-200/80 p-0.5 sm:p-1 bg-white shadow-2xs group-hover:shadow-md transition-all duration-300 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
                         <img src="{{ $category->image_url }}"
                              alt="{{ $category->name }}"
                              class="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-500"
@@ -145,12 +144,12 @@
                     </div>
 
                     <!-- Category Name Underneath Circle -->
-                    <span class="text-xs sm:text-xs font-extrabold text-slate-800 mt-2 sm:mt-2.5 line-clamp-1 group-hover:text-emerald-700 transition font-heading text-center leading-tight">
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-800 mt-1.5 sm:mt-2 line-clamp-2 group-hover:text-emerald-700 transition font-heading text-center leading-tight">
                         {{ $category->name }}
                     </span>
                     
                     <!-- Products Count -->
-                    <span class="text-[10px] text-slate-400 font-medium mt-0.5">
+                    <span class="text-[9px] sm:text-[10px] text-slate-400 font-medium mt-0.5 hidden xs:inline sm:inline">
                         {{ $category->products_count }} items
                     </span>
                 </a>

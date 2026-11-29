@@ -1,42 +1,42 @@
 <!-- Trust Badges Strip -->
-<div class="bg-emerald-900 text-white border-t border-emerald-800/80 py-10 mt-16">
+<div class="bg-emerald-900 text-white border-t border-emerald-800/80 py-8 sm:py-10 mt-12 sm:mt-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-2xl flex-shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div class="flex items-center gap-3.5 bg-emerald-800/40 sm:bg-transparent p-3 sm:p-0 rounded-2xl border border-emerald-700/30 sm:border-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
                     📦
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h4 class="font-bold text-sm text-white font-heading">Live Arrival Guarantee</h4>
                     <p class="text-xs text-emerald-200/80 mt-0.5">Pure oxygen packed & temperature regulated</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-2xl flex-shrink-0">
+            <div class="flex items-center gap-3.5 bg-emerald-800/40 sm:bg-transparent p-3 sm:p-0 rounded-2xl border border-emerald-700/30 sm:border-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
                     🐠
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h4 class="font-bold text-sm text-white font-heading">100% Farm Bred & Quarantined</h4>
                     <p class="text-xs text-emerald-200/80 mt-0.5">Acclimatized, healthy & disease-free fish</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-2xl flex-shrink-0">
+            <div class="flex items-center gap-3.5 bg-emerald-800/40 sm:bg-transparent p-3 sm:p-0 rounded-2xl border border-emerald-700/30 sm:border-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
                     🔒
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h4 class="font-bold text-sm text-white font-heading">Safe & Secure Payments</h4>
                     <p class="text-xs text-emerald-200/80 mt-0.5">UPI, Cards, NetBanking & Cash on Delivery</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-2xl flex-shrink-0">
+            <div class="flex items-center gap-3.5 bg-emerald-800/40 sm:bg-transparent p-3 sm:p-0 rounded-2xl border border-emerald-700/30 sm:border-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-800/60 border border-emerald-700/50 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
                     💬
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h4 class="font-bold text-sm text-white font-heading">Specialist Fish Care Support</h4>
                     <p class="text-xs text-emerald-200/80 mt-0.5">Tank setup & water parameter advice</p>
                 </div>
@@ -132,11 +132,11 @@
         </div>
 
         <!-- Bottom Copyright & Payment Modes -->
-        <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center md:text-left">
             <p>&copy; {{ date('Y') }} N.K.D Aquatic Fish (Nilkumar Das). All rights reserved.</p>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-3">
                 <span class="text-[11px] font-semibold text-slate-400">Accepted Payment Modes:</span>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap justify-center">
                     <span class="px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-300 rounded font-semibold text-[10px]">UPI / GPay</span>
                     <span class="px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-300 rounded font-semibold text-[10px]">RuPay</span>
                     <span class="px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-300 rounded font-semibold text-[10px]">Visa / MC</span>

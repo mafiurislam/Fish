@@ -99,7 +99,7 @@
 
     <div class="fixed inset-0 overflow-hidden pointer-events-none">
         <div class="absolute inset-0 overflow-hidden">
-            <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+            <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-0 sm:pl-10">
                 
                 <div x-show="cartDrawerOpen"
                      x-transition:enter="transform transition ease-in-out duration-300"

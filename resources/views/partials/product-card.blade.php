@@ -9,7 +9,7 @@
     $hasVariants = $product->variants->count() > 1;
 @endphp
 
-<div class="bg-white rounded-2xl shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 p-2.5 sm:p-3.5 flex flex-col justify-between group relative"
+<div class="bg-white rounded-2xl shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 p-2 sm:p-3.5 flex flex-col justify-between group relative overflow-hidden max-w-full"
      x-data="{
          quantity: 1,
          selectedVariantId: {{ $initialVariantId }},

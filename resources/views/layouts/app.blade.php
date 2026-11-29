@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<html lang="en" class="h-full bg-slate-50 text-slate-800 overflow-x-hidden max-w-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -52,8 +52,9 @@
     </style>
     @stack('styles')
 </head>
-<body class="flex flex-col min-h-screen bg-slate-50 selection:bg-emerald-500 selection:text-white pb-16 lg:pb-0 overflow-x-hidden"
+<body class="flex flex-col min-h-screen bg-slate-50 selection:bg-emerald-500 selection:text-white pb-20 lg:pb-0 overflow-x-hidden max-w-full relative"
       x-data="{
+          mobileDrawerOpen: false,
           cartDrawerOpen: false,
           pincodeModalOpen: false,
           currentPincode: '{{ session('user_pincode', '560001') }}',
@@ -185,31 +186,31 @@
     @include('partials.footer')
 
     <!-- Mobile Bottom App Bar -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-2xl py-2 px-4">
-        <div class="flex items-center justify-around">
-            <a href="{{ route('home') }}" class="flex flex-col items-center text-xs {{ request()->routeIs('home') ? 'text-emerald-600 font-bold' : 'text-slate-500' }}">
-                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                <span>Home</span>
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-2xl py-1.5 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]">
+        <div class="flex items-center justify-around max-w-lg mx-auto">
+            <a href="{{ route('home') }}" class="flex flex-col items-center py-1 text-[11px] {{ request()->routeIs('home') ? 'text-emerald-600 font-extrabold' : 'text-slate-500 hover:text-slate-700' }}">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span>হোম</span>
             </a>
-            <a href="{{ route('categories.show', 'betta-fish') }}" class="flex flex-col items-center text-xs {{ request()->is('categories/betta-fish*') ? 'text-emerald-600 font-bold' : 'text-slate-500' }}">
-                <span class="text-lg leading-none mb-1">🐠</span>
-                <span>Bettas</span>
+            <a href="{{ route('products.index') }}" class="flex flex-col items-center py-1 text-[11px] {{ request()->routeIs('products.index') ? 'text-emerald-600 font-extrabold' : 'text-slate-500 hover:text-slate-700' }}">
+                <span class="text-base leading-none mb-0.5">🐟</span>
+                <span>সব মাছ</span>
             </a>
-            <a href="{{ route('products.offers') }}" class="flex flex-col items-center text-xs {{ request()->routeIs('products.offers') ? 'text-emerald-600 font-bold' : 'text-slate-500' }}">
-                <span class="text-lg leading-none mb-1">🔥</span>
-                <span>Offers</span>
+            <a href="{{ route('products.offers') }}" class="flex flex-col items-center py-1 text-[11px] {{ request()->routeIs('products.offers') ? 'text-rose-600 font-extrabold' : 'text-slate-500 hover:text-slate-700' }}">
+                <span class="text-base leading-none mb-0.5">🔥</span>
+                <span>অফার</span>
             </a>
-            <button @click="cartDrawerOpen = true" class="flex flex-col items-center text-xs text-slate-700 relative">
+            <button type="button" @click="cartDrawerOpen = true" class="flex flex-col items-center py-1 text-[11px] text-slate-700 relative cursor-pointer">
                 <div class="relative">
-                    <svg class="w-6 h-6 mb-1 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-1.5 -right-2 bg-emerald-600 text-white font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white"></span>
+                    <svg class="w-5 h-5 mb-0.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-1 -right-2 bg-amber-400 text-slate-950 font-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white animate-pulse"></span>
                 </div>
-                <span>Basket</span>
+                <span>বাস্কেট</span>
             </button>
-            <a href="{{ auth()->check() ? route('account.dashboard') : route('login') }}" class="flex flex-col items-center text-xs {{ request()->is('account*') ? 'text-emerald-600 font-bold' : 'text-slate-500' }}">
-                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                <span>{{ auth()->check() ? 'Account' : 'Login' }}</span>
-            </a>
+            <button type="button" @click="mobileDrawerOpen = true" class="flex flex-col items-center py-1 text-[11px] text-slate-600 hover:text-emerald-700 cursor-pointer">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span>মেনু</span>
+            </button>
         </div>
     </nav>
 
