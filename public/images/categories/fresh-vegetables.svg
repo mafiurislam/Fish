@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="grad-fresh-vegetables" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecfdf5" />
+      <stop offset="100%" stop-color="#d1fae5" />
+    </linearGradient>
+    <filter id="shadow-fresh-vegetables" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#059669" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="240" height="240" rx="32" fill="url(#grad-fresh-vegetables)" />
+  <circle cx="120" cy="100" r="54" fill="#ffffff" filter="url(#shadow-fresh-vegetables)" />
+  <text x="120" y="118" font-size="52" text-anchor="middle">🥦</text>
+  <text x="120" y="180" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">Fresh Vegetables</text>
+  <text x="120" y="200" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#059669" text-anchor="middle">Farm Fresh Daily</text>
+</svg>

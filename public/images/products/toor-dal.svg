@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+    <radialGradient id="grad-p-toor-dal" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#fffbeb" />
+    </radialGradient>
+    <filter id="p-shadow-toor-dal" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#d97706" flood-opacity="0.18" />
+    </filter>
+  </defs>
+  <rect width="360" height="360" rx="28" fill="url(#grad-p-toor-dal)" stroke="#e2e8f0" stroke-width="1.5" />
+  
+  <!-- Subtle circular backdrop -->
+  <circle cx="180" cy="155" r="95" fill="#d97706" opacity="0.08" />
+  <circle cx="180" cy="155" r="75" fill="#ffffff" filter="url(#p-shadow-toor-dal)" />
+  
+  <!-- Main Illustration Symbol -->
+  <text x="180" y="185" font-size="82" text-anchor="middle">🥣</text>
+  
+  <!-- Tag Pill -->
+  <rect x="30" y="28" width="110" height="28" rx="14" fill="#d97706" />
+  <text x="85" y="47" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Unpolished</text>
+
+  <!-- GramBazar Watermark / Verified Badge -->
+  <g transform="translate(290, 24)">
+    <circle cx="16" cy="16" r="16" fill="#10b981" opacity="0.15" />
+    <path d="M11 16l3.5 3.5 7.5-7.5" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Product Title & Unit -->
+  <rect x="20" y="272" width="320" height="68" rx="18" fill="#ffffff" fill-opacity="0.9" />
+  <text x="180" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">Tata Sampann Toor Dal</text>
+  <text x="180" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#d97706" text-anchor="middle">1kg Pack</text>
+</svg>

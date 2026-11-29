@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="grad-atta-rice-dal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fefce8" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+    <filter id="shadow-atta-rice-dal" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#ca8a04" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="240" height="240" rx="32" fill="url(#grad-atta-rice-dal)" />
+  <circle cx="120" cy="100" r="54" fill="#ffffff" filter="url(#shadow-atta-rice-dal)" />
+  <text x="120" y="118" font-size="52" text-anchor="middle">🌾</text>
+  <text x="120" y="180" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">Atta, Rice & Dal</text>
+  <text x="120" y="200" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#ca8a04" text-anchor="middle">Staples & Grains</text>
+</svg>

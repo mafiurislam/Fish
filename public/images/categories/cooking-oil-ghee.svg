@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="grad-cooking-oil-ghee" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+    <filter id="shadow-cooking-oil-ghee" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#d97706" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="240" height="240" rx="32" fill="url(#grad-cooking-oil-ghee)" />
+  <circle cx="120" cy="100" r="54" fill="#ffffff" filter="url(#shadow-cooking-oil-ghee)" />
+  <text x="120" y="118" font-size="52" text-anchor="middle">🛢️</text>
+  <text x="120" y="180" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">Cooking Oil & Ghee</text>
+  <text x="120" y="200" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#d97706" text-anchor="middle">Pure Desi Goodness</text>
+</svg>

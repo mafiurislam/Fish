@@ -1,0 +1,93 @@
+@extends('layouts.admin')
+
+@section('title', 'Edit Banner')
+@section('admin_title', 'Edit Banner: ' . $banner->title)
+
+@section('content')
+<div class="max-w-3xl space-y-6">
+    <div class="flex items-center justify-between">
+        <a href="{{ route('admin.banners.index') }}" class="text-xs text-slate-500 hover:text-emerald-700 flex items-center gap-1 font-bold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Back to Banners
+        </a>
+    </div>
+
+    <form action="{{ route('admin.banners.update', $banner) }}" method="POST" enctype="multipart/form-data" class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs space-y-6">
+        @csrf
+        @method('PUT')
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Banner Main Title *</label>
+                <input type="text" name="title" value="{{ old('title', $banner->title) }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
+                @error('title') <p class="text-rose-600 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Subtitle / Description</label>
+                <input type="text" name="subtitle" value="{{ old('subtitle', $banner->subtitle) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Highlight Badge</label>
+                <input type="text" name="badge" value="{{ old('badge', $banner->badge) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Placement Position *</label>
+                <select name="position" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 focus:outline-hidden">
+                    <option value="hero_slider" {{ old('position', $banner->position) === 'hero_slider' ? 'selected' : '' }}>Hero Carousel Slider (Homepage Top)</option>
+                    <option value="promo_strip" {{ old('position', $banner->position) === 'promo_strip' ? 'selected' : '' }}>Middle Promotional Banner Strip</option>
+                    <option value="featured_banner" {{ old('position', $banner->position) === 'featured_banner' ? 'selected' : '' }}>Featured Seasonal Banner</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Button Text *</label>
+                <input type="text" name="button_text" value="{{ old('button_text', $banner->button_text) }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Button URL / Link *</label>
+                <input type="text" name="button_link" value="{{ old('button_link', $banner->button_link) }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Background Gradient (Optional)</label>
+                <input type="text" name="bg_gradient" value="{{ old('bg_gradient', $banner->bg_gradient) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Display Sort Order</label>
+                <input type="number" name="sort_order" value="{{ old('sort_order', $banner->sort_order) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Banner Graphic</label>
+                @if($banner->image_url)
+                    <div class="mb-2">
+                        <img src="{{ $banner->image_url }}" class="h-20 rounded-xl object-cover border border-slate-200">
+                    </div>
+                @endif
+                <input type="file" name="image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', $banner->is_active) ? 'checked' : '' }} class="w-4 h-4 rounded-sm border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                    <span class="text-xs font-bold text-slate-700">Active & Displayed on Storefront</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <a href="{{ route('admin.banners.index') }}" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold transition text-xs">
+                Cancel
+            </a>
+            <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition text-xs">
+                Update Banner
+            </button>
+        </div>
+    </form>
+</div>
+@endsection

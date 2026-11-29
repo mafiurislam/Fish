@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="grad-fresh-fruits" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff7ed" />
+      <stop offset="100%" stop-color="#ffedd5" />
+    </linearGradient>
+    <filter id="shadow-fresh-fruits" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#ea580c" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="240" height="240" rx="32" fill="url(#grad-fresh-fruits)" />
+  <circle cx="120" cy="100" r="54" fill="#ffffff" filter="url(#shadow-fresh-fruits)" />
+  <text x="120" y="118" font-size="52" text-anchor="middle">🍎</text>
+  <text x="120" y="180" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">Fresh Fruits</text>
+  <text x="120" y="200" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#ea580c" text-anchor="middle">Juicy & Handpicked</text>
+</svg>
