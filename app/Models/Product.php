@@ -270,6 +270,9 @@ class Product extends Model
                 return $path;
             }
             $clean = ltrim($path, '/');
+            if (str_starts_with($clean, 'uploads/')) {
+                return asset($clean);
+            }
             if (file_exists(public_path($clean))) {
                 return asset($clean);
             }

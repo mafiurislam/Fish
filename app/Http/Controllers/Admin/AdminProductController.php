@@ -97,7 +97,10 @@ class AdminProductController extends Controller
 
         // Upload primary image
         if ($request->hasFile('primary_image')) {
-            $path = $request->file('primary_image')->store('products', 'public');
+            $file = $request->file('primary_image');
+            $filename = time() . '_prim_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/products'), $filename);
+            $path = 'uploads/products/' . $filename;
             ProductImage::create([
                 'product_id' => $product->id,
                 'image_path' => $path,
@@ -110,7 +113,9 @@ class AdminProductController extends Controller
         // Upload gallery images
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $path = $file->store('products', 'public');
+                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('uploads/products'), $filename);
+                $path = 'uploads/products/' . $filename;
                 ProductImage::create([
                     'product_id' => $product->id,
                     'image_path' => $path,
@@ -205,7 +210,10 @@ class AdminProductController extends Controller
 
         // Upload new primary image if provided
         if ($request->hasFile('primary_image')) {
-            $path = $request->file('primary_image')->store('products', 'public');
+            $file = $request->file('primary_image');
+            $filename = time() . '_prim_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/products'), $filename);
+            $path = 'uploads/products/' . $filename;
             // Unset old primary
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
             ProductImage::create([
@@ -220,7 +228,9 @@ class AdminProductController extends Controller
         // Upload gallery images
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $path = $file->store('products', 'public');
+                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('uploads/products'), $filename);
+                $path = 'uploads/products/' . $filename;
                 ProductImage::create([
                     'product_id' => $product->id,
                     'image_path' => $path,

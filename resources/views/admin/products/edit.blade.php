@@ -19,7 +19,11 @@
         </a>
     </div>
 
-    <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6 text-xs">
+    <form action="{{ route('admin.products.update', $product->id) }}" 
+          method="POST" 
+          enctype="multipart/form-data" 
+          x-data="{ isLoose: {{ $product->is_loose_weight ? 'true' : 'false' }}, newPrimaryPreview: null }"
+          class="space-y-6 text-xs">
         @csrf
         @method('PUT')
 
@@ -184,13 +188,29 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Replace Primary Photo</label>
-                    <input type="file" name="primary_image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-600 file:bg-emerald-600 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <label class="block font-bold text-slate-800 mb-1">প্রাইমারি ছবি পরিবর্তন করুন (সরাসরি আপলোড)</label>
+                    <input type="file" 
+                           name="primary_image" 
+                           accept="image/*" 
+                           @change="const f = $event.target.files[0]; if (f) newPrimaryPreview = URL.createObjectURL(f)"
+                           class="w-full bg-white border border-slate-200 rounded-xl p-2 text-slate-600 file:bg-emerald-600 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1 cursor-pointer">
+                    <p class="text-[10px] text-slate-400 mt-1">সরাসরি কম্পিউটার/মোবাইল থেকে নতুন ছবি আপলোড করুন</p>
+                    <template x-if="newPrimaryPreview">
+                        <div class="mt-2 flex items-center gap-2">
+                            <img :src="newPrimaryPreview" class="w-16 h-16 rounded-xl object-contain border border-emerald-500 p-1 bg-white">
+                            <span class="text-[11px] font-bold text-emerald-700">নতুন ছবির প্রিভিউ</span>
+                        </div>
+                    </template>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Add More Gallery Photos</label>
-                    <input type="file" name="gallery_images[]" multiple accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-600 file:bg-slate-200 file:text-slate-800 file:border-0 file:rounded-lg file:px-3 file:py-1">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <label class="block font-bold text-slate-800 mb-1">আরো অতিরিক্ত গ্যালারি ছবি যোগ করুন</label>
+                    <input type="file" 
+                           name="gallery_images[]" 
+                           multiple 
+                           accept="image/*" 
+                           class="w-full bg-white border border-slate-200 rounded-xl p-2 text-slate-600 file:bg-slate-700 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1 cursor-pointer">
+                    <p class="text-[10px] text-slate-400 mt-1">একসাথে একাধিক ছবি নির্বাচন করে আপলোড করতে পারেন</p>
                 </div>
             </div>
         </div>

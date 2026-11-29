@@ -43,15 +43,28 @@
                 <input type="number" name="sort_order" value="{{ old('sort_order', $category->sort_order) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Category Image / Banner</label>
-                @if($category->image_url)
-                    <div class="mb-2 flex items-center gap-2">
-                        <img src="{{ $category->image_url }}" class="w-12 h-12 rounded-lg object-cover border border-slate-200">
-                        <span class="text-[11px] text-slate-500">Current visual</span>
+            <!-- Direct Category Image Upload with Circular Preview -->
+            <div class="md:col-span-2 p-4 bg-slate-50 rounded-2xl border border-slate-200" x-data="{ catPreview: '{{ $category->image_url }}' }">
+                <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+                    ক্যাটাগরি ছবি (সরাসরি নতুন ছবি আপলোড করুন)
+                </label>
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <!-- Circular Live Preview -->
+                    <div class="w-24 h-24 rounded-full border-2 border-emerald-500 ring-4 ring-emerald-100 bg-white p-1 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-md">
+                        <img :src="catPreview" class="w-full h-full object-cover rounded-full" onerror="this.src='/images/placeholders/grocery-default.svg'">
                     </div>
-                @endif
-                <input type="file" name="image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
+
+                    <div class="flex-1 w-full">
+                        <input type="file" 
+                               name="image" 
+                               accept="image/*" 
+                               @change="const file = $event.target.files[0]; if (file) catPreview = URL.createObjectURL(file)"
+                               class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer shadow-2xs">
+                        <p class="text-[11px] text-slate-500 mt-1.5">
+                            💡 ওয়েবসাইটে এই ছবিটি গোল রাউন্ড সার্কেলে (Circular Round Icon) প্রদর্শিত হবে। কোনো লিঙ্ক লাগবে না, সরাসরি কম্পিউটার বা মোবাইল থেকে ছবি সিলেক্ট করুন।
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <div class="md:col-span-2">

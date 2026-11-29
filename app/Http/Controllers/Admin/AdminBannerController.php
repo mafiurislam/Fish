@@ -58,7 +58,10 @@ class AdminBannerController extends Controller
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         if ($request->hasFile('image')) {
-            $validated['image_path'] = $request->file('image')->store('banners', 'public');
+            $file = $request->file('image');
+            $filename = time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/banners'), $filename);
+            $validated['image_path'] = 'uploads/banners/' . $filename;
         }
 
         $banner = Banner::create($validated);
@@ -91,7 +94,10 @@ class AdminBannerController extends Controller
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         if ($request->hasFile('image')) {
-            $validated['image_path'] = $request->file('image')->store('banners', 'public');
+            $file = $request->file('image');
+            $filename = time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/banners'), $filename);
+            $validated['image_path'] = 'uploads/banners/' . $filename;
         }
 
         $banner->update($validated);

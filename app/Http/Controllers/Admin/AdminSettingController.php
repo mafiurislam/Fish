@@ -60,14 +60,18 @@ class AdminSettingController extends Controller
 
         // Handle Logo Upload
         if ($request->hasFile('store_logo')) {
-            $logoPath = $request->file('store_logo')->store('branding', 'public');
-            StoreSetting::set('store_logo', '/storage/' . $logoPath, 'branding');
+            $file = $request->file('store_logo');
+            $filename = time() . '_logo_' . \Illuminate\Support\Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/branding'), $filename);
+            StoreSetting::set('store_logo', '/uploads/branding/' . $filename, 'branding');
         }
 
         // Handle Favicon Upload
         if ($request->hasFile('store_favicon')) {
-            $faviconPath = $request->file('store_favicon')->store('branding', 'public');
-            StoreSetting::set('store_favicon', '/storage/' . $faviconPath, 'branding');
+            $file = $request->file('store_favicon');
+            $filename = time() . '_fav_' . \Illuminate\Support\Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/branding'), $filename);
+            StoreSetting::set('store_favicon', '/uploads/branding/' . $filename, 'branding');
         }
 
         // Handle booleans that might not be sent when unchecked

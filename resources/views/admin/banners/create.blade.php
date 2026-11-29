@@ -61,9 +61,30 @@
                 <input type="number" name="sort_order" value="{{ old('sort_order', 0) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
             </div>
 
-            <div class="md:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Custom Banner Graphic (Recommended: 1200x450px)</label>
-                <input type="file" name="image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
+            <div class="md:col-span-2 p-4 bg-slate-50 rounded-2xl border border-slate-200" x-data="{ bannerPreview: null }">
+                <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+                    ব্যানার ইমেজ (সরাসরি ছবি আপলোড করুন) *
+                </label>
+                <div class="space-y-3">
+                    <input type="file" 
+                           name="image" 
+                           accept="image/*" 
+                           required
+                           @change="const f = $event.target.files[0]; if (f) bannerPreview = URL.createObjectURL(f)"
+                           class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer shadow-2xs">
+                    <p class="text-[11px] text-slate-500">
+                        💡 কোনো ইমেজ লিঙ্ক বা ইউআরএল দিতে হবে না। সরাসরি আপনার কম্পিউটার বা ফোন থেকে ব্যানার ছবি সিলেক্ট করুন (রীতিমতো 1200x450 বা ল্যান্ডস্কেপ ফরম্যাট)।
+                    </p>
+
+                    <template x-if="bannerPreview">
+                        <div class="mt-3">
+                            <span class="text-[11px] font-bold text-emerald-700 block mb-1">ব্যানার লাইভ প্রিভিউ:</span>
+                            <div class="w-full h-44 rounded-2xl overflow-hidden border border-emerald-400 bg-slate-900 shadow-md">
+                                <img :src="bannerPreview" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </template>
+                </div>
             </div>
 
             <div class="md:col-span-2">

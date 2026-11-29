@@ -32,24 +32,32 @@
                     <input type="text" name="store_tagline" value="{{ $settings['store_tagline'] ?? 'Live Ornamental Fish & Aquarium Store' }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
                 </div>
 
-                <!-- Logo Upload & Preview -->
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1.5">Website Logo</label>
+                <!-- Logo Upload & Live Preview -->
+                <div x-data="{ logoPreview: '{{ $settings['store_logo'] ?? '/images/nkd-logo.jpg' }}' }">
+                    <label class="block font-bold text-slate-800 mb-1.5">Website Logo (সরাসরি ছবি আপলোড)</label>
                     <div class="flex items-center gap-3">
-                        <img src="{{ $settings['store_logo'] ?? '/images/nkd-logo.jpg' }}" alt="Logo" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-2xs flex-shrink-0 bg-slate-50">
-                        <input type="file" name="store_logo" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
+                        <img :src="logoPreview" alt="Logo" class="w-12 h-12 rounded-xl object-cover border border-emerald-500 shadow-2xs flex-shrink-0 bg-white p-0.5">
+                        <input type="file" 
+                               name="store_logo" 
+                               accept="image/*" 
+                               @change="const f = $event.target.files[0]; if (f) logoPreview = URL.createObjectURL(f)"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
                     </div>
-                    <p class="text-[10px] text-slate-400 mt-1">Recommended: Square format JPG/PNG/WEBP.</p>
+                    <p class="text-[10px] text-slate-500 mt-1">সরাসরি লোগো ইমেজ ফাইল সিলেক্ট করুন (কোনো লিঙ্ক লাগবে না)।</p>
                 </div>
 
-                <!-- Favicon Upload & Preview -->
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1.5">Website Favicon</label>
+                <!-- Favicon Upload & Live Preview -->
+                <div x-data="{ favPreview: '{{ $settings['store_favicon'] ?? '/images/nkd-logo.jpg' }}' }">
+                    <label class="block font-bold text-slate-800 mb-1.5">Website Favicon (সরাসরি ফেভিকন আপলোড)</label>
                     <div class="flex items-center gap-3">
-                        <img src="{{ $settings['store_favicon'] ?? '/images/nkd-logo.jpg' }}" alt="Favicon" class="w-8 h-8 rounded-lg object-cover border border-slate-200 shadow-2xs flex-shrink-0 bg-slate-50">
-                        <input type="file" name="store_favicon" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-white cursor-pointer">
+                        <img :src="favPreview" alt="Favicon" class="w-8 h-8 rounded-lg object-cover border border-slate-300 shadow-2xs flex-shrink-0 bg-white p-0.5">
+                        <input type="file" 
+                               name="store_favicon" 
+                               accept="image/*" 
+                               @change="const f = $event.target.files[0]; if (f) favPreview = URL.createObjectURL(f)"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-white cursor-pointer">
                     </div>
-                    <p class="text-[10px] text-slate-400 mt-1">Shows in browser tab (16x16 or 32x32px).</p>
+                    <p class="text-[10px] text-slate-500 mt-1">ব্রাউজার ট্যাবে দেখানোর জন্য ফেভিকন ফাইল সিলেক্ট করুন।</p>
                 </div>
             </div>
         </div>

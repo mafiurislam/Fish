@@ -48,6 +48,10 @@ class Banner extends Model
             return $path;
         }
 
+        if (str_starts_with($path, 'uploads/') || str_starts_with($path, '/uploads/')) {
+            return asset(ltrim($path, '/'));
+        }
+
         if (str_starts_with($path, 'images/')) {
             return asset($path);
         }

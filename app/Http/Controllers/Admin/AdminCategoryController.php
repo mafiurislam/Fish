@@ -39,7 +39,10 @@ class AdminCategoryController extends Controller
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('categories', 'public');
+            $file = $request->file('image');
+            $filename = time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/categories'), $filename);
+            $validated['image'] = 'uploads/categories/' . $filename;
         }
 
         $category = Category::create($validated);
@@ -70,7 +73,10 @@ class AdminCategoryController extends Controller
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('categories', 'public');
+            $file = $request->file('image');
+            $filename = time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/categories'), $filename);
+            $validated['image'] = 'uploads/categories/' . $filename;
         }
 
         $category->update($validated);

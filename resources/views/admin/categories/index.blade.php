@@ -35,11 +35,11 @@
                     @forelse($categories as $cat)
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-3.5 px-4">
-                                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200 text-xl flex-shrink-0">
+                                <div class="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden border-2 border-emerald-500/80 shadow-xs text-xl flex-shrink-0 p-0.5">
                                     @if($cat->image_url)
-                                        <img src="{{ $cat->image_url }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/images/nkd-logo.jpg';">
+                                        <img src="{{ $cat->image_url }}" class="w-full h-full object-cover rounded-full" onerror="this.onerror=null; this.src='/images/nkd-logo.jpg';">
                                     @else
-                                        <span>{{ $cat->icon ?? '🐟' }}</span>
+                                        <span>{{ $cat->icon ?? '🐠' }}</span>
                                     @endif
                                 </div>
                             </td>

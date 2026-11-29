@@ -116,32 +116,40 @@
         </div>
     </section>
 
-    <!-- Category Icons Grid (Aquatic Fish Categories) -->
+    <!-- Category Circular Icons Grid (Round Circles with Name Underneath) -->
     <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-3 sm:mb-5">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
             <div>
-                <span class="text-[10px] sm:text-xs font-bold text-emerald-600 uppercase tracking-wider">Explore Aquatics</span>
+                <span class="text-[10px] sm:text-xs font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-1">
+                    <span>✨</span> <span>Explore Categories</span>
+                </span>
                 <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 font-heading">Shop By Category</h2>
             </div>
-            <a href="{{ route('products.index') }}" class="text-emerald-700 hover:text-emerald-800 text-xs font-bold flex items-center gap-1 hover:underline">
-                <span>View All</span>
+            <a href="{{ route('products.index') }}" class="text-emerald-700 hover:text-emerald-800 text-xs font-bold flex items-center gap-1 hover:underline bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200/60 transition">
+                <span>View All Fish</span>
                 <span>&rarr;</span>
             </a>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-4">
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-6 justify-items-center">
             @foreach($categories as $category)
                 <a href="{{ route('categories.show', $category->slug) }}"
-                   class="group bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-3 sm:p-3.5 flex flex-col items-center text-center hover:shadow-xl hover:border-emerald-300 transition-all duration-300">
-                    <div class="w-full max-w-[124px] aspect-square sm:w-20 sm:h-20 sm:max-w-none lg:w-22 lg:h-22 rounded-2xl bg-slate-50 p-1.5 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 border border-slate-100 shadow-xs overflow-hidden">
+                   class="group flex flex-col items-center text-center cursor-pointer transition-transform duration-200 hover:-translate-y-1 w-full max-w-[110px]">
+                    
+                    <!-- Round Circle Image Container -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-26 md:h-26 rounded-full border-2 border-emerald-500/40 group-hover:border-emerald-600 ring-4 ring-emerald-50 group-hover:ring-emerald-200/80 p-1 bg-white shadow-sm group-hover:shadow-xl transition-all duration-300 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
                         <img src="{{ $category->image_url }}"
                              alt="{{ $category->name }}"
-                             class="w-full h-full object-cover rounded-xl"
+                             class="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-500"
                              onerror="this.onerror=null; this.src='{{ asset('images/placeholders/grocery-default.svg') }}';">
                     </div>
-                    <span class="text-xs sm:text-xs font-bold text-slate-800 mt-2 sm:mt-2.5 line-clamp-1 group-hover:text-emerald-600 transition font-heading">
+
+                    <!-- Category Name Underneath Circle -->
+                    <span class="text-xs sm:text-xs font-extrabold text-slate-800 mt-2 sm:mt-2.5 line-clamp-1 group-hover:text-emerald-700 transition font-heading text-center leading-tight">
                         {{ $category->name }}
                     </span>
+                    
+                    <!-- Products Count -->
                     <span class="text-[10px] text-slate-400 font-medium mt-0.5">
                         {{ $category->products_count }} items
                     </span>
