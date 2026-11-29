@@ -43,13 +43,13 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Button Text *</label>
-                <input type="text" name="button_text" value="{{ old('button_text', $banner->button_text) }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Button Text (Optional)</label>
+                <input type="text" name="button_text" value="{{ old('button_text', $banner->button_text) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Button URL / Link *</label>
-                <input type="text" name="button_link" value="{{ old('button_link', $banner->button_link) }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Button URL / Link (Optional)</label>
+                <input type="text" name="button_link" value="{{ old('button_link', $banner->button_link) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-hidden">
             </div>
 
             <div>

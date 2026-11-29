@@ -7,7 +7,7 @@
 
     <!-- Hero Banner Slider -->
     <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 pt-2 sm:pt-6">
-        <div class="relative overflow-hidden rounded-3xl shadow-xl border border-slate-200/80 bg-slate-950 group"
+        <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/80 bg-slate-950 group"
              x-data="{
                  activeSlide: 0,
                  paused: false,
@@ -18,9 +18,6 @@
                          'subtitle' => $b->subtitle,
                          'badge' => $b->badge,
                          'image_url' => $b->image_url,
-                         'button_text' => $b->button_text ?: 'Shop Now',
-                         'button_link' => $b->button_link ?: '/products',
-                         'bg_gradient' => $b->bg_gradient ?? 'from-emerald-800 to-teal-950',
                      ];
                  })) }},
                  next() {
@@ -34,7 +31,7 @@
                          if (!this.paused && this.slides.length > 1) {
                              this.next();
                          }
-                     }, 5000);
+                     }, 4500);
                  }
              }"
              @mouseenter="paused = true"
@@ -50,18 +47,20 @@
                          x-transition:leave="transition-opacity duration-500 ease-in-out absolute inset-0"
                          x-transition:leave-start="opacity-100 scale-100"
                          x-transition:leave-end="opacity-0 scale-[0.99]"
-                         class="absolute inset-0 w-full h-full">
+                         class="absolute inset-0 w-full h-full select-none">
 
-                        <a :href="slide.button_link" class="block w-full h-full relative overflow-hidden focus:outline-none">
+                        <!-- Non-clickable Static Banner Container (Does NOT navigate or redirect anywhere) -->
+                        <div class="w-full h-full relative overflow-hidden select-none">
                             <!-- Full-Width Responsive Banner Image -->
                             <img :src="slide.image_url"
                                  :alt="slide.title"
-                                 class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.01] block"
+                                 class="w-full h-full object-cover object-center block select-none pointer-events-none"
                                  loading="eager">
 
-                            <!-- Floating Content Overlay across mobile, tablet & desktop -->
-                            <div class="absolute inset-0 z-20 flex flex-col justify-end p-3 sm:p-6 md:p-8 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none">
-                                <div class="max-w-xl space-y-1 sm:space-y-2 pointer-events-auto">
+                            <!-- Subtle Floating Content Overlay (Title & Subtitle if present) -->
+                            <div x-show="slide.title || slide.badge" 
+                                 class="absolute inset-0 z-20 flex flex-col justify-end p-3 sm:p-6 md:p-8 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none">
+                                <div class="max-w-xl space-y-1 sm:space-y-1.5 pointer-events-auto">
                                     <span x-show="slide.badge"
                                           x-text="slide.badge"
                                           class="inline-block bg-emerald-500/95 text-white font-bold text-[9px] sm:text-xs px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs tracking-wide"></span>
@@ -70,45 +69,39 @@
                                     <p x-show="slide.subtitle"
                                        x-text="slide.subtitle"
                                        class="text-[11px] sm:text-xs md:text-sm text-slate-200 line-clamp-1 sm:line-clamp-2 drop-shadow-xs max-w-lg hidden sm:block"></p>
-                                    <div class="pt-0.5 sm:pt-1.5">
-                                        <span class="inline-flex items-center gap-1.5 bg-white text-slate-900 font-extrabold text-[9px] sm:text-xs px-2.5 py-1 sm:px-5 sm:py-2.5 rounded-full shadow-lg hover:bg-emerald-600 hover:text-white transition duration-200 border border-white/40">
-                                            <span x-text="slide.button_text"></span>
-                                            <span>&rarr;</span>
-                                        </span>
-                                    </div>
                                 </div>
                             </div>
-                        </a>
+                        </div>
                     </div>
                 </template>
             </div>
 
-            <!-- Previous / Next Controls -->
+            <!-- Always-Visible Left & Right Navigation Arrow Buttons -->
             <button type="button"
                     @click="prev()"
                     aria-label="Previous banner"
-                    class="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-lg cursor-pointer">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-black/50 hover:bg-black/80 active:scale-95 text-white backdrop-blur-md border border-white/30 flex items-center justify-center transition-all duration-200 shadow-xl cursor-pointer">
+                <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                 </svg>
             </button>
             <button type="button"
                     @click="next()"
                     aria-label="Next banner"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-lg cursor-pointer">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-black/50 hover:bg-black/80 active:scale-95 text-white backdrop-blur-md border border-white/30 flex items-center justify-center transition-all duration-200 shadow-xl cursor-pointer">
+                <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                 </svg>
             </button>
 
-            <!-- Slide Dots -->
-            <div class="absolute bottom-3 sm:bottom-4 left-0 right-0 flex justify-center items-center gap-2 z-30">
+            <!-- Slide Indicator Dots -->
+            <div class="absolute bottom-2.5 sm:bottom-4 left-0 right-0 flex justify-center items-center gap-1.5 sm:gap-2 z-30">
                 <template x-for="(slide, index) in slides" :key="'dot-' + index">
                     <button type="button"
                             @click="activeSlide = index"
                             :aria-label="'Go to slide ' + (index + 1)"
-                            class="h-2 rounded-full transition-all duration-300 cursor-pointer shadow-xs"
-                            :class="activeSlide === index ? 'w-8 bg-emerald-400' : 'w-2.5 bg-white/50 hover:bg-white/80'"></button>
+                            class="h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer shadow-xs"
+                            :class="activeSlide === index ? 'w-6 sm:w-8 bg-emerald-400' : 'w-2 sm:w-2.5 bg-white/60 hover:bg-white/90'"></button>
                 </template>
             </div>
 
