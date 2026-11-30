@@ -283,7 +283,11 @@
                         window.refreshCartDrawer();
                     }
                 } else {
-                    alert(data.message || 'Could not add product to cart.');
+                    if (window.showNotificationToast) {
+                        window.showNotificationToast(data.message || 'Could not add product to cart.', 'warning');
+                    } else {
+                        alert(data.message || 'Could not add product to cart.');
+                    }
                 }
             })
             .catch(err => {

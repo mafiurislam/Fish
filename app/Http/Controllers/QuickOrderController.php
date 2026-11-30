@@ -115,6 +115,17 @@ class QuickOrderController extends Controller
         }
 
         $product = Product::with('variants')->findOrFail($validated['product_id']);
+        $minOrder = (int) max(1, $product->min_order_quantity ?? 1);
+        $maxOrder = (int) max($minOrder, $product->max_order_quantity ?? 20);
+        if ($quantity < $minOrder) {
+            $quantity = $minOrder;
+        }
+        if ($quantity > $maxOrder) {
+            return response()->json([
+                'success' => false,
+                'message' => "এই প্রোডাক্টটি সর্বোচ্চ {$maxOrder} টি পর্যন্ত অর্ডার করা যাবে।",
+            ], 422);
+        }
         $variant = null;
         if (!empty($validated['variant_id'])) {
             $variant = ProductVariant::find($validated['variant_id']);
@@ -211,7 +222,15 @@ class QuickOrderController extends Controller
 
         $product = Product::with('variants')->findOrFail($validated['product_id']);
         $variant = !empty($validated['variant_id']) ? ProductVariant::find($validated['variant_id']) : null;
-        $quantity = (int) ($validated['quantity'] ?? 1);
+        $minOrder = (int) max(1, $product->min_order_quantity ?? 1);
+        $maxOrder = (int) max($minOrder, $product->max_order_quantity ?? 20);
+        $quantity = (int) ($validated['quantity'] ?? $minOrder);
+        if ($quantity < $minOrder) {
+            $quantity = $minOrder;
+        }
+        if ($quantity > $maxOrder) {
+            $quantity = $maxOrder;
+        }
 
         $unitPrice = $variant ? (float)$variant->price : (float)$product->base_price;
         $unitLabel = $variant ? $variant->unit_label : $product->base_unit;

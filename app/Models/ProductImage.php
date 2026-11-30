@@ -22,9 +22,31 @@ class ProductImage extends Model
         'sort_order' => 'integer',
     ];
 
+    protected $appends = [
+        'url',
+        'is_video',
+        'media_type',
+    ];
+
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function getIsVideoAttribute(): bool
+    {
+        $path = strtolower($this->image_path ?? '');
+        foreach (['.mp4', '.webm', '.ogg', '.mov', '.m4v', '.avi', '.mkv'] as $ext) {
+            if (str_ends_with($path, $ext)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function getMediaTypeAttribute(): string
+    {
+        return $this->is_video ? 'video' : 'image';
     }
 
     public function getUrlAttribute(): string
@@ -46,9 +68,11 @@ class ProductImage extends Model
         if (file_exists(public_path('storage/' . $clean))) {
             return asset('storage/' . $clean);
         }
-        $alt = str_ends_with($clean, '.svg') ? str_replace('.svg', '.jpg', $clean) : str_replace('.jpg', '.svg', $clean);
-        if (file_exists(public_path($alt))) {
-            return asset($alt);
+        if (!$this->is_video) {
+            $alt = str_ends_with($clean, '.svg') ? str_replace('.svg', '.jpg', $clean) : str_replace('.jpg', '.svg', $clean);
+            if (file_exists(public_path($alt))) {
+                return asset($alt);
+            }
         }
         return asset('images/placeholders/grocery-default.svg');
     }

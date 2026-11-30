@@ -33,6 +33,16 @@ class CartService
             return ['success' => false, 'message' => 'Product is not available.'];
         }
 
+        $minOrder = (float) max(1, $product->min_order_quantity ?? 1);
+        $maxOrder = (float) max($minOrder, $product->max_order_quantity ?? 20);
+
+        if ($quantity < $minOrder) {
+            $quantity = $minOrder;
+        }
+        if ($quantity > $maxOrder) {
+            return ['success' => false, 'message' => "সর্বোচ্চ {$maxOrder} টি অর্ডার করা যাবে (Maximum order limit is {$maxOrder})."];
+        }
+
         // Validate stock
         if (!$product->hasStock($quantity, $variantId, $weightKg)) {
             return ['success' => false, 'message' => 'Sorry, requested quantity exceeds available stock.'];
@@ -50,6 +60,9 @@ class CartService
 
         if ($existing) {
             $newQty = $existing->quantity + $quantity;
+            if ($newQty > $maxOrder) {
+                return ['success' => false, 'message' => "সর্বোচ্চ {$maxOrder} টি অর্ডার করা যাবে (Maximum order limit is {$maxOrder})."];
+            }
             if (!$product->hasStock($newQty, $variantId, $weightKg)) {
                 return ['success' => false, 'message' => 'Cannot add more. Exceeds available stock.'];
             }
@@ -83,6 +96,16 @@ class CartService
         if ($quantity <= 0) {
             $item->delete();
             return ['success' => true, 'message' => 'Item removed from cart.', 'summary' => $this->getSummary()];
+        }
+
+        $minOrder = (float) max(1, $item->product->min_order_quantity ?? 1);
+        $maxOrder = (float) max($minOrder, $item->product->max_order_quantity ?? 20);
+
+        if ($quantity < $minOrder) {
+            return ['success' => false, 'message' => "সর্বনিম্ন {$minOrder} টি অর্ডার করতে হবে (Minimum order quantity is {$minOrder})."];
+        }
+        if ($quantity > $maxOrder) {
+            return ['success' => false, 'message' => "সর্বোচ্চ {$maxOrder} টি অর্ডার করা যাবে (Maximum order quantity is {$maxOrder})."];
         }
 
         if (!$item->product->hasStock($quantity, $item->variant_id, $item->weight_kg)) {

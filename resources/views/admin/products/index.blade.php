@@ -1,129 +1,195 @@
 @extends('layouts.admin')
 
 @section('title', 'Manage Products')
-@section('admin_title', 'Products')
+@section('admin_title', 'প্রোডাক্ট লিস্ট (Products)')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-5">
 
     <!-- Action Bar & Filter Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div class="flex items-center gap-2">
-            <a href="{{ route('admin.products.create') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1.5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.products.create') }}" class="flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                Add New Product
+                <span>+ নতুন প্রোডাক্ট আপলোড</span>
             </a>
-            <a href="{{ route('admin.products.import.view') }}" class="bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-2xs transition">
-                📥 Bulk CSV Import
+            <a href="{{ route('admin.products.import.view') }}" class="bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 transition">
+                📥 CSV
             </a>
-            <a href="{{ route('admin.products.export.csv') }}" class="bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-2xs transition">
-                📤 Export CSV
+            <a href="{{ route('admin.products.export.csv') }}" class="bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 transition">
+                📤 Export
             </a>
         </div>
 
         <!-- Search & Filter Form -->
-        <form action="{{ route('admin.products.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
-            <div class="relative">
+        <form action="{{ route('admin.products.index') }}" method="GET" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <div class="relative col-span-2 sm:col-span-1">
                 <input type="text"
                        name="search"
                        value="{{ request('search') }}"
-                       placeholder="Search name, SKU..."
-                       class="bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
+                       placeholder="প্রোডাক্ট খুঁজুন..."
+                       class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
                 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
             
-            <select name="category_id" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-hidden">
-                <option value="">All Categories</option>
+            <select name="category_id" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-hidden">
+                <option value="">সব ক্যাটাগরি</option>
                 @foreach($categories as $cat)
                     <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                 @endforeach
             </select>
 
-            <select name="stock_status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-hidden">
-                <option value="">All Stock</option>
+            <select name="stock_status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-hidden">
+                <option value="">সব স্টক</option>
                 <option value="low" {{ request('stock_status') === 'low' ? 'selected' : '' }}>Low Stock</option>
                 <option value="out" {{ request('stock_status') === 'out' ? 'selected' : '' }}>Out of Stock</option>
             </select>
         </form>
     </div>
 
-    <!-- Products Table -->
-    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+    <!-- Mobile Card View (Visible on mobile devices for effortless product management) -->
+    <div class="grid grid-cols-1 gap-3 md:hidden">
+        @forelse($products as $prod)
+            @php
+                $primaryMedia = $prod->images->firstWhere('is_primary', true) ?? $prod->images->first();
+                $isVideo = $primaryMedia && $primaryMedia->is_video;
+            @endphp
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-xs space-y-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0 flex items-center justify-center relative">
+                        @if($isVideo)
+                            <video src="{{ $primaryMedia->url }}" class="w-full h-full object-cover" muted playsinline></video>
+                            <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[8px] font-bold px-1 py-0.2 rounded">▶ VIDEO</span>
+                        @else
+                            <img src="{{ $prod->main_image_url }}" alt="{{ $prod->name }}" onerror="this.onerror=null;this.src='/images/nkd-logo.jpg';" class="w-full h-full object-cover">
+                        @endif
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <a href="{{ route('admin.products.edit', $prod->id) }}" class="font-extrabold text-sm text-slate-900 hover:text-emerald-600 truncate block">
+                                {{ $prod->name }}
+                            </a>
+                            <form action="{{ route('admin.products.toggle-active', $prod->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $prod->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200' }}">
+                                    {{ $prod->is_active ? 'Active' : 'Off' }}
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+                            <span class="font-black text-emerald-700 text-sm">₹{{ number_format($prod->base_price, 2) }}</span>
+                            <span class="text-slate-300">•</span>
+                            <span class="font-bold {{ $prod->stock_quantity <= 0 ? 'text-rose-600' : 'text-slate-700' }}">
+                                স্টক: {{ (float)$prod->stock_quantity }}
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] text-slate-500">
+                            <span class="bg-slate-100 px-2 py-0.5 rounded-md font-semibold">
+                                Min: {{ (float)($prod->min_order_quantity ?? 1) }} | Max: {{ (float)($prod->max_order_quantity ?? 20) }}
+                            </span>
+                            <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold">
+                                📷 {{ $prod->images->count() }} মিডিয়া
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    <a href="{{ route('products.show', $prod->slug) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                        🌐 দেখুন
+                    </a>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('admin.products.edit', $prod->id) }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+                            ✏️ এডিট (Edit)
+                        </a>
+                        <form action="{{ route('admin.products.destroy', $prod->id) }}" method="POST" class="inline" onsubmit="return confirm('এই প্রোডাক্টটি ডিলিট করতে চান?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200 transition">
+                                🗑️ ডিলিট
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">
+                কোনো প্রোডাক্ট পাওয়া যায়নি। উপরে "+ নতুন প্রোডাক্ট আপলোড" বাটনে ট্যাপ করুন।
+            </div>
+        @endforelse
+    </div>
+
+    <!-- Desktop Products Table -->
+    <div class="hidden md:block bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 uppercase text-[10px] text-slate-400 font-bold border-b border-slate-200/80 tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4">Product</th>
-                        <th class="py-3.5 px-4">Category</th>
-                        <th class="py-3.5 px-4">SKU / Type</th>
-                        <th class="py-3.5 px-4">Regular / Discount Price</th>
-                        <th class="py-3.5 px-4">Variants</th>
-                        <th class="py-3.5 px-4">Stock Level</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-4 text-right">Actions</th>
+                        <th class="py-3.5 px-4">প্রোডাক্ট (Product)</th>
+                        <th class="py-3.5 px-4">দাম (Price)</th>
+                        <th class="py-3.5 px-4">কোয়ান্টিটি / স্টক (Stock)</th>
+                        <th class="py-3.5 px-4">কাস্টমার লিমিট (Min / Max)</th>
+                        <th class="py-3.5 px-4">মিডিয়া (Gallery)</th>
+                        <th class="py-3.5 px-4">স্ট্যাটাস</th>
+                        <th class="py-3.5 px-4 text-right">অ্যাকশন (Actions)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($products as $prod)
+                        @php
+                            $primaryMedia = $prod->images->firstWhere('is_primary', true) ?? $prod->images->first();
+                            $isVideo = $primaryMedia && $primaryMedia->is_video;
+                        @endphp
                         <tr class="hover:bg-slate-50/70 transition">
-                            <!-- Product Details with Image -->
-                            <td class="py-4 px-4 min-w-[220px]">
+                            <td class="py-3.5 px-4 min-w-[220px]">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $prod->main_image_url }}" alt="{{ $prod->name }}" onerror="this.onerror=null;this.src='/images/nkd-logo.jpg';" class="w-10 h-10 rounded-xl object-cover bg-slate-50 p-0.5 border border-slate-200 flex-shrink-0">
+                                    <div class="w-11 h-11 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 flex-shrink-0 relative flex items-center justify-center">
+                                        @if($isVideo)
+                                            <video src="{{ $primaryMedia->url }}" class="w-full h-full object-cover" muted playsinline></video>
+                                            <span class="absolute bottom-0.5 right-0.5 bg-slate-900/80 text-white text-[8px] font-bold px-1 rounded">▶</span>
+                                        @else
+                                            <img src="{{ $prod->main_image_url }}" alt="{{ $prod->name }}" onerror="this.onerror=null;this.src='/images/nkd-logo.jpg';" class="w-full h-full object-cover">
+                                        @endif
+                                    </div>
                                     <div class="min-w-0">
-                                        <a href="{{ route('products.show', $prod->slug) }}" target="_blank" class="font-bold text-slate-900 hover:text-emerald-600 transition block truncate max-w-xs">
+                                        <a href="{{ route('admin.products.edit', $prod->id) }}" class="font-bold text-slate-900 hover:text-emerald-600 transition block truncate max-w-xs">
                                             {{ $prod->name }}
                                         </a>
                                         <div class="text-[10px] text-slate-400 mt-0.5">
-                                            @if($prod->is_loose_weight)
-                                                <span class="text-emerald-600 font-medium">⚖️ Loose produce ({{ $prod->weight_increment_kg * 1000 }}g)</span>
-                                            @else
-                                                <span>Unit: {{ $prod->base_unit }}</span>
-                                            @endif
-                                            @if($prod->is_featured)
-                                                <span class="ml-1 px-1.5 py-0.2 bg-amber-50 text-amber-700 border border-amber-200 rounded text-[9px] font-bold">Featured</span>
-                                            @endif
+                                            {{ $prod->category->name ?? 'General' }} • SKU: {{ $prod->sku }}
                                         </div>
                                     </div>
                                 </div>
                             </td>
 
-                            <td class="py-4 px-4 whitespace-nowrap">
-                                <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
-                                    {{ $prod->category->name ?? 'Uncategorized' }}
-                                </span>
-                            </td>
-
-                            <td class="py-4 px-4 font-mono text-[11px] whitespace-nowrap">
-                                <div class="font-bold text-slate-800">{{ $prod->sku }}</div>
-                                <div class="text-[10px] text-slate-400 uppercase">{{ $prod->product_type }}</div>
-                            </td>
-
-                            <td class="py-4 px-4 whitespace-nowrap">
+                            <td class="py-3.5 px-4 whitespace-nowrap">
                                 <div class="font-extrabold text-slate-900 text-sm font-heading">
                                     ₹{{ number_format($prod->base_price, 2) }}
                                 </div>
-                                @if($prod->compare_price && $prod->compare_price > $prod->base_price)
-                                    <div class="text-[10px] text-slate-400 line-through">
-                                        MRP: ₹{{ number_format($prod->compare_price, 2) }}
-                                    </div>
-                                @endif
                             </td>
 
-                            <td class="py-4 px-4 whitespace-nowrap">
-                                <span class="bg-slate-100 px-2 py-0.5 rounded text-[11px] text-slate-700 font-semibold">
-                                    {{ $prod->variants->count() }} variants
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <div class="font-bold {{ $prod->stock_quantity <= 0 ? 'text-rose-600' : 'text-emerald-700' }}">
+                                    {{ (float)$prod->stock_quantity }} টি
+                                </div>
+                            </td>
+
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">
+                                    Min: {{ (float)($prod->min_order_quantity ?? 1) }} • Max: {{ (float)($prod->max_order_quantity ?? 20) }}
                                 </span>
                             </td>
 
-                            <td class="py-4 px-4 whitespace-nowrap">
-                                <div class="font-bold {{ $prod->stock_quantity <= 0 ? 'text-rose-600' : ($prod->stock_quantity <= $prod->low_stock_threshold ? 'text-amber-600' : 'text-emerald-600') }}">
-                                    {{ $prod->stock_quantity }} {{ $prod->base_unit }}
-                                </div>
-                                <div class="text-[10px] text-slate-400">Low alert: {{ $prod->low_stock_threshold }}</div>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <span class="bg-blue-50 text-blue-700 border border-blue-200/60 px-2.5 py-1 rounded-lg text-[11px] font-bold">
+                                    {{ $prod->images->count() }} ফাইল
+                                </span>
                             </td>
 
-                            <td class="py-4 px-4 whitespace-nowrap">
+                            <td class="py-3.5 px-4 whitespace-nowrap">
                                 <form action="{{ route('admin.products.toggle-active', $prod->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase transition {{ $prod->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200' }}">
@@ -132,14 +198,17 @@
                                 </form>
                             </td>
 
-                            <td class="py-4 px-4 text-right whitespace-nowrap space-x-2">
-                                <a href="{{ route('admin.products.edit', $prod->id) }}" class="inline-flex items-center gap-1 text-slate-700 hover:text-emerald-700 font-bold transition">
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
+                                <a href="{{ route('products.show', $prod->slug) }}" target="_blank" class="text-slate-500 hover:text-slate-800 font-bold">
+                                    View
+                                </a>
+                                <a href="{{ route('admin.products.edit', $prod->id) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold transition">
                                     Edit
                                 </a>
                                 <form action="{{ route('admin.products.destroy', $prod->id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this product permanently?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-rose-600 hover:text-rose-700 font-bold ml-2 transition">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold transition">
                                         Delete
                                     </button>
                                 </form>
@@ -147,19 +216,19 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-slate-400">No products found matching filters.</td>
+                            <td colspan="7" class="py-12 text-center text-slate-400">No products found.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-
-        @if($products->hasPages())
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-                {{ $products->links() }}
-            </div>
-        @endif
     </div>
+
+    @if($products->hasPages())
+        <div class="p-3 bg-white rounded-2xl border border-slate-200/80">
+            {{ $products->links() }}
+        </div>
+    @endif
 
 </div>
 @endsection

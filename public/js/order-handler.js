@@ -152,21 +152,60 @@
     /**
      * Trigger Direct Order Modal
      */
-    window.triggerDirectOrder = function (productId, variantId = null, qty = 1, productTitle = '', price = 0, imageUrl = '', variantName = 'Standard') {
+    window.doUnitPrice = 0;
+    window.doMinQty = 1;
+    window.doMaxQty = 20;
+
+    window.adjustDirectOrderQty = function (delta) {
+        const qtyInput = document.getElementById('do_quantity');
+        if (!qtyInput) return;
+        let current = parseInt(qtyInput.value || '1', 10);
+        let next = current + delta;
+        if (next < window.doMinQty) {
+            if (window.showNotificationToast) {
+                window.showNotificationToast('সর্বনিম্ন ' + window.doMinQty + ' টি অর্ডার করতে হবে।', 'warning');
+            }
+            next = window.doMinQty;
+        }
+        if (next > window.doMaxQty) {
+            if (window.showNotificationToast) {
+                window.showNotificationToast('সর্বোচ্চ ' + window.doMaxQty + ' টি অর্ডার করা যাবে।', 'warning');
+            }
+            next = window.doMaxQty;
+        }
+        qtyInput.value = next;
+        document.getElementById('do_display_qty').textContent = next;
+        const total = Number(window.doUnitPrice) * Number(next);
+        document.getElementById('do_subtotal_calc').textContent = '₹' + total.toFixed(2);
+        document.getElementById('do_total_calc').textContent = '₹' + total.toFixed(2);
+    };
+
+    window.triggerDirectOrder = function (productId, variantId = null, qty = 1, productTitle = '', price = 0, imageUrl = '', variantName = 'Standard', minQty = 1, maxQty = 20) {
         const directTask = function () {
             const modal = document.getElementById('directOrderModal');
             if (!modal) return;
 
+            window.doUnitPrice = Number(price) || 0;
+            window.doMinQty = Math.max(1, parseInt(minQty || 1, 10));
+            window.doMaxQty = Math.max(window.doMinQty, parseInt(maxQty || 20, 10));
+
+            let safeQty = Math.max(window.doMinQty, Math.min(window.doMaxQty, parseInt(qty || window.doMinQty, 10)));
+
             document.getElementById('do_product_id').value = productId;
             document.getElementById('do_variant_id').value = variantId || '';
-            document.getElementById('do_quantity').value = qty;
+            document.getElementById('do_quantity').value = safeQty;
 
             document.getElementById('do_product_title').textContent = productTitle;
             document.getElementById('do_product_price').textContent = '₹' + Number(price).toFixed(2);
             document.getElementById('do_variant_label').textContent = variantName;
-            document.getElementById('do_display_qty').textContent = qty;
+            document.getElementById('do_display_qty').textContent = safeQty;
+
+            const hintEl = document.getElementById('do_limit_hint');
+            if (hintEl) {
+                hintEl.textContent = `(Min: ${window.doMinQty}, Max: ${window.doMaxQty})`;
+            }
             
-            const total = Number(price) * Number(qty);
+            const total = Number(price) * Number(safeQty);
             document.getElementById('do_subtotal_calc').textContent = '₹' + total.toFixed(2);
             document.getElementById('do_total_calc').textContent = '₹' + total.toFixed(2);
 

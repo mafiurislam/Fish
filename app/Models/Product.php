@@ -68,6 +68,7 @@ class Product extends Model
 
     protected $appends = [
         'main_image_url',
+        'main_media_is_video',
         'discount_percentage',
     ];
 
@@ -293,6 +294,12 @@ class Product extends Model
     public function getPrimaryImageUrlAttribute(): string
     {
         return $this->main_image_url;
+    }
+
+    public function getMainMediaIsVideoAttribute(): bool
+    {
+        $primary = $this->images->firstWhere('is_primary', true) ?? $this->images->first();
+        return $primary ? (bool) $primary->is_video : false;
     }
 
     public function getDiscountPercentageAttribute(): ?int

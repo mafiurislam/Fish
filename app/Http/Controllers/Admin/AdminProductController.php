@@ -10,6 +10,7 @@ use App\Models\ProductVariant;
 use App\Models\ActivityLog;
 use App\Models\InventoryLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,7 +20,7 @@ class AdminProductController extends Controller
     {
         $categories = Category::parentsOnly()->get();
 
-        $query = Product::with('category', 'variants', 'primaryImage')->latest();
+        $query = Product::with('category', 'variants', 'primaryImage', 'images')->latest();
 
         if ($search = $request->input('search')) {
             $query->search($search);
@@ -50,20 +51,22 @@ class AdminProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:200',
-            'category_id' => 'required|exists:categories,id',
+            'category_id' => 'nullable|exists:categories,id',
             'subcategory_id' => 'nullable|exists:categories,id',
             'brand' => 'nullable|string|max:100',
-            'sku' => 'required|string|max:50|unique:products,sku',
-            'product_type' => 'required|string|in:loose,packaged,countable',
-            'base_unit' => 'required|string|max:30',
+            'sku' => 'nullable|string|max:50|unique:products,sku',
+            'product_type' => 'nullable|string|in:loose,packaged,countable',
+            'base_unit' => 'nullable|string|max:30',
             'base_price' => 'required|numeric|min:0',
             'compare_price' => 'nullable|numeric|min:0',
             'is_loose_weight' => 'nullable|boolean',
             'weight_increment_kg' => 'nullable|numeric|min:0.05|max:10',
             'min_weight_kg' => 'nullable|numeric|min:0.05',
             'max_weight_kg' => 'nullable|numeric|max:50',
+            'min_order_quantity' => 'nullable|numeric|min:1',
+            'max_order_quantity' => 'nullable|numeric|min:1',
             'stock_quantity' => 'required|numeric|min:0',
-            'low_stock_threshold' => 'required|numeric|min:0',
+            'low_stock_threshold' => 'nullable|numeric|min:0',
             'manage_stock' => 'nullable|boolean',
             'freshness_info' => 'nullable|string|max:255',
             'storage_tips' => 'nullable|string|max:255',
@@ -73,8 +76,8 @@ class AdminProductController extends Controller
             'is_best_seller' => 'nullable|boolean',
             'is_todays_offer' => 'nullable|boolean',
             'is_active' => 'nullable|boolean',
-            'primary_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
-            'gallery_images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
+            'primary_image' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
+            'gallery_images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
             'variants' => 'nullable|array',
             'variants.*.name' => 'required_with:variants|string|max:100',
             'variants.*.sku' => 'required_with:variants|string|max:50',
@@ -84,23 +87,76 @@ class AdminProductController extends Controller
             'variants.*.stock_quantity' => 'required_with:variants|numeric|min:0',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']) . '-' . strtolower(Str::random(4));
+        // Auto-resolve category if omitted in simplified upload form
+        if (empty($validated['category_id'])) {
+            $firstCat = Category::first();
+            if (!$firstCat) {
+                $firstCat = Category::create([
+                    'name' => 'Aquarium Fish',
+                    'slug' => 'aquarium-fish',
+                    'icon' => '🐟',
+                    'is_active' => true,
+                    'sort_order' => 1,
+                ]);
+            }
+            $validated['category_id'] = $firstCat->id;
+        }
+
+        if (empty($validated['sku'])) {
+            $validated['sku'] = 'SKU-' . strtoupper(Str::random(6));
+        }
+        if (empty($validated['product_type'])) {
+            $validated['product_type'] = 'countable';
+        }
+        if (empty($validated['base_unit'])) {
+            $validated['base_unit'] = 'piece';
+        }
+        if (empty($validated['brand'])) {
+            $validated['brand'] = 'N.K.D Aquatic Fish';
+        }
+        if (!isset($validated['low_stock_threshold']) || $validated['low_stock_threshold'] === null) {
+            $validated['low_stock_threshold'] = 5;
+        }
+
+        $minOrder = isset($validated['min_order_quantity']) && $validated['min_order_quantity'] > 0
+            ? (float) $validated['min_order_quantity']
+            : 1;
+        $maxOrder = isset($validated['max_order_quantity']) && $validated['max_order_quantity'] > 0
+            ? (float) $validated['max_order_quantity']
+            : max($minOrder, 20);
+        if ($maxOrder < $minOrder) {
+            $maxOrder = $minOrder;
+        }
+        $validated['min_order_quantity'] = $minOrder;
+        $validated['max_order_quantity'] = $maxOrder;
+
+        $validated['slug'] = (Str::slug($validated['name']) ?: 'product') . '-' . strtolower(Str::random(4));
         $validated['is_loose_weight'] = $request->boolean('is_loose_weight');
         $validated['manage_stock'] = $request->boolean('manage_stock', true);
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['is_best_seller'] = $request->boolean('is_best_seller');
         $validated['is_todays_offer'] = $request->boolean('is_todays_offer');
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : true;
         $validated['in_stock'] = ($validated['stock_quantity'] > 0);
+
+        $uploadDir = public_path('uploads/products');
+        if (!File::isDirectory($uploadDir)) {
+            File::makeDirectory($uploadDir, 0755, true);
+        }
 
         $product = Product::create($validated);
 
-        // Upload primary image
+        // Upload primary media (image or video)
         if ($request->hasFile('primary_image')) {
             $file = $request->file('primary_image');
-            $filename = time() . '_prim_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/products'), $filename);
+            $ext = strtolower($file->getClientOriginalExtension());
+            $filename = time() . '_prim_' . Str::random(8) . '.' . $ext;
+            $file->move($uploadDir, $filename);
             $path = 'uploads/products/' . $filename;
+
+            // Remove auto-created placeholder if we have an actual primary media upload
+            ProductImage::where('product_id', $product->id)->delete();
+
             ProductImage::create([
                 'product_id' => $product->id,
                 'image_path' => $path,
@@ -110,23 +166,37 @@ class AdminProductController extends Controller
             ]);
         }
 
-        // Upload gallery images
+        // Upload gallery media (images and/or videos)
         if ($request->hasFile('gallery_images')) {
+            $hasPrimary = ProductImage::where('product_id', $product->id)
+                ->where('is_primary', true)
+                ->where('image_path', 'like', 'uploads/%')
+                ->exists();
+
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('uploads/products'), $filename);
+                $ext = strtolower($file->getClientOriginalExtension());
+                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $ext;
+                $file->move($uploadDir, $filename);
                 $path = 'uploads/products/' . $filename;
+
+                $makePrimary = false;
+                if (!$hasPrimary && $idx === 0) {
+                    ProductImage::where('product_id', $product->id)->delete();
+                    $makePrimary = true;
+                    $hasPrimary = true;
+                }
+
                 ProductImage::create([
                     'product_id' => $product->id,
                     'image_path' => $path,
-                    'alt_text' => "{$product->name} photo " . ($idx + 1),
-                    'is_primary' => false,
+                    'alt_text' => "{$product->name} media " . ($idx + 1),
+                    'is_primary' => $makePrimary,
                     'sort_order' => $idx + 1,
                 ]);
             }
         }
 
-        // Create Variants
+        // Create Variants if provided
         if ($request->has('variants') && is_array($request->input('variants'))) {
             foreach ($request->input('variants') as $index => $vData) {
                 if (!empty($vData['name']) && !empty($vData['sku'])) {
@@ -138,6 +208,8 @@ class AdminProductController extends Controller
                         'price' => (float) $vData['price'],
                         'compare_price' => !empty($vData['compare_price']) ? (float) $vData['compare_price'] : null,
                         'stock_quantity' => (float) ($vData['stock_quantity'] ?? 0),
+                        'min_order_qty' => $minOrder,
+                        'max_order_qty' => $maxOrder,
                         'is_default' => ($index === 0),
                         'is_active' => true,
                     ]);
@@ -157,7 +229,7 @@ class AdminProductController extends Controller
 
         ActivityLog::record('product_created', $product, "Created new product: {$product->name}");
 
-        return redirect()->route('admin.products.index')->with('success', "Product '{$product->name}' created successfully.");
+        return redirect()->route('admin.products.index')->with('success', "প্রোডাক্ট '{$product->name}' সফলভাবে আপলোড হয়েছে!");
     }
 
     public function edit(Product $product)
@@ -171,20 +243,22 @@ class AdminProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:200',
-            'category_id' => 'required|exists:categories,id',
+            'category_id' => 'nullable|exists:categories,id',
             'subcategory_id' => 'nullable|exists:categories,id',
             'brand' => 'nullable|string|max:100',
-            'sku' => 'required|string|max:50|unique:products,sku,' . $product->id,
-            'product_type' => 'required|string|in:loose,packaged,countable',
-            'base_unit' => 'required|string|max:30',
+            'sku' => 'nullable|string|max:50|unique:products,sku,' . $product->id,
+            'product_type' => 'nullable|string|in:loose,packaged,countable',
+            'base_unit' => 'nullable|string|max:30',
             'base_price' => 'required|numeric|min:0',
             'compare_price' => 'nullable|numeric|min:0',
             'is_loose_weight' => 'nullable|boolean',
             'weight_increment_kg' => 'nullable|numeric|min:0.05|max:10',
             'min_weight_kg' => 'nullable|numeric|min:0.05',
             'max_weight_kg' => 'nullable|numeric|max:50',
+            'min_order_quantity' => 'nullable|numeric|min:1',
+            'max_order_quantity' => 'nullable|numeric|min:1',
             'stock_quantity' => 'required|numeric|min:0',
-            'low_stock_threshold' => 'required|numeric|min:0',
+            'low_stock_threshold' => 'nullable|numeric|min:0',
             'manage_stock' => 'nullable|boolean',
             'freshness_info' => 'nullable|string|max:255',
             'storage_tips' => 'nullable|string|max:255',
@@ -194,26 +268,61 @@ class AdminProductController extends Controller
             'is_best_seller' => 'nullable|boolean',
             'is_todays_offer' => 'nullable|boolean',
             'is_active' => 'nullable|boolean',
-            'primary_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
-            'gallery_images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
+            'primary_image' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
+            'gallery_images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
         ]);
 
-        $validated['is_loose_weight'] = $request->boolean('is_loose_weight');
+        if (empty($validated['category_id'])) {
+            $validated['category_id'] = $product->category_id ?: (Category::first()?->id);
+        }
+        if (empty($validated['sku'])) {
+            $validated['sku'] = $product->sku ?: ('SKU-' . strtoupper(Str::random(6)));
+        }
+        if (empty($validated['product_type'])) {
+            $validated['product_type'] = $product->product_type ?: 'countable';
+        }
+        if (empty($validated['base_unit'])) {
+            $validated['base_unit'] = $product->base_unit ?: 'piece';
+        }
+        if (!isset($validated['low_stock_threshold']) || $validated['low_stock_threshold'] === null) {
+            $validated['low_stock_threshold'] = $product->low_stock_threshold ?? 5;
+        }
+
+        $minOrder = isset($validated['min_order_quantity']) && $validated['min_order_quantity'] > 0
+            ? (float) $validated['min_order_quantity']
+            : ($product->min_order_quantity ?? 1);
+        $maxOrder = isset($validated['max_order_quantity']) && $validated['max_order_quantity'] > 0
+            ? (float) $validated['max_order_quantity']
+            : max($minOrder, ($product->max_order_quantity ?? 20));
+        if ($maxOrder < $minOrder) {
+            $maxOrder = $minOrder;
+        }
+        $validated['min_order_quantity'] = $minOrder;
+        $validated['max_order_quantity'] = $maxOrder;
+
+        $validated['is_loose_weight'] = $request->boolean('is_loose_weight', $product->is_loose_weight);
         $validated['manage_stock'] = $request->boolean('manage_stock', true);
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['is_best_seller'] = $request->boolean('is_best_seller');
         $validated['is_todays_offer'] = $request->boolean('is_todays_offer');
-        $validated['is_active'] = $request->boolean('is_active');
+        $validated['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : true;
         $validated['in_stock'] = ($validated['stock_quantity'] > 0);
+
+        $uploadDir = public_path('uploads/products');
+        if (!File::isDirectory($uploadDir)) {
+            File::makeDirectory($uploadDir, 0755, true);
+        }
 
         $product->update($validated);
 
-        // Upload new primary image if provided
+        // Upload new primary media (image or video) if provided
         if ($request->hasFile('primary_image')) {
             $file = $request->file('primary_image');
-            $filename = time() . '_prim_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/products'), $filename);
+            $ext = strtolower($file->getClientOriginalExtension());
+            $filename = time() . '_prim_' . Str::random(8) . '.' . $ext;
+            $file->move($uploadDir, $filename);
             $path = 'uploads/products/' . $filename;
+
             // Unset old primary
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
             ProductImage::create([
@@ -225,16 +334,17 @@ class AdminProductController extends Controller
             ]);
         }
 
-        // Upload gallery images
+        // Upload gallery media (images and/or videos)
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('uploads/products'), $filename);
+                $ext = strtolower($file->getClientOriginalExtension());
+                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $ext;
+                $file->move($uploadDir, $filename);
                 $path = 'uploads/products/' . $filename;
                 ProductImage::create([
                     'product_id' => $product->id,
                     'image_path' => $path,
-                    'alt_text' => "{$product->name} photo",
+                    'alt_text' => "{$product->name} media",
                     'is_primary' => false,
                     'sort_order' => $product->images()->count() + 1,
                 ]);
@@ -243,7 +353,7 @@ class AdminProductController extends Controller
 
         ActivityLog::record('product_updated', $product, "Updated product: {$product->name}");
 
-        return redirect()->route('admin.products.index')->with('success', "Product '{$product->name}' updated.");
+        return redirect()->route('admin.products.index')->with('success', "প্রোডাক্ট '{$product->name}' সফলভাবে আপডেট হয়েছে!");
     }
 
     public function destroy(Product $product)
@@ -252,7 +362,7 @@ class AdminProductController extends Controller
         ActivityLog::record('product_deleted', null, "Deleted product: {$name} (SKU: {$product->sku})");
         $product->delete();
 
-        return redirect()->route('admin.products.index')->with('success', "Product '{$name}' deleted.");
+        return redirect()->route('admin.products.index')->with('success', "প্রোডাক্ট '{$name}' ডিলিট করা হয়েছে।");
     }
 
     public function toggleActive(Product $product)
@@ -262,18 +372,40 @@ class AdminProductController extends Controller
 
         ActivityLog::record('product_status_toggle', $product, "Changed status of {$product->name} to " . ($product->is_active ? 'Active' : 'Inactive'));
 
-        return back()->with('success', "Product status changed to " . ($product->is_active ? 'Active' : 'Inactive'));
+        return back()->with('success', "প্রোডাক্ট স্ট্যাটাস পরিবর্তন করা হয়েছে: " . ($product->is_active ? 'Active' : 'Inactive'));
+    }
+
+    public function setPrimaryImage(ProductImage $image)
+    {
+        ProductImage::where('product_id', $image->product_id)->update(['is_primary' => false]);
+        $image->is_primary = true;
+        $image->sort_order = 0;
+        $image->save();
+
+        return back()->with('success', 'মেইন থাম্বনেইল পরিবর্তন করা হয়েছে!');
     }
 
     public function deleteImage(ProductImage $image)
     {
         $product = $image->product;
-        // Don't delete local public preset svgs
+        $wasPrimary = $image->is_primary;
+
         if (!str_starts_with($image->image_path, 'images/')) {
+            if (file_exists(public_path($image->image_path))) {
+                @unlink(public_path($image->image_path));
+            }
             Storage::disk('public')->delete($image->image_path);
         }
         $image->delete();
 
-        return back()->with('success', 'Image removed.');
+        // If deleted image was primary, promote next remaining image to primary
+        if ($wasPrimary && $product) {
+            $next = $product->images()->orderBy('sort_order')->first();
+            if ($next) {
+                $next->update(['is_primary' => true]);
+            }
+        }
+
+        return back()->with('success', 'গ্যালারি ফাইলটি মুছে ফেলা হয়েছে।');
     }
 }

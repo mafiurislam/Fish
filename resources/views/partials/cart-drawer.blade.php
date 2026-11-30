@@ -36,6 +36,13 @@
              })
              .then(r => r.json())
              .then(data => {
+                 if (!data.success && data.message) {
+                     if (window.showNotificationToast) {
+                         window.showNotificationToast(data.message, 'warning');
+                     } else {
+                         alert(data.message);
+                     }
+                 }
                  this.loadCart();
              });
          },

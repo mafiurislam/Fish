@@ -7,11 +7,22 @@
     $initialVariantId = $defaultVariant ? $defaultVariant->id : 'null';
     $initialUnitLabel = $defaultVariant ? $defaultVariant->unit_label : $product->base_unit;
     $hasVariants = $product->variants->count() > 1;
+
+    $minQty = (int) max(1, $product->min_order_quantity ?? 1);
+    $maxQty = (int) max($minQty, $product->max_order_quantity ?? 20);
+    if ($product->manage_stock && $product->stock_quantity > 0) {
+        $maxQty = (int) max($minQty, min($maxQty, (int)$product->stock_quantity));
+    }
+
+    $primaryMedia = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+    $isVideoThumb = $primaryMedia && $primaryMedia->is_video;
 @endphp
 
 <div class="bg-white rounded-2xl shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 p-2 sm:p-3.5 flex flex-col justify-between group relative overflow-hidden max-w-full"
      x-data="{
-         quantity: 1,
+         minQty: {{ $minQty }},
+         maxQty: {{ $maxQty }},
+         quantity: {{ $minQty }},
          selectedVariantId: {{ $initialVariantId }},
          selectedWeightKg: {{ $defaultVariant && $product->is_loose_weight ? $defaultVariant->unit_multiplier : 'null' }},
          currentPrice: {{ $initialPrice }},
@@ -48,13 +59,9 @@
                 </span>
             @endif
 
-            @if($product->is_todays_offer)
-                <span class="inline-block bg-amber-50 text-amber-800 border border-amber-200 font-extrabold text-[9px] px-1.5 py-0.5 rounded-md shadow-2xs w-max">
-                    Deal
-                </span>
-            @elseif($product->is_best_seller)
+            @if($minQty > 1)
                 <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 font-extrabold text-[9px] px-1.5 py-0.5 rounded-md shadow-2xs w-max">
-                    Best Seller
+                    Min {{ $minQty }} pcs
                 </span>
             @endif
         </div>
@@ -69,24 +76,34 @@
         </button>
     </div>
 
-    <!-- Product Image -->
-    <a href="{{ route('products.show', $product->slug) }}" class="block my-1.5 overflow-hidden rounded-xl bg-slate-50/70 p-2 aspect-square flex items-center justify-center transition">
-        <img src="{{ $product->main_image_url }}"
-             alt="{{ $product->name }}"
-             loading="lazy"
-             onerror="this.onerror=null;this.src='{{ asset('images/placeholders/grocery-default.svg') }}';"
-             class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
+    <!-- Product Thumbnail (Supports both Image & Video) -->
+    <a href="{{ route('products.show', $product->slug) }}" class="block my-1.5 overflow-hidden rounded-xl bg-slate-50/70 p-2 aspect-square flex items-center justify-center transition relative">
+        @if($isVideoThumb)
+            <video src="{{ $primaryMedia->url }}"
+                   muted
+                   loop
+                   playsinline
+                   autoplay
+                   class="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-300"></video>
+            <span class="absolute bottom-1.5 right-1.5 bg-slate-900/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">▶ Video</span>
+        @else
+            <img src="{{ $product->main_image_url }}"
+                 alt="{{ $product->name }}"
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='{{ asset('images/placeholders/grocery-default.svg') }}';"
+                 class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
+        @endif
     </a>
 
     <!-- Product Details -->
     <div class="flex-1 flex flex-col justify-between">
         <div>
-            <!-- Category & Freshness Tag -->
+            <!-- Category & Stock Tag -->
             <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium mb-0.5 gap-1">
-                <span class="truncate">{{ $product->category?->name ?? 'Fresh' }}</span>
-                @if($product->freshness_info)
-                    <span class="text-emerald-700 text-[9px] font-bold bg-emerald-50 px-1.5 py-0.2 rounded flex-shrink-0">✨ Fresh</span>
-                @endif
+                <span class="truncate">{{ $product->category?->name ?? 'Aquatic' }}</span>
+                <span class="text-emerald-700 text-[9px] font-bold bg-emerald-50 px-1.5 py-0.2 rounded flex-shrink-0">
+                    স্টক: {{ (float)$product->stock_quantity }}
+                </span>
             </div>
 
             <!-- Product Title -->
@@ -96,45 +113,31 @@
         </div>
 
         <div>
-            <!-- Variant Selector / Loose Weight Options -->
             @if($hasVariants)
                 <div class="mt-1.5 relative">
                     <select @change="switchVariant($event.target.value)"
-                            style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; background-image: none !important;"
                             class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200/90 text-[11px] font-bold text-slate-800 rounded-lg py-1 px-2 pr-6 focus:ring-1 focus:ring-emerald-500 focus:bg-white outline-hidden cursor-pointer truncate appearance-none transition">
                         <template x-for="v in variants" :key="v.id">
                             <option :value="v.id" :selected="v.id == selectedVariantId" x-text="v.name + ' - ₹' + v.price"></option>
                         </template>
                     </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-black" aria-hidden="true">
-                        <svg class="w-3 h-3 text-black" fill="none" stroke="#000000" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </div>
-                </div>
-            @else
-                <div class="mt-1.5 flex items-center">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold" x-text="unitLabel"></span>
                 </div>
             @endif
         </div>
     </div>
 
     <!-- Price Display Row -->
-    <div class="mt-2.5 pt-1.5 flex items-center justify-between gap-1 border-t border-slate-100">
+    <div class="mt-2 pt-1.5 flex items-center justify-between gap-1 border-t border-slate-100">
         <div class="flex flex-col min-w-0">
             <div class="flex items-baseline gap-1">
                 <span class="text-sm sm:text-base font-black text-slate-900 leading-tight" x-text="'₹' + currentPrice.toFixed(0)"></span>
                 <span class="text-[10px] text-slate-400 line-through leading-tight font-medium" x-show="comparePrice && comparePrice > currentPrice" x-text="'₹' + (comparePrice ? comparePrice.toFixed(0) : '')"></span>
             </div>
-            <span class="text-[9px] font-bold text-emerald-600 block mt-0.5 leading-none truncate" x-show="comparePrice && comparePrice > currentPrice">
-                Save ₹<span x-text="(comparePrice - currentPrice).toFixed(0)"></span>
-            </span>
         </div>
 
-        <!-- Optional Quick Add to Cart icon -->
+        <!-- Quick Add to Cart with auto-set Min Quantity -->
         <button type="button"
-                @click="addToCartAjax({{ $product->id }}, selectedVariantId, selectedWeightKg, 1, $el)"
+                @click="addToCartAjax({{ $product->id }}, selectedVariantId, selectedWeightKg, quantity, $el)"
                 title="কার্টে যোগ করুন"
                 class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 flex items-center justify-center transition border border-slate-200/70 shadow-2xs flex-shrink-0 cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
@@ -145,7 +148,7 @@
     <div class="mt-2 pt-1 flex flex-col sm:flex-row gap-1.5 w-full">
         <!-- 1. WhatsApp Order Now Button -->
         <button type="button"
-                @click="triggerWhatsAppOrder({{ $product->id }}, selectedVariantId, 1)"
+                @click="triggerWhatsAppOrder({{ $product->id }}, selectedVariantId, quantity)"
                 title="হোয়াটসঅ্যাপে অর্ডার করুন"
                 class="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-extrabold text-[11px] py-1.5 px-2 rounded-xl shadow-xs hover:shadow-md transition-all duration-150 flex items-center justify-center gap-1 cursor-pointer">
             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
@@ -156,7 +159,7 @@
 
         <!-- 2. Direct Order Now Button -->
         <button type="button"
-                @click="triggerDirectOrder({{ $product->id }}, selectedVariantId, 1, {{ json_encode($product->name) }}, currentPrice, {{ json_encode($product->main_image_url) }}, unitLabel)"
+                @click="triggerDirectOrder({{ $product->id }}, selectedVariantId, quantity, {{ json_encode($product->name) }}, currentPrice, {{ json_encode($product->main_image_url) }}, unitLabel, minQty, maxQty)"
                 title="সরাসরি অর্ডার করুন"
                 class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-95 text-white font-extrabold text-[11px] py-1.5 px-2 rounded-xl shadow-xs hover:shadow-md transition-all duration-150 flex items-center justify-center gap-1 cursor-pointer">
             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

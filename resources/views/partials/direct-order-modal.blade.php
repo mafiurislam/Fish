@@ -45,8 +45,14 @@
                         <span id="do_product_price" class="font-black text-emerald-700 text-sm">₹0.00</span>
                         <span id="do_variant_label" class="text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-medium">Standard</span>
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">
-                        পরিমাণ: <span id="do_display_qty" class="font-bold text-slate-700">1</span> টি
+                    <div class="flex items-center gap-2 mt-1.5">
+                        <span class="text-[11px] text-slate-500">পরিমাণ:</span>
+                        <div class="inline-flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
+                            <button type="button" onclick="adjustDirectOrderQty(-1)" class="w-6 h-6 flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold text-xs">-</button>
+                            <span id="do_display_qty" class="w-8 text-center font-bold text-xs text-slate-900">1</span>
+                            <button type="button" onclick="adjustDirectOrderQty(1)" class="w-6 h-6 flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold text-xs">+</button>
+                        </div>
+                        <span id="do_limit_hint" class="text-[10px] text-emerald-700 font-semibold"></span>
                     </div>
                 </div>
             </div>

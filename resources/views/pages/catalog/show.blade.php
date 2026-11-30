@@ -9,12 +9,24 @@
     $initialCompare = $defaultVariant && $defaultVariant->compare_price ? (float)$defaultVariant->compare_price : (float)$product->compare_price;
     $initialVariantId = $defaultVariant ? $defaultVariant->id : 'null';
     $initialUnitLabel = $defaultVariant ? $defaultVariant->unit_label : $product->base_unit;
+
+    $minQty = (int) max(1, $product->min_order_quantity ?? 1);
+    $maxQty = (int) max($minQty, $product->max_order_quantity ?? 20);
+    if ($product->manage_stock && $product->stock_quantity > 0) {
+        $maxQty = (int) max($minQty, min($maxQty, (int)$product->stock_quantity));
+    }
+
+    $primaryMedia = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+    $initialMediaUrl = $primaryMedia ? $primaryMedia->url : $product->main_image_url;
+    $initialMediaType = ($primaryMedia && $primaryMedia->is_video) ? 'video' : 'image';
 @endphp
 
 @section('content')
 <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-10"
      x-data="{
-         quantity: 1,
+         minQty: {{ $minQty }},
+         maxQty: {{ $maxQty }},
+         quantity: {{ $minQty }},
          basePrice: {{ (float)$product->base_price }},
          isLoose: {{ $product->is_loose_weight ? 'true' : 'false' }},
          selectedVariantId: {{ $initialVariantId }},
@@ -22,7 +34,8 @@
          currentPrice: {{ $initialPrice }},
          comparePrice: {{ $initialCompare ? $initialCompare : 'null' }},
          unitLabel: '{{ $initialUnitLabel }}',
-         activeImage: '{{ $product->main_image_url }}',
+         activeMediaUrl: '{{ $initialMediaUrl }}',
+         activeMediaType: '{{ $initialMediaType }}',
          variants: {{ json_encode($product->variants->map(function($v) {
              return [
                  'id' => $v->id,
@@ -34,6 +47,24 @@
                  'stock_quantity' => (float)$v->stock_quantity,
              ];
          })) }},
+         selectMedia(url, type) {
+             this.activeMediaUrl = url;
+             this.activeMediaType = type;
+         },
+         decrementQty() {
+             if (this.quantity > this.minQty) {
+                 this.quantity--;
+             } else if (window.showNotificationToast) {
+                 window.showNotificationToast('এই প্রোডাক্টটি সর্বনিম্ন ' + this.minQty + ' টি অর্ডার করতে হবে।', 'warning');
+             }
+         },
+         incrementQty() {
+             if (this.quantity < this.maxQty) {
+                 this.quantity++;
+             } else if (window.showNotificationToast) {
+                 window.showNotificationToast('এই প্রোডাক্টটি সর্বোচ্চ ' + this.maxQty + ' টি পর্যন্ত কেনা যাবে।', 'warning');
+             }
+         },
          selectVariant(v) {
              this.selectedVariantId = v.id;
              this.currentPrice = v.price;
@@ -51,10 +82,12 @@
      }">
 
     <!-- Breadcrumb -->
-    <nav class="flex text-xs text-slate-400 gap-2 items-center">
+    <nav class="flex text-xs text-slate-400 gap-2 items-center px-1">
         <a href="{{ route('home') }}" class="hover:text-emerald-600 transition">Home</a>
-        <span>/</span>
-        <a href="{{ route('categories.show', $product->category->slug) }}" class="hover:text-emerald-600 transition">{{ $product->category->name }}</a>
+        @if($product->category)
+            <span>/</span>
+            <a href="{{ route('categories.show', $product->category->slug) }}" class="hover:text-emerald-600 transition">{{ $product->category->name }}</a>
+        @endif
         @if($product->subcategory)
             <span>/</span>
             <span class="text-slate-500">{{ $product->subcategory->name }}</span>
@@ -64,26 +97,47 @@
     </nav>
 
     <!-- Product Details Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-xs">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-8 lg:p-10 shadow-xs">
         
-        <!-- Gallery Column -->
+        <!-- Gallery Column (Main Thumbnail Image/Video + Small Gallery Thumbnails Underneath) -->
         <div class="lg:col-span-5 space-y-4">
-            <div class="rounded-3xl border border-slate-100 bg-white p-6 flex items-center justify-center aspect-square overflow-hidden shadow-xs">
-                <img :src="activeImage"
-                     alt="{{ $product->name }}"
-                     onerror="this.onerror=null;this.src='{{ asset('images/placeholders/grocery-default.svg') }}';"
-                     class="w-full h-full object-contain max-h-[360px] hover:scale-105 transition-transform duration-300">
+            <div class="rounded-3xl border border-slate-200/80 bg-slate-50/50 p-3 sm:p-5 flex items-center justify-center aspect-square overflow-hidden shadow-xs relative">
+                <template x-if="activeMediaType === 'video'">
+                    <video :key="activeMediaUrl"
+                           :src="activeMediaUrl"
+                           controls
+                           autoplay
+                           muted
+                           loop
+                           playsinline
+                           class="w-full h-full object-contain max-h-[380px] rounded-2xl bg-slate-950">
+                    </video>
+                </template>
+                <template x-if="activeMediaType !== 'video'">
+                    <img :src="activeMediaUrl"
+                         alt="{{ $product->name }}"
+                         onerror="this.onerror=null;this.src='{{ asset('images/placeholders/grocery-default.svg') }}';"
+                         class="w-full h-full object-contain max-h-[380px] hover:scale-105 transition-transform duration-300">
+                </template>
             </div>
 
-            <!-- Thumbnail Carousel if multiple images -->
-            @if($product->images->count() > 1)
-                <div class="flex items-center gap-3 overflow-x-auto pb-2">
+            <!-- Small Gallery Thumbnails (Images & Videos) underneath main thumbnail -->
+            @if($product->images->count() > 0)
+                <div class="flex items-center gap-2.5 overflow-x-auto pb-2 pt-1">
                     @foreach($product->images as $img)
+                        @php $mType = $img->is_video ? 'video' : 'image'; @endphp
                         <button type="button"
-                                @click="activeImage = '{{ $img->url }}'"
-                                class="w-16 h-16 rounded-2xl border-2 p-1 bg-white overflow-hidden transition"
-                                :class="activeImage === '{{ $img->url }}' ? 'border-emerald-600 shadow-sm' : 'border-slate-200 hover:border-slate-300'">
-                            <img src="{{ $img->url }}" alt="{{ $img->alt_text }}" onerror="this.onerror=null;this.src='{{ asset('images/placeholders/grocery-default.svg') }}';" class="w-full h-full object-contain">
+                                @click="selectMedia('{{ $img->url }}', '{{ $mType }}')"
+                                class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 p-1 bg-white overflow-hidden transition flex-shrink-0 relative cursor-pointer"
+                                :class="activeMediaUrl === '{{ $img->url }}' ? 'border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm' : 'border-slate-200 hover:border-slate-300'">
+                            @if($img->is_video)
+                                <video src="{{ $img->url }}" class="w-full h-full object-cover rounded-xl" muted playsinline></video>
+                                <span class="absolute inset-0 flex items-center justify-center bg-slate-900/45 text-white text-xs font-black rounded-xl">
+                                    ▶
+                                </span>
+                            @else
+                                <img src="{{ $img->url }}" alt="{{ $img->alt_text }}" onerror="this.onerror=null;this.src='{{ asset('images/placeholders/grocery-default.svg') }}';" class="w-full h-full object-contain rounded-xl">
+                            @endif
                         </button>
                     @endforeach
                 </div>
@@ -107,7 +161,7 @@
         </div>
 
         <!-- Product Purchase Information Column -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="lg:col-span-7 space-y-5">
             <div>
                 <!-- Brand & In-Stock Status -->
                 <div class="flex items-center justify-between gap-2">
@@ -117,10 +171,10 @@
                     <div class="flex items-center gap-1.5 text-xs">
                         @if($product->in_stock && $product->stock_quantity > 0)
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span class="text-emerald-700 font-bold">In Stock ({{ $product->stock_quantity }} {{ $product->base_unit }} available)</span>
+                            <span class="text-emerald-700 font-bold">স্টকে আছে ({{ (float)$product->stock_quantity }} টি)</span>
                         @else
                             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            <span class="text-rose-600 font-bold">Out of Stock</span>
+                            <span class="text-rose-600 font-bold">স্টক আউট</span>
                         @endif
                     </div>
                 </div>
@@ -128,8 +182,6 @@
                 <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 font-heading">
                     {{ $product->name }}
                 </h1>
-                
-                <p class="text-xs text-slate-400 mt-1 font-mono">SKU: {{ $product->sku }} | Country: {{ $product->country_of_origin }}</p>
                 
                 @if($product->short_description)
                     <p class="text-sm text-slate-600 mt-3 leading-relaxed">
@@ -142,12 +194,23 @@
             <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60 flex items-baseline gap-3">
                 <span class="text-3xl font-extrabold text-slate-900" x-text="'₹' + currentPrice.toFixed(2)"></span>
                 <span class="text-base text-slate-400 line-through" x-show="comparePrice && comparePrice > currentPrice" x-text="'₹' + (comparePrice ? comparePrice.toFixed(2) : '')"></span>
-                <span class="text-xs text-slate-500 font-medium" x-text="'for ' + unitLabel"></span>
+                <span class="text-xs text-slate-500 font-medium" x-text="'প্রতি ' + unitLabel"></span>
                 
                 <template x-if="comparePrice && comparePrice > currentPrice">
                     <span class="ml-auto bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-full"
                           x-text="Math.round(((comparePrice - currentPrice) / comparePrice) * 100) + '% OFF'"></span>
                 </template>
+            </div>
+
+            <!-- Owner-Configured Min & Max Order Quantity Info Banner -->
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl text-xs">
+                <div class="flex items-center gap-2 font-bold text-emerald-950">
+                    <span>📦</span>
+                    <span>সর্বনিম্ন অর্ডার: <strong class="text-emerald-700">{{ $minQty }} টি</strong></span>
+                    <span class="text-emerald-300">|</span>
+                    <span>সর্বোচ্চ অর্ডার: <strong class="text-emerald-700">{{ $maxQty }} টি</strong></span>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-700">অটো-সেট কোয়ান্টিটি</span>
             </div>
 
             <!-- Variant / Quantity Options Selector -->
@@ -170,20 +233,22 @@
                 </div>
             @endif
 
-            <!-- Quantity & Add to Cart Action -->
-            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-4">
+            <!-- Quantity & Add to Cart Action (Locked to Owner's Min & Max Order Limits) -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 sm:gap-4">
                 
-                <!-- GreenKart Quantity Counter -->
-                <div class="inline-flex items-center border border-slate-200 rounded-2xl bg-slate-50 p-1">
+                <!-- Dynamic Min/Max Quantity Counter -->
+                <div class="inline-flex items-center border-2 border-slate-200 rounded-2xl bg-slate-50 p-1">
                     <button type="button"
-                            @click="if (quantity > 1) quantity--"
-                            class="w-10 h-10 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-xl text-base font-bold transition">
+                            @click="decrementQty()"
+                            :class="quantity <= minQty ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-200'"
+                            class="w-10 h-10 flex items-center justify-center text-slate-700 rounded-xl text-base font-black transition">
                         -
                     </button>
-                    <span class="w-10 text-center font-bold text-sm text-slate-900" x-text="quantity"></span>
+                    <span class="w-12 text-center font-black text-sm text-slate-900" x-text="quantity"></span>
                     <button type="button"
-                            @click="quantity++"
-                            class="w-10 h-10 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-xl text-base font-bold transition">
+                            @click="incrementQty()"
+                            :class="quantity >= maxQty ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-200'"
+                            class="w-10 h-10 flex items-center justify-center text-slate-700 rounded-xl text-base font-black transition">
                         +
                     </button>
                 </div>
@@ -191,7 +256,7 @@
                 <!-- Add to Basket Button -->
                 <button type="button"
                         @click="addToCartAjax({{ $product->id }}, selectedVariantId, selectedWeightKg, quantity, $el)"
-                        class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm py-3.5 px-6 rounded-2xl shadow-md transition duration-150 flex items-center justify-center gap-2">
+                        class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm py-3.5 px-6 rounded-2xl shadow-md transition duration-150 flex items-center justify-center gap-2 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     <span>কার্টে যোগ করুন</span>
                     <span class="opacity-80">•</span>
@@ -222,7 +287,7 @@
 
                 <!-- 2. Direct Order Now -->
                 <button type="button"
-                        @click="triggerDirectOrder({{ $product->id }}, selectedVariantId, quantity, {{ json_encode($product->name) }}, currentPrice, {{ json_encode($product->main_image_url) }}, unitLabel)"
+                        @click="triggerDirectOrder({{ $product->id }}, selectedVariantId, quantity, {{ json_encode($product->name) }}, currentPrice, {{ json_encode($product->main_image_url) }}, unitLabel, minQty, maxQty)"
                         class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-black text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/40 transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
@@ -231,97 +296,59 @@
                 </button>
             </div>
 
-            <!-- Freshness & Storage Info Box -->
-            @if($product->freshness_info || $product->storage_tips)
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs space-y-2">
-                    @if($product->freshness_info)
-                        <div class="flex items-start gap-2">
-                            <span class="text-base text-emerald-600">🌿</span>
-                            <div>
-                                <span class="font-bold text-slate-800">Freshness Guarantee:</span>
-                                <span class="text-slate-600">{{ $product->freshness_info }}</span>
-                            </div>
-                        </div>
-                    @endif
-                    @if($product->storage_tips)
-                        <div class="flex items-start gap-2">
-                            <span class="text-base text-blue-600">❄️</span>
-                            <div>
-                                <span class="font-bold text-slate-800">Storage Tips:</span>
-                                <span class="text-slate-600">{{ $product->storage_tips }}</span>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            @endif
-
         </div>
 
     </div>
 
     <!-- Product Description & Reviews Tabs -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8" x-data="{ tab: 'description' }">
-        <div class="flex border-b border-slate-200 gap-6 text-sm font-bold">
-            <button type="button" @click="tab = 'description'" class="pb-3 border-b-2 transition" :class="tab === 'description' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
-                Product Description
-            </button>
-            <button type="button" @click="tab = 'reviews'" class="pb-3 border-b-2 transition" :class="tab === 'reviews' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
-                Customer Reviews ({{ $product->reviews->count() }})
-            </button>
-        </div>
+    @if($product->description || $product->reviews->count() > 0)
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8" x-data="{ tab: 'description' }">
+            <div class="flex border-b border-slate-200 gap-6 text-sm font-bold">
+                <button type="button" @click="tab = 'description'" class="pb-3 border-b-2 transition" :class="tab === 'description' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
+                    Product Description
+                </button>
+                <button type="button" @click="tab = 'reviews'" class="pb-3 border-b-2 transition" :class="tab === 'reviews' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
+                    Customer Reviews ({{ $product->reviews->count() }})
+                </button>
+            </div>
 
-        <div class="pt-6">
-            <div x-show="tab === 'description'" class="prose max-w-none text-slate-600 text-sm leading-relaxed">
-                <p>{{ $product->description ?? $product->short_description }}</p>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 not-prose text-xs">
-                    <div class="p-3 bg-slate-50 rounded-xl">
-                        <span class="font-bold text-slate-800">Category:</span> {{ $product->category->name }}
-                    </div>
-                    <div class="p-3 bg-slate-50 rounded-xl">
-                        <span class="font-bold text-slate-800">Type:</span> {{ ucfirst($product->product_type) }}
-                    </div>
-                    @if($product->batch_number)
-                        <div class="p-3 bg-slate-50 rounded-xl">
-                            <span class="font-bold text-slate-800">Batch No:</span> {{ $product->batch_number }}
+            <div class="pt-6">
+                <div x-show="tab === 'description'" class="prose max-w-none text-slate-600 text-sm leading-relaxed">
+                    <p>{{ $product->description ?? $product->short_description ?? $product->name }}</p>
+                </div>
+
+                <div x-show="tab === 'reviews'" class="space-y-4">
+                    @if($product->reviews->count() > 0)
+                        <div class="divide-y divide-slate-100">
+                            @foreach($product->reviews as $rev)
+                                <div class="py-3 space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-xs text-slate-800">{{ $rev->customer_name }}</span>
+                                        <span class="text-amber-500 text-xs">{{ str_repeat('⭐', $rev->rating) }}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600">{{ $rev->review_text }}</p>
+                                    <span class="text-[10px] text-slate-400">{{ $rev->created_at->diffForHumans() }}</span>
+                                </div>
+                            @endforeach
                         </div>
-                    @endif
-                    @if($product->expiry_date)
-                        <div class="p-3 bg-slate-50 rounded-xl">
-                            <span class="font-bold text-slate-800">Best Before:</span> {{ $product->expiry_date->format('d M Y') }}
-                        </div>
+                    @else
+                        <p class="text-xs text-slate-500">No reviews yet for this product.</p>
                     @endif
                 </div>
             </div>
-
-            <div x-show="tab === 'reviews'" class="space-y-4">
-                @if($product->reviews->count() > 0)
-                    <div class="divide-y divide-slate-100">
-                        @foreach($product->reviews as $rev)
-                            <div class="py-3 space-y-1">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-bold text-xs text-slate-800">{{ $rev->customer_name }}</span>
-                                    <span class="text-amber-500 text-xs">{{ str_repeat('⭐', $rev->rating) }}</span>
-                                </div>
-                                <p class="text-xs text-slate-600">{{ $rev->review_text }}</p>
-                                <span class="text-[10px] text-slate-400">{{ $rev->created_at->diffForHumans() }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <p class="text-xs text-slate-500">No reviews yet for this product. Be the first to try it!</p>
-                @endif
-            </div>
         </div>
-    </div>
+    @endif
 
     <!-- Related Products in same Category -->
     @if($relatedProducts->count() > 0)
         <div>
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-2xl font-extrabold text-slate-900 font-heading">You May Also Like</h3>
-                <a href="{{ route('categories.show', $product->category->slug) }}" class="text-emerald-600 hover:text-emerald-700 text-xs font-bold hover:underline">
-                    View More &rarr;
-                </a>
+            <div class="flex items-center justify-between mb-6 px-1">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading">You May Also Like</h3>
+                @if($product->category)
+                    <a href="{{ route('categories.show', $product->category->slug) }}" class="text-emerald-600 hover:text-emerald-700 text-xs font-bold hover:underline">
+                        View More &rarr;
+                    </a>
+                @endif
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
                 @foreach($relatedProducts as $rel)
