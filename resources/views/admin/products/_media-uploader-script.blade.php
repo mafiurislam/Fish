@@ -1,7 +1,7 @@
 @push('scripts')
 <script>
 window.productMediaUploader = function (config) {
-    const CHUNK_SIZE = 512 * 1024; // 512KB chunks so every request stays safely below server POST/upload limits
+    const CHUNK_SIZE = 256 * 1024; // 256KB chunks for reliable 50-200MB video uploads on any server
 
     return {
         primary: {
