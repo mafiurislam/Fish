@@ -7,6 +7,7 @@
 <div class="max-w-3xl mx-auto space-y-5"
      x-data="productMediaUploader({
          uploadUrl: '{{ route('admin.products.media.upload') }}',
+         csrfRefreshUrl: '{{ route('admin.products.media.csrf') }}',
          csrfToken: '{{ csrf_token() }}',
          isEdit: false
      })">

@@ -87,14 +87,8 @@
     <!-- Breadcrumb -->
     <nav class="flex text-xs text-slate-400 gap-2 items-center px-1">
         <a href="{{ route('home') }}" class="hover:text-emerald-600 transition">Home</a>
-        @if($product->category)
-            <span>/</span>
-            <a href="{{ route('categories.show', $product->category->slug) }}" class="hover:text-emerald-600 transition">{{ $product->category->name }}</a>
-        @endif
-        @if($product->subcategory)
-            <span>/</span>
-            <span class="text-slate-500">{{ $product->subcategory->name }}</span>
-        @endif
+        <span>/</span>
+        <a href="{{ route('products.index') }}" class="hover:text-emerald-600 transition">All Fish</a>
         <span>/</span>
         <span class="text-slate-800 font-semibold truncate">{{ $product->name }}</span>
     </nav>

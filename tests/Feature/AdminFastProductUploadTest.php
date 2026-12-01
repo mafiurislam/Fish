@@ -195,4 +195,66 @@ class AdminFastProductUploadTest extends TestCase
         $catalogRes->assertOk();
         $catalogRes->assertSeeInOrder([$newest->name, $older->name]);
     }
+
+    public function test_uploaded_video_and_image_products_render_on_homepage_and_open_detail_page(): void
+    {
+        $this->actingAs($this->admin);
+
+        // Upload image product
+        $imgFile = UploadedFile::fake()->image('fish-pic.jpg');
+        $imgUpload = $this->postJson(route('admin.products.media.upload'), [
+            'file' => $imgFile,
+            'role' => 'primary',
+            'original_name' => 'fish-pic.jpg',
+        ])->assertOk();
+        $imgPath = $imgUpload->json('path');
+
+        $this->postJson(route('admin.products.store'), [
+            'name' => 'Image Fish Sample',
+            'base_price' => 120,
+            'stock_quantity' => 15,
+            'min_order_quantity' => 1,
+            'uploaded_primary_path' => $imgPath,
+        ])->assertOk();
+
+        // Upload video product
+        $vidFile = UploadedFile::fake()->create('fish-vid.mp4', 300, 'video/mp4');
+        $vidUpload = $this->postJson(route('admin.products.media.upload'), [
+            'file' => $vidFile,
+            'role' => 'primary',
+            'original_name' => 'fish-vid.mp4',
+        ])->assertOk();
+        $vidPath = $vidUpload->json('path');
+
+        $this->postJson(route('admin.products.store'), [
+            'name' => 'Video Fish Sample',
+            'base_price' => 350,
+            'stock_quantity' => 8,
+            'min_order_quantity' => 1,
+            'uploaded_primary_path' => $vidPath,
+        ])->assertOk();
+
+        $imageProduct = Product::where('name', 'Image Fish Sample')->firstOrFail();
+        $videoProduct = Product::where('name', 'Video Fish Sample')->firstOrFail();
+
+        // Both appear on homepage with video product first (newest)
+        $homeRes = $this->get(route('home'));
+        $homeRes->assertOk();
+        $homeRes->assertSeeInOrder([$videoProduct->name, $imageProduct->name]);
+        $homeRes->assertSee($vidPath);
+
+        // Clicking each product opens its detail page properly
+        $this->get(route('products.show', $imageProduct->slug))
+            ->assertOk()
+            ->assertSee($imageProduct->name)
+            ->assertSee($imgPath);
+
+        $this->get(route('products.show', $videoProduct->slug))
+            ->assertOk()
+            ->assertSee($videoProduct->name)
+            ->assertSee($vidPath);
+
+        File::delete(public_path($imgPath));
+        File::delete(public_path($vidPath));
+    }
 }

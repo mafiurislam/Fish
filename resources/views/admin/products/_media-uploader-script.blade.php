@@ -1,7 +1,7 @@
 @push('scripts')
 <script>
 window.productMediaUploader = function (config) {
-    const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB chunks for fast, limit-free video/image uploads
+    const CHUNK_SIZE = 512 * 1024; // 512KB chunks so every request stays safely below server POST/upload limits
 
     return {
         primary: {
@@ -16,6 +16,7 @@ window.productMediaUploader = function (config) {
         submitting: false,
         submitError: '',
         _inFlight: new Set(),
+        _csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || config.csrfToken,
 
         get isUploading() {
             return this.primary.status === 'uploading' || this.gallery.some(g => g.status === 'uploading');
@@ -41,12 +42,38 @@ window.productMediaUploader = function (config) {
             return promise;
         },
 
-        _postXhr(formData, onProgress) {
+        async _refreshCsrfToken() {
+            if (!config.csrfRefreshUrl) return this._csrfToken;
+            try {
+                const res = await fetch(config.csrfRefreshUrl, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.token) {
+                    this._csrfToken = data.token;
+                    const meta = document.querySelector('meta[name="csrf-token"]');
+                    if (meta) meta.setAttribute('content', data.token);
+                    document.querySelectorAll('input[name="_token"]').forEach(el => {
+                        el.value = data.token;
+                    });
+                }
+            } catch (_) {}
+            return this._csrfToken;
+        },
+
+        _postXhr(buildFormData, onProgress, allowRetry = true) {
             return new Promise((resolve, reject) => {
+                const fd = buildFormData();
+                fd.set('_token', this._csrfToken);
+
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', config.uploadUrl, true);
+                xhr.withCredentials = true;
                 xhr.setRequestHeader('Accept', 'application/json');
-                xhr.setRequestHeader('X-CSRF-TOKEN', config.csrfToken);
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                xhr.setRequestHeader('X-CSRF-TOKEN', this._csrfToken);
 
                 xhr.upload.onprogress = (ev) => {
                     if (ev.lengthComputable && onProgress) {
@@ -54,7 +81,12 @@ window.productMediaUploader = function (config) {
                     }
                 };
 
-                xhr.onload = () => {
+                xhr.onload = async () => {
+                    if (xhr.status === 419 && allowRetry) {
+                        await this._refreshCsrfToken();
+                        this._postXhr(buildFormData, onProgress, false).then(resolve).catch(reject);
+                        return;
+                    }
                     let data = {};
                     try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
                     if (xhr.status >= 200 && xhr.status < 300 && data.success) {
@@ -65,17 +97,19 @@ window.productMediaUploader = function (config) {
                 };
 
                 xhr.onerror = () => reject(new Error('Network error during upload.'));
-                xhr.send(formData);
+                xhr.send(fd);
             });
         },
 
         async _uploadFile(file, role, onProgress) {
             if (file.size <= CHUNK_SIZE) {
-                const fd = new FormData();
-                fd.append('file', file);
-                fd.append('role', role);
-                fd.append('original_name', file.name);
-                return await this._postXhr(fd, (ratio) => onProgress(Math.round(ratio * 100)));
+                return await this._postXhr(() => {
+                    const fd = new FormData();
+                    fd.append('file', file);
+                    fd.append('role', role);
+                    fd.append('original_name', file.name);
+                    return fd;
+                }, (ratio) => onProgress(Math.round(ratio * 100)));
             }
 
             const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
@@ -87,15 +121,16 @@ window.productMediaUploader = function (config) {
                 const end = Math.min(start + CHUNK_SIZE, file.size);
                 const chunk = file.slice(start, end);
 
-                const fd = new FormData();
-                fd.append('file', chunk, file.name);
-                fd.append('role', role);
-                fd.append('original_name', file.name);
-                fd.append('upload_id', uploadId);
-                fd.append('chunk_index', String(chunkIndex));
-                fd.append('total_chunks', String(totalChunks));
-
-                lastRes = await this._postXhr(fd, (chunkRatio) => {
+                lastRes = await this._postXhr(() => {
+                    const fd = new FormData();
+                    fd.append('file', chunk, file.name);
+                    fd.append('role', role);
+                    fd.append('original_name', file.name);
+                    fd.append('upload_id', uploadId);
+                    fd.append('chunk_index', String(chunkIndex));
+                    fd.append('total_chunks', String(totalChunks));
+                    return fd;
+                }, (chunkRatio) => {
                     const pct = Math.round(((chunkIndex + chunkRatio) / totalChunks) * 100);
                     onProgress(Math.min(99, pct));
                 });
@@ -201,15 +236,26 @@ window.productMediaUploader = function (config) {
             }
 
             try {
-                const formData = new FormData(form);
-                const res = await fetch(form.action, {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': config.csrfToken
-                    },
-                    body: formData
-                });
+                const sendSubmit = async () => {
+                    const formData = new FormData(form);
+                    formData.set('_token', this._csrfToken);
+                    return await fetch(form.action, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': this._csrfToken
+                        },
+                        body: formData
+                    });
+                };
+
+                let res = await sendSubmit();
+                if (res.status === 419) {
+                    await this._refreshCsrfToken();
+                    res = await sendSubmit();
+                }
 
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && data.redirect) {

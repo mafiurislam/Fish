@@ -14,14 +14,14 @@ class HomeController extends Controller
         $heroBanners = Banner::active()->where('position', 'hero_slider')->get();
 
         // Direct product feed: newest uploaded products always appear first at the top
-        $latestProducts = Product::with('primaryImage', 'variants')
+        $latestProducts = Product::with('images', 'primaryImage', 'variants')
             ->active()
             ->latest()
             ->orderByDesc('id')
             ->paginate(24)
             ->withQueryString();
 
-        $todaysOffers = Product::with('primaryImage', 'variants')
+        $todaysOffers = Product::with('images', 'primaryImage', 'variants')
             ->todaysOffers()
             ->active()
             ->latest()
@@ -33,7 +33,7 @@ class HomeController extends Controller
         $recentIds = session()->get('recently_viewed_product_ids', []);
         $recentlyViewed = empty($recentIds)
             ? collect()
-            : Product::with('primaryImage', 'variants')->whereIn('id', $recentIds)->active()->take(6)->get();
+            : Product::with('images', 'primaryImage', 'variants')->whereIn('id', $recentIds)->active()->take(6)->get();
 
         return view('pages.home', compact(
             'heroBanners',

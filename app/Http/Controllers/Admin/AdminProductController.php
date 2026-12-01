@@ -65,12 +65,12 @@ class AdminProductController extends Controller
     public function uploadMedia(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|max:102400',
+            'file' => 'required|file|max:204800',
             'original_name' => 'nullable|string|max:255',
             'role' => 'nullable|in:primary,gallery',
             'upload_id' => 'nullable|string|max:80',
             'chunk_index' => 'nullable|integer|min:0',
-            'total_chunks' => 'nullable|integer|min:1|max:500',
+            'total_chunks' => 'nullable|integer|min:1|max:2000',
         ]);
 
         $file = $request->file('file');
@@ -130,9 +130,9 @@ class AdminProductController extends Controller
         fclose($in);
         fclose($out);
 
-        if (filesize($tempPath) > 104857600) {
+        if (filesize($tempPath) > 209715200) {
             @unlink($tempPath);
-            return response()->json(['success' => false, 'message' => 'File exceeds 100MB limit.'], 422);
+            return response()->json(['success' => false, 'message' => 'File exceeds 200MB limit.'], 422);
         }
 
         if ($chunkIndex + 1 < $totalChunks) {

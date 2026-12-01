@@ -81,9 +81,9 @@
     <!-- Product Details -->
     <div class="flex-1 flex flex-col justify-between">
         <div>
-            <!-- Category & Stock Tag -->
+            <!-- Brand & Stock Tag -->
             <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium mb-0.5 gap-1">
-                <span class="truncate">{{ $product->category?->name ?? 'Aquatic' }}</span>
+                <span class="truncate">{{ $product->brand ?: 'N.K.D Aquatic Fish' }}</span>
                 <span class="text-emerald-700 text-[9px] font-bold bg-emerald-50 px-1.5 py-0.2 rounded flex-shrink-0">
                     Stock: {{ (float)$product->stock_quantity }}
                 </span>
