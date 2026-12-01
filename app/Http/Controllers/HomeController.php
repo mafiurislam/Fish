@@ -17,30 +17,40 @@ class HomeController extends Controller
         $freshVegetables = Product::with('primaryImage', 'variants')
             ->whereHas('category', fn($q) => $q->whereIn('slug', ['betta-fish', 'fresh-vegetables']))
             ->active()
+            ->latest()
+            ->orderByDesc('id')
             ->take(8)
             ->get();
 
         $freshFruits = Product::with('primaryImage', 'variants')
             ->whereHas('category', fn($q) => $q->whereIn('slug', ['goldfish', 'guppy-fish', 'fresh-fruits']))
             ->active()
+            ->latest()
+            ->orderByDesc('id')
             ->take(8)
             ->get();
 
         $dailyEssentials = Product::with('primaryImage', 'variants')
             ->whereHas('category', fn($q) => $q->whereIn('slug', ['tetra-fish', 'angelfish', 'molly-fish', 'gourami-fish']))
             ->active()
+            ->latest()
+            ->orderByDesc('id')
             ->take(8)
             ->get();
 
         $bestSellers = Product::with('primaryImage', 'variants')
             ->bestSellers()
             ->active()
+            ->latest()
+            ->orderByDesc('id')
             ->take(8)
             ->get();
 
         $todaysOffers = Product::with('primaryImage', 'variants')
             ->todaysOffers()
             ->active()
+            ->latest()
+            ->orderByDesc('id')
             ->take(8)
             ->get();
 

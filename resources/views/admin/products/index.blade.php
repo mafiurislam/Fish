@@ -58,10 +58,10 @@
                 <div class="flex items-start gap-3">
                     <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0 flex items-center justify-center relative">
                         @if($isVideo)
-                            <video src="{{ $primaryMedia->url }}" class="w-full h-full object-cover" muted playsinline></video>
+                            <video src="{{ $primaryMedia->url }}" preload="metadata" class="w-full h-full object-cover" muted playsinline></video>
                             <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[8px] font-bold px-1 py-0.2 rounded">▶ VIDEO</span>
                         @else
-                            <img src="{{ $prod->main_image_url }}" alt="{{ $prod->name }}" onerror="this.onerror=null;this.src='/images/nkd-logo.jpg';" class="w-full h-full object-cover">
+                            <img src="{{ $prod->main_image_url }}" loading="lazy" alt="{{ $prod->name }}" onerror="this.onerror=null;this.src='/images/nkd-logo.jpg';" class="w-full h-full object-cover">
                         @endif
                     </div>
 
@@ -148,10 +148,10 @@
                                 <div class="flex items-center gap-3">
                                     <div class="w-11 h-11 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 flex-shrink-0 relative flex items-center justify-center">
                                         @if($isVideo)
-                                            <video src="{{ $primaryMedia->url }}" class="w-full h-full object-cover" muted playsinline></video>
+                                            <video src="{{ $primaryMedia->url }}" preload="metadata" class="w-full h-full object-cover" muted playsinline></video>
                                             <span class="absolute bottom-0.5 right-0.5 bg-slate-900/80 text-white text-[8px] font-bold px-1 rounded">▶</span>
                                         @else
-                                            <img src="{{ $prod->main_image_url }}" alt="{{ $prod->name }}" onerror="this.onerror=null;this.src='/images/nkd-logo.jpg';" class="w-full h-full object-cover">
+                                            <img src="{{ $prod->main_image_url }}" loading="lazy" alt="{{ $prod->name }}" onerror="this.onerror=null;this.src='/images/nkd-logo.jpg';" class="w-full h-full object-cover">
                                         @endif
                                     </div>
                                     <div class="min-w-0">

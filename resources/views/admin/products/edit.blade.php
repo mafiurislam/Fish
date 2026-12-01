@@ -5,31 +5,11 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-5"
-     x-data="{
-         newPrimaryPreview: null,
-         newPrimaryIsVideo: false,
-         galleryPreviews: [],
-         handlePrimaryFile(e) {
-             const file = e.target.files[0];
-             if (!file) {
-                 this.newPrimaryPreview = null;
-                 this.newPrimaryIsVideo = false;
-                 return;
-             }
-             this.newPrimaryPreview = URL.createObjectURL(file);
-             this.newPrimaryIsVideo = file.type.startsWith('video/');
-         },
-         handleGalleryFiles(e) {
-             this.galleryPreviews = [];
-             Array.from(e.target.files || []).forEach(file => {
-                 this.galleryPreviews.push({
-                     url: URL.createObjectURL(file),
-                     isVideo: file.type.startsWith('video/'),
-                     name: file.name
-                 });
-             });
-         }
-     }">
+     x-data="productMediaUploader({
+         uploadUrl: '{{ route('admin.products.media.upload') }}',
+         csrfToken: '{{ csrf_token() }}',
+         isEdit: true
+     })">
 
     <!-- Top Action Header -->
     <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs">
@@ -50,9 +30,14 @@
     <form action="{{ route('admin.products.update', $product->id) }}"
           method="POST"
           enctype="multipart/form-data"
+          @submit.prevent="submitForm"
           class="space-y-5 text-xs">
         @csrf
         @method('PUT')
+        <input type="hidden" name="uploaded_primary_path" :value="primary.path">
+        <template x-for="item in gallery.filter(g => g.path)" :key="item.id">
+            <input type="hidden" name="uploaded_gallery_paths[]" :value="item.path">
+        </template>
 
         <!-- 1. Product Name -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
@@ -82,7 +67,7 @@
                             <div class="relative group rounded-2xl bg-slate-50 border-2 {{ $img->is_primary ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} p-2 flex flex-col justify-between gap-2">
                                 <div class="w-full aspect-square rounded-xl bg-white overflow-hidden flex items-center justify-center relative">
                                     @if($img->is_video)
-                                        <video src="{{ $img->url }}" class="w-full h-full object-cover" controls muted playsinline></video>
+                                        <video src="{{ $img->url }}" preload="metadata" class="w-full h-full object-cover" controls muted playsinline></video>
                                         <span class="absolute top-1.5 right-1.5 bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow">▶ VIDEO</span>
                                     @else
                                         <img src="{{ $img->url }}" class="w-full h-full object-contain" onerror="this.src='/images/nkd-logo.jpg'">
@@ -132,15 +117,25 @@
                            class="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-700 file:bg-emerald-600 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1.5 file:font-bold file:mr-2 cursor-pointer">
                     <p class="text-[10px] text-slate-500">Image (JPG, PNG, WEBP) or Video (MP4, WEBM, MOV)</p>
 
-                    <template x-if="newPrimaryPreview">
-                        <div class="mt-2 p-2 bg-white rounded-xl border border-emerald-400 flex items-center gap-3">
-                            <template x-if="!newPrimaryIsVideo">
-                                <img :src="newPrimaryPreview" class="w-16 h-16 rounded-lg object-contain">
-                            </template>
-                            <template x-if="newPrimaryIsVideo">
-                                <video :src="newPrimaryPreview" class="w-20 h-16 rounded-lg object-cover" controls muted playsinline></video>
-                            </template>
-                            <span class="text-[11px] font-bold text-emerald-700">New Thumbnail Preview</span>
+                    <template x-if="primary.url">
+                        <div class="mt-2 p-2 bg-white rounded-xl border border-emerald-400 space-y-2">
+                            <div class="flex items-center gap-3">
+                                <template x-if="!primary.isVideo">
+                                    <img :src="primary.url" class="w-16 h-16 rounded-lg object-contain">
+                                </template>
+                                <template x-if="primary.isVideo">
+                                    <video :src="primary.url" class="w-20 h-16 rounded-lg object-cover" controls muted playsinline></video>
+                                </template>
+                                <div class="flex-1 min-w-0">
+                                    <span class="text-[11px] font-bold text-emerald-700 block">New Thumbnail</span>
+                                    <span x-show="primary.status === 'uploading'" class="text-[10px] font-bold text-amber-600" x-text="`Uploading ${primary.progress}%...`"></span>
+                                    <span x-show="primary.status === 'done'" class="text-[10px] font-bold text-emerald-600">✅ Ready</span>
+                                    <span x-show="primary.status === 'error'" class="text-[10px] font-bold text-rose-600" x-text="primary.error"></span>
+                                </div>
+                            </div>
+                            <div x-show="primary.status === 'uploading'" class="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 transition-all duration-150" :style="`width: ${primary.progress}%`"></div>
+                            </div>
                         </div>
                     </template>
                 </div>
@@ -158,19 +153,25 @@
                            class="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-700 file:bg-slate-800 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1.5 file:font-bold file:mr-2 cursor-pointer">
                     <p class="text-[10px] text-slate-500">Displayed in the small gallery below the main thumbnail</p>
 
-                    <template x-if="galleryPreviews.length > 0">
+                    <template x-if="gallery.length > 0">
                         <div class="flex flex-wrap gap-2 pt-1">
-                            <template x-for="(item, idx) in galleryPreviews" :key="idx">
-                                <div class="w-14 h-14 rounded-lg bg-white border border-emerald-400 p-0.5 overflow-hidden relative">
+                            <template x-for="item in gallery" :key="item.id">
+                                <div class="w-16 h-16 rounded-lg bg-white border-2 p-0.5 overflow-hidden relative"
+                                     :class="item.status === 'error' ? 'border-rose-400' : (item.status === 'done' ? 'border-emerald-500' : 'border-amber-400')">
                                     <template x-if="!item.isVideo">
                                         <img :src="item.url" class="w-full h-full object-cover rounded">
                                     </template>
                                     <template x-if="item.isVideo">
                                         <div class="w-full h-full relative">
                                             <video :src="item.url" class="w-full h-full object-cover rounded" muted playsinline></video>
-                                            <span class="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-[10px] font-bold">▶</span>
+                                            <span class="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-[10px] font-bold pointer-events-none">▶</span>
                                         </div>
                                     </template>
+                                    <button type="button"
+                                            @click="removeGalleryItem(item.id)"
+                                            class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center z-10 cursor-pointer">&times;</button>
+                                    <span x-show="item.status === 'uploading'" class="absolute inset-x-0.5 bottom-0.5 bg-slate-900/80 text-white text-[8px] font-bold text-center rounded" x-text="item.progress + '%'"></span>
+                                    <span x-show="item.status === 'done'" class="absolute bottom-0.5 left-0.5 bg-emerald-600 text-white text-[8px] font-bold px-1 rounded">✓</span>
                                 </div>
                             </template>
                         </div>
@@ -231,12 +232,20 @@
             </div>
         </div>
 
+        <template x-if="submitError">
+            <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-bold" x-text="submitError"></div>
+        </template>
+
         <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
             <a href="{{ route('admin.products.index') }}" class="w-full sm:w-auto text-center px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 font-bold transition">
                 Cancel
             </a>
-            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                💾 Save Changes
+            <button type="submit"
+                    :disabled="submitting"
+                    class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                <span x-show="!submitting">💾 Save Changes</span>
+                <span x-show="submitting && isUploading" x-cloak>⏳ Finishing Upload (<span x-text="overallProgress"></span>%)...</span>
+                <span x-show="submitting && !isUploading" x-cloak>⚡ Saving Changes...</span>
             </button>
         </div>
     </form>
@@ -253,4 +262,5 @@
     @endforeach
 
 </div>
+@include('admin.products._media-uploader-script')
 @endsection

@@ -51,8 +51,8 @@ class CatalogController extends Controller
             $query->where('product_type', $pType);
         }
 
-        // Sorting
-        $sort = $request->input('sort', 'popular');
+        // Sorting (default: newest uploaded first)
+        $sort = $request->input('sort', 'newest');
         switch ($sort) {
             case 'price_asc':
                 $query->orderBy('base_price', 'asc');
@@ -60,16 +60,16 @@ class CatalogController extends Controller
             case 'price_desc':
                 $query->orderBy('base_price', 'desc');
                 break;
-            case 'newest':
-                $query->latest();
+            case 'popular':
+                $query->orderBy('is_best_seller', 'desc')->latest()->orderByDesc('id');
                 break;
             case 'discount':
                 $query->whereNotNull('compare_price')
                     ->orderByRaw('((compare_price - base_price) / compare_price) DESC');
                 break;
-            case 'popular':
+            case 'newest':
             default:
-                $query->orderBy('is_best_seller', 'desc')->latest();
+                $query->latest()->orderByDesc('id');
                 break;
         }
 
@@ -112,9 +112,10 @@ class CatalogController extends Controller
         if ($sort = $request->input('sort')) {
             if ($sort === 'price_asc') $query->orderBy('base_price', 'asc');
             elseif ($sort === 'price_desc') $query->orderBy('base_price', 'desc');
-            elseif ($sort === 'newest') $query->latest();
+            elseif ($sort === 'popular') $query->orderBy('is_best_seller', 'desc')->latest()->orderByDesc('id');
+            else $query->latest()->orderByDesc('id');
         } else {
-            $query->orderBy('is_best_seller', 'desc')->latest();
+            $query->latest()->orderByDesc('id');
         }
 
         $products = $query->paginate(12)->withQueryString();
@@ -146,7 +147,7 @@ class CatalogController extends Controller
             $query->whereHas('subcategory', fn($q) => $q->where('slug', $subCatSlug));
         }
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->latest()->orderByDesc('id')->paginate(12)->withQueryString();
 
         return view('pages.catalog.fruits', compact('category', 'subcategories', 'products'));
     }
@@ -167,7 +168,7 @@ class CatalogController extends Controller
             $query->whereHas('subcategory', fn($q) => $q->where('slug', $subCatSlug));
         }
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->latest()->orderByDesc('id')->paginate(12)->withQueryString();
 
         return view('pages.catalog.category', compact('category', 'subcategories', 'products'));
     }

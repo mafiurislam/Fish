@@ -23,7 +23,7 @@ class AdminProductController extends Controller
     {
         $categories = Category::parentsOnly()->get();
 
-        $query = Product::with('category', 'variants', 'primaryImage', 'images')->latest();
+        $query = Product::with('category', 'variants', 'primaryImage', 'images')->latest()->orderByDesc('id');
 
         if ($search = $request->input('search')) {
             $query->search($search);
@@ -50,6 +50,124 @@ class AdminProductController extends Controller
         return view('admin.products.create', compact('categories'));
     }
 
+    private const ALLOWED_MEDIA_EXTENSIONS = [
+        'jpg', 'jpeg', 'png', 'webp', 'svg', 'gif',
+        'mp4', 'webm', 'ogg', 'mov', 'm4v', 'avi',
+    ];
+
+    private const VIDEO_EXTENSIONS = [
+        'mp4', 'webm', 'ogg', 'mov', 'm4v', 'avi',
+    ];
+
+    /**
+     * Handle immediate background (single or chunked) media upload for product forms.
+     */
+    public function uploadMedia(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:102400',
+            'original_name' => 'nullable|string|max:255',
+            'role' => 'nullable|in:primary,gallery',
+            'upload_id' => 'nullable|string|max:80',
+            'chunk_index' => 'nullable|integer|min:0',
+            'total_chunks' => 'nullable|integer|min:1|max:500',
+        ]);
+
+        $file = $request->file('file');
+        $originalName = $request->input('original_name') ?: $file->getClientOriginalName();
+        $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION) ?: $file->getClientOriginalExtension());
+
+        if (!in_array($ext, self::ALLOWED_MEDIA_EXTENSIONS, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unsupported file type. Allowed: JPG, PNG, WEBP, GIF, SVG, MP4, WEBM, MOV, OGG, M4V, AVI.',
+            ], 422);
+        }
+
+        $uploadDir = public_path('uploads/products');
+        if (!File::isDirectory($uploadDir)) {
+            File::makeDirectory($uploadDir, 0755, true);
+        }
+
+        $role = $request->input('role', 'gallery') === 'primary' ? 'prim' : 'gal';
+        $chunkIndex = (int) $request->input('chunk_index', 0);
+        $totalChunks = (int) $request->input('total_chunks', 1);
+
+        if ($totalChunks <= 1) {
+            $filename = time() . '_' . $role . '_' . Str::random(8) . '.' . $ext;
+            $file->move($uploadDir, $filename);
+            $path = 'uploads/products/' . $filename;
+
+            return response()->json([
+                'success' => true,
+                'path' => $path,
+                'url' => asset($path),
+                'is_video' => in_array($ext, self::VIDEO_EXTENSIONS, true),
+            ]);
+        }
+
+        $uploadId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $request->input('upload_id'));
+        if ($uploadId === '') {
+            return response()->json(['success' => false, 'message' => 'Invalid upload ID.'], 422);
+        }
+
+        $tempDir = storage_path('app/temp_uploads');
+        if (!File::isDirectory($tempDir)) {
+            File::makeDirectory($tempDir, 0755, true);
+        }
+
+        $tempPath = $tempDir . DIRECTORY_SEPARATOR . $uploadId . '.part';
+        $mode = $chunkIndex === 0 ? 'wb' : 'ab';
+        $out = fopen($tempPath, $mode);
+        $in = fopen($file->getRealPath(), 'rb');
+        if (!$out || !$in) {
+            if ($out) fclose($out);
+            if ($in) fclose($in);
+            return response()->json(['success' => false, 'message' => 'Failed to write upload chunk.'], 500);
+        }
+
+        stream_copy_to_stream($in, $out);
+        fclose($in);
+        fclose($out);
+
+        if (filesize($tempPath) > 104857600) {
+            @unlink($tempPath);
+            return response()->json(['success' => false, 'message' => 'File exceeds 100MB limit.'], 422);
+        }
+
+        if ($chunkIndex + 1 < $totalChunks) {
+            return response()->json([
+                'success' => true,
+                'partial' => true,
+                'chunk_index' => $chunkIndex,
+            ]);
+        }
+
+        $filename = time() . '_' . $role . '_' . Str::random(8) . '.' . $ext;
+        $finalFullPath = $uploadDir . DIRECTORY_SEPARATOR . $filename;
+        File::move($tempPath, $finalFullPath);
+        $path = 'uploads/products/' . $filename;
+
+        return response()->json([
+            'success' => true,
+            'path' => $path,
+            'url' => asset($path),
+            'is_video' => in_array($ext, self::VIDEO_EXTENSIONS, true),
+        ]);
+    }
+
+    private function resolvePreuploadedPath(?string $path): ?string
+    {
+        if (!is_string($path) || $path === '') {
+            return null;
+        }
+        $clean = ltrim(str_replace('\\', '/', $path), '/');
+        if (str_contains($clean, '..') || str_contains($clean, "\0") || !str_starts_with($clean, 'uploads/products/')) {
+            return null;
+        }
+        return File::exists(public_path($clean)) ? $clean : null;
+    }
+
     public function store(Request $request)
     {
         // Simplified upload: only Name, Thumbnail (image/video), Gallery (images/videos), Price, Quantity & Min Quantity
@@ -58,11 +176,26 @@ class AdminProductController extends Controller
             'base_price' => 'required|numeric|min:0',
             'stock_quantity' => 'required|numeric|min:0',
             'min_order_quantity' => 'required|numeric|min:1',
-            'primary_image' => 'required|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
+            'uploaded_primary_path' => 'nullable|string|max:255',
+            'uploaded_gallery_paths' => 'nullable|array',
+            'uploaded_gallery_paths.*' => 'nullable|string|max:255',
+            'primary_image' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
             'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
         ]);
-        unset($validated['primary_image'], $validated['gallery_images']);
+
+        $preuploadedPrimary = $this->resolvePreuploadedPath($validated['uploaded_primary_path'] ?? null);
+        if (!$preuploadedPrimary && !$request->hasFile('primary_image')) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Please upload a Thumbnail image or video.',
+                    'errors' => ['primary_image' => ['Please upload a Thumbnail image or video.']],
+                ], 422);
+            }
+            return back()->withErrors(['primary_image' => 'Please upload a Thumbnail image or video.'])->withInput();
+        }
+
+        unset($validated['primary_image'], $validated['gallery_images'], $validated['uploaded_primary_path'], $validated['uploaded_gallery_paths']);
 
         // Auto-fill all internal fields (not shown in the form)
         $firstCat = Category::first();
@@ -99,39 +232,53 @@ class AdminProductController extends Controller
 
         $product = Product::create($validated);
 
-        // Upload primary media (image or video)
-        if ($request->hasFile('primary_image')) {
+        // Attach primary media (pre-uploaded or direct file)
+        $primaryPath = $preuploadedPrimary;
+        if (!$primaryPath && $request->hasFile('primary_image')) {
             $file = $request->file('primary_image');
             $ext = strtolower($file->getClientOriginalExtension());
             $filename = time() . '_prim_' . Str::random(8) . '.' . $ext;
             $file->move($uploadDir, $filename);
-            $path = 'uploads/products/' . $filename;
+            $primaryPath = 'uploads/products/' . $filename;
+        }
 
+        if ($primaryPath) {
             // Remove auto-created placeholder if we have an actual primary media upload
             ProductImage::where('product_id', $product->id)->delete();
 
             ProductImage::create([
                 'product_id' => $product->id,
-                'image_path' => $path,
+                'image_path' => $primaryPath,
                 'alt_text' => $product->name,
                 'is_primary' => true,
                 'sort_order' => 0,
             ]);
         }
 
-        // Upload gallery media (images and/or videos)
+        // Attach gallery media (pre-uploaded paths and/or direct files)
+        $galleryPaths = [];
+        foreach ((array) $request->input('uploaded_gallery_paths', []) as $rawPath) {
+            $resolved = $this->resolvePreuploadedPath($rawPath);
+            if ($resolved) {
+                $galleryPaths[] = $resolved;
+            }
+        }
         if ($request->hasFile('gallery_images')) {
+            foreach ($request->file('gallery_images') as $idx => $file) {
+                $ext = strtolower($file->getClientOriginalExtension());
+                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $ext;
+                $file->move($uploadDir, $filename);
+                $galleryPaths[] = 'uploads/products/' . $filename;
+            }
+        }
+
+        if (!empty($galleryPaths)) {
             $hasPrimary = ProductImage::where('product_id', $product->id)
                 ->where('is_primary', true)
                 ->where('image_path', 'like', 'uploads/%')
                 ->exists();
 
-            foreach ($request->file('gallery_images') as $idx => $file) {
-                $ext = strtolower($file->getClientOriginalExtension());
-                $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $ext;
-                $file->move($uploadDir, $filename);
-                $path = 'uploads/products/' . $filename;
-
+            foreach ($galleryPaths as $idx => $path) {
                 $makePrimary = false;
                 if (!$hasPrimary && $idx === 0) {
                     ProductImage::where('product_id', $product->id)->delete();
@@ -161,7 +308,17 @@ class AdminProductController extends Controller
 
         ActivityLog::record('product_created', $product, "Created new product: {$product->name}");
 
-        return redirect()->route('admin.products.index')->with('success', "Product '{$product->name}' uploaded successfully!");
+        $message = "Product '{$product->name}' uploaded successfully!";
+        if ($request->expectsJson()) {
+            session()->flash('success', $message);
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'redirect' => route('admin.products.index'),
+            ]);
+        }
+
+        return redirect()->route('admin.products.index')->with('success', $message);
     }
 
     public function edit(Product $product)
@@ -180,11 +337,16 @@ class AdminProductController extends Controller
             'base_price' => 'required|numeric|min:0',
             'stock_quantity' => 'required|numeric|min:0',
             'min_order_quantity' => 'required|numeric|min:1',
+            'uploaded_primary_path' => 'nullable|string|max:255',
+            'uploaded_gallery_paths' => 'nullable|array',
+            'uploaded_gallery_paths.*' => 'nullable|string|max:255',
             'primary_image' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
             'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
         ]);
-        unset($validated['primary_image'], $validated['gallery_images']);
+
+        $preuploadedPrimary = $this->resolvePreuploadedPath($validated['uploaded_primary_path'] ?? null);
+        unset($validated['primary_image'], $validated['gallery_images'], $validated['uploaded_primary_path'], $validated['uploaded_gallery_paths']);
 
         $validated['min_order_quantity'] = (float) $validated['min_order_quantity'];
         $validated['max_order_quantity'] = self::UNLIMITED_MAX_ORDER; // real cap = available stock
@@ -201,45 +363,72 @@ class AdminProductController extends Controller
 
         $product->update($validated);
 
-        // Upload new primary media (image or video) if provided
-        if ($request->hasFile('primary_image')) {
+        // Attach new primary media (pre-uploaded or direct file) if provided
+        $primaryPath = $preuploadedPrimary;
+        if (!$primaryPath && $request->hasFile('primary_image')) {
             $file = $request->file('primary_image');
             $ext = strtolower($file->getClientOriginalExtension());
             $filename = time() . '_prim_' . Str::random(8) . '.' . $ext;
             $file->move($uploadDir, $filename);
-            $path = 'uploads/products/' . $filename;
+            $primaryPath = 'uploads/products/' . $filename;
+        }
 
+        if ($primaryPath) {
             // Unset old primary
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
             ProductImage::create([
                 'product_id' => $product->id,
-                'image_path' => $path,
+                'image_path' => $primaryPath,
                 'alt_text' => $product->name,
                 'is_primary' => true,
                 'sort_order' => 0,
             ]);
         }
 
-        // Upload gallery media (images and/or videos)
+        // Attach gallery media (pre-uploaded paths and/or direct files)
+        $galleryPaths = [];
+        foreach ((array) $request->input('uploaded_gallery_paths', []) as $rawPath) {
+            $resolved = $this->resolvePreuploadedPath($rawPath);
+            if ($resolved) {
+                $galleryPaths[] = $resolved;
+            }
+        }
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $idx => $file) {
                 $ext = strtolower($file->getClientOriginalExtension());
                 $filename = time() . '_gal_' . ($idx + 1) . '_' . Str::random(8) . '.' . $ext;
                 $file->move($uploadDir, $filename);
-                $path = 'uploads/products/' . $filename;
+                $galleryPaths[] = 'uploads/products/' . $filename;
+            }
+        }
+
+        if (!empty($galleryPaths)) {
+            $sortOrder = $product->images()->count();
+            foreach ($galleryPaths as $path) {
+                $sortOrder++;
                 ProductImage::create([
                     'product_id' => $product->id,
                     'image_path' => $path,
                     'alt_text' => "{$product->name} media",
                     'is_primary' => false,
-                    'sort_order' => $product->images()->count() + 1,
+                    'sort_order' => $sortOrder,
                 ]);
             }
         }
 
         ActivityLog::record('product_updated', $product, "Updated product: {$product->name}");
 
-        return redirect()->route('admin.products.index')->with('success', "Product '{$product->name}' updated successfully!");
+        $message = "Product '{$product->name}' updated successfully!";
+        if ($request->expectsJson()) {
+            session()->flash('success', $message);
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'redirect' => route('admin.products.index'),
+            ]);
+        }
+
+        return redirect()->route('admin.products.index')->with('success', $message);
     }
 
     public function destroy(Product $product)
