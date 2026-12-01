@@ -161,44 +161,12 @@
                     <span>Payments</span>
                 </a>
 
-                <!-- 9. Inventory -->
-                <a href="{{ route('admin.inventory.index') }}"
-                   x-show="!sidebarFilter || 'inventory stock logs'.includes(sidebarFilter.toLowerCase())"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.inventory.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
-                    <span class="w-6 h-6 rounded-lg {{ request()->routeIs('admin.inventory.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-xs">📦</span>
-                    <span>Stock Management</span>
-                </a>
-
-                <!-- 10. Delivery Zones -->
-                <a href="{{ route('admin.delivery.index') }}"
-                   x-show="!sidebarFilter || 'delivery pincode slots zones'.includes(sidebarFilter.toLowerCase())"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.delivery.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
-                    <span class="w-6 h-6 rounded-lg {{ request()->routeIs('admin.delivery.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-xs">🚚</span>
-                    <span>Delivery Zones</span>
-                </a>
-
-                <!-- 11. Reports -->
-                <a href="{{ route('admin.reports.index') }}"
-                   x-show="!sidebarFilter || 'reports csv export analytics statements'.includes(sidebarFilter.toLowerCase())"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.reports.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
-                    <span class="w-6 h-6 rounded-lg {{ request()->routeIs('admin.reports.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-xs">📈</span>
-                    <span>Reports &amp; CSV</span>
-                </a>
-
                 <!-- 12. Website Settings -->
                 <a href="{{ route('admin.settings.index') }}"
                    x-show="!sidebarFilter || 'settings configuration logo address phone whatsapp general'.includes(sidebarFilter.toLowerCase())"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.settings.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                     <span class="w-6 h-6 rounded-lg {{ request()->routeIs('admin.settings.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-xs">⚙️</span>
                     <span>Website Settings</span>
-                </a>
-
-                <!-- 13. Staff & Access -->
-                <a href="{{ route('admin.staff.index') }}"
-                   x-show="!sidebarFilter || 'staff admin users roles access'.includes(sidebarFilter.toLowerCase())"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.staff.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
-                    <span class="w-6 h-6 rounded-lg {{ request()->routeIs('admin.staff.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-xs">🛡️</span>
-                    <span>Staff &amp; Access</span>
                 </a>
 
             </nav>
