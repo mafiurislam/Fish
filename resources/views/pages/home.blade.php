@@ -153,34 +153,7 @@
         @endif
     </section>
 
-    <!-- SECTION 2: Today's Deals & Hot Offers -->
-    @if($todaysOffers->count() > 0)
-    <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-3 sm:mb-5">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-rose-500 text-white flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
-                    🔥
-                </div>
-                <div class="min-w-0">
-                    <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">Today's Deals &amp; Savings</h2>
-                    <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden xs:block sm:block">Special discounts and flash deals for today only.</p>
-                </div>
-            </div>
-            <a href="{{ route('products.offers') }}" class="flex-shrink-0 text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
-                <span>View All</span>
-                <span>&rarr;</span>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
-            @foreach($todaysOffers as $prod)
-                @include('partials.product-card', ['product' => $prod])
-            @endforeach
-        </div>
-    </section>
-    @endif
-
-    <!-- SECTION 3: Recently Viewed (If Available) -->
+    <!-- SECTION 2: Recently Viewed (If Available) -->
     @if($recentlyViewed->count() > 0)
     <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-3 sm:mb-5">

@@ -21,14 +21,6 @@ class HomeController extends Controller
             ->paginate(24)
             ->withQueryString();
 
-        $todaysOffers = Product::with('images', 'primaryImage', 'variants')
-            ->todaysOffers()
-            ->active()
-            ->latest()
-            ->orderByDesc('id')
-            ->take(8)
-            ->get();
-
         // Recently viewed products stored in session
         $recentIds = session()->get('recently_viewed_product_ids', []);
         $recentlyViewed = empty($recentIds)
@@ -38,7 +30,6 @@ class HomeController extends Controller
         return view('pages.home', compact(
             'heroBanners',
             'latestProducts',
-            'todaysOffers',
             'recentlyViewed'
         ));
     }
