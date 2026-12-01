@@ -13,9 +13,40 @@ class HomeController extends Controller
     {
         $heroBanners = Banner::active()->where('position', 'hero_slider')->get();
 
-        // Direct product feed: newest uploaded products always appear first at the top
-        $latestProducts = Product::with('images', 'primaryImage', 'variants')
+        // Top-level active categories ordered by sort_order (Aquatic Fish, Cosmetic, Grocery, + any dynamic admin categories)
+        $categories = Category::parentsOnly()
             ->active()
+            ->with('subcategories')
+            ->withCount(['products' => fn ($q) => $q->active()])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        // Optional category filter when a user clicks a category circle
+        $selectedCategory = null;
+        if ($catSlug = trim((string) $request->query('category', ''))) {
+            $selectedCategory = Category::active()
+                ->where('slug', $catSlug)
+                ->with('subcategories')
+                ->first();
+        }
+
+        // Direct product feed: newest uploaded products appear first, filtered by selected category if chosen
+        $productsQuery = Product::with('images', 'primaryImage', 'variants', 'category')
+            ->active();
+
+        if ($selectedCategory) {
+            $categoryIds = array_merge(
+                [$selectedCategory->id],
+                $selectedCategory->subcategories->pluck('id')->all()
+            );
+            $productsQuery->where(function ($q) use ($categoryIds) {
+                $q->whereIn('category_id', $categoryIds)
+                  ->orWhereIn('subcategory_id', $categoryIds);
+            });
+        }
+
+        $latestProducts = $productsQuery
             ->latest()
             ->orderByDesc('id')
             ->paginate(24)
@@ -29,6 +60,8 @@ class HomeController extends Controller
 
         return view('pages.home', compact(
             'heroBanners',
+            'categories',
+            'selectedCategory',
             'latestProducts',
             'recentlyViewed'
         ));

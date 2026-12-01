@@ -37,14 +37,19 @@ class PersistentStorage
         return self::baseDir() . DIRECTORY_SEPARATOR . 'persistent_database.sqlite';
     }
 
-    public static function externalUploadsDir(): ?string
+    public static function externalUploadsDir(string $folder = 'products'): ?string
     {
         $baseDir = self::baseDir();
         if ($baseDir === storage_path('app')) {
             return null;
         }
 
-        $dir = $baseDir . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'products';
+        $folder = trim(str_replace(['..', '/', '\\'], '', $folder));
+        if ($folder === '') {
+            $folder = 'products';
+        }
+
+        $dir = $baseDir . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder;
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
@@ -54,12 +59,22 @@ class PersistentStorage
 
     public static function backupProductMedia(string $filename): void
     {
-        $externalDir = self::externalUploadsDir();
+        self::backupMedia('products', $filename);
+    }
+
+    public static function backupCategoryMedia(string $filename): void
+    {
+        self::backupMedia('categories', $filename);
+    }
+
+    public static function backupMedia(string $folder, string $filename): void
+    {
+        $externalDir = self::externalUploadsDir($folder);
         if (!$externalDir) {
             return;
         }
 
-        $source = public_path('uploads/products/' . $filename);
+        $source = public_path('uploads/' . $folder . '/' . $filename);
         $target = $externalDir . DIRECTORY_SEPARATOR . $filename;
         if (is_file($source) && !is_file($target)) {
             @copy($source, $target);
@@ -68,7 +83,17 @@ class PersistentStorage
 
     public static function deleteProductMediaBackup(string $relativePath): void
     {
-        $externalDir = self::externalUploadsDir();
+        self::deleteMediaBackup('products', $relativePath);
+    }
+
+    public static function deleteCategoryMediaBackup(string $relativePath): void
+    {
+        self::deleteMediaBackup('categories', $relativePath);
+    }
+
+    public static function deleteMediaBackup(string $folder, string $relativePath): void
+    {
+        $externalDir = self::externalUploadsDir($folder);
         if (!$externalDir) {
             return;
         }
@@ -86,16 +111,26 @@ class PersistentStorage
 
     public static function restoreProductMediaIfBackedUp(string $filename): ?string
     {
+        return self::restoreMediaIfBackedUp('products', $filename);
+    }
+
+    public static function restoreCategoryMediaIfBackedUp(string $filename): ?string
+    {
+        return self::restoreMediaIfBackedUp('categories', $filename);
+    }
+
+    public static function restoreMediaIfBackedUp(string $folder, string $filename): ?string
+    {
         if ($filename === '' || str_contains($filename, '..') || str_contains($filename, '/') || str_contains($filename, '\\')) {
             return null;
         }
 
-        $publicPath = public_path('uploads/products/' . $filename);
+        $publicPath = public_path('uploads/' . $folder . '/' . $filename);
         if (is_file($publicPath)) {
             return $publicPath;
         }
 
-        $externalDir = self::externalUploadsDir();
+        $externalDir = self::externalUploadsDir($folder);
         if (!$externalDir) {
             return null;
         }

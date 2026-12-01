@@ -40,16 +40,38 @@
             <input type="hidden" name="uploaded_gallery_paths[]" :value="item.path">
         </template>
 
-        <!-- 1. Product Name -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
-            <label class="block font-extrabold text-slate-900 text-sm sm:text-base font-heading">
-                1. Product Name <span class="text-rose-500">*</span>
-            </label>
-            <input type="text"
-                   name="name"
-                   value="{{ old('name', $product->name) }}"
-                   required
-                   class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-bold text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
+        <!-- 1. Product Name & Category -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+            <div class="space-y-2">
+                <label class="block font-extrabold text-slate-900 text-sm sm:text-base font-heading">
+                    1. Product Name <span class="text-rose-500">*</span>
+                </label>
+                <input type="text"
+                       name="name"
+                       value="{{ old('name', $product->name) }}"
+                       required
+                       class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-bold text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block font-extrabold text-slate-900 text-xs sm:text-sm">
+                        Category <span class="text-rose-500">*</span>
+                    </label>
+                    <a href="{{ route('admin.categories.create') }}" class="text-[11px] font-bold text-emerald-700 hover:underline">
+                        + Add New Category
+                    </a>
+                </div>
+                <select name="category_id"
+                        required
+                        class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-bold text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}" {{ (string) old('category_id', $product->category_id) === (string) $cat->id ? 'selected' : '' }}>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
         </div>
 
         <!-- 2. Thumbnail + Gallery (Images & Videos) -->

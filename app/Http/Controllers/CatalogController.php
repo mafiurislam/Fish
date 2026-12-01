@@ -154,13 +154,15 @@ class CatalogController extends Controller
 
     public function category(string $slug, Request $request)
     {
-        $category = Category::where('slug', $slug)->firstOrFail();
+        $category = Category::where('slug', $slug)->with('subcategories')->firstOrFail();
         $subcategories = $category->subcategories;
 
+        $categoryIds = array_merge([$category->id], $subcategories->pluck('id')->all());
+
         $query = Product::with('primaryImage', 'variants', 'category')
-            ->where(function ($q) use ($category) {
-                $q->where('category_id', $category->id)
-                  ->orWhere('subcategory_id', $category->id);
+            ->where(function ($q) use ($categoryIds) {
+                $q->whereIn('category_id', $categoryIds)
+                  ->orWhereIn('subcategory_id', $categoryIds);
             })
             ->active();
 

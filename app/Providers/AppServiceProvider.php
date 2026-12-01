@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\CatalogCategoryBootstrap;
 use App\Support\PersistentStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +23,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->ensurePersistentSqliteDatabase();
+
+        if (!$this->app->runningUnitTests()) {
+            try {
+                CatalogCategoryBootstrap::ensureInitialized();
+            } catch (\Throwable $e) {
+                // Ignore during initial schema creation before migrations run
+            }
+        }
     }
 
     /**

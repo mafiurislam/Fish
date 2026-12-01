@@ -108,40 +108,115 @@
         </div>
     </section>
 
-    <!-- All Products Grid (Starts directly from top, newest uploaded first) -->
+    <!-- Circular Category Section (Right After Banner) -->
+    @if($categories->count() > 0)
     <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-3 sm:mb-5">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
-                    🐟
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs px-3 py-4 sm:px-6 sm:py-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-sm sm:text-lg font-black text-slate-900 font-heading leading-tight">
+                        Shop by Category
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                        Tap a category to view matching products
+                    </p>
                 </div>
+
+                @if($selectedCategory)
+                    <a href="{{ route('home') }}#products-section"
+                       class="flex-shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-full transition">
+                        <span>Show All</span>
+                    </a>
+                @endif
+            </div>
+
+            <!-- Centered / Scrollable Circular Category Icons -->
+            <div class="overflow-x-auto pb-1 scrollbar-none">
+                <div class="flex items-start gap-5 sm:gap-8 md:gap-10 w-fit max-w-full mx-auto px-1 pt-1">
+                    @foreach($categories as $cat)
+                        @php
+                            $isSelected = $selectedCategory && $selectedCategory->id === $cat->id;
+                        @endphp
+                        <a href="{{ route('home', ['category' => $cat->slug]) }}#products-section"
+                           class="group flex flex-col items-center w-20 sm:w-24 md:w-28 flex-shrink-0 focus:outline-hidden">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 bg-white transition-all duration-200 flex items-center justify-center overflow-hidden {{ $isSelected ? 'border-2 border-emerald-600 ring-4 ring-emerald-500/25 shadow-lg scale-[1.03]' : 'border-2 border-slate-200/90 group-hover:border-emerald-500 group-hover:ring-4 group-hover:ring-emerald-500/15 shadow-sm group-hover:shadow-md group-hover:scale-105' }}">
+                                <img src="{{ $cat->image_url }}"
+                                     alt="{{ $cat->name }}"
+                                     loading="eager"
+                                     onerror="this.onerror=null;this.src='{{ asset('images/nkd-logo.jpg') }}';"
+                                     class="w-full h-full object-cover rounded-full">
+                            </div>
+                            <span class="mt-2 text-xs sm:text-sm font-extrabold text-center leading-tight line-clamp-2 transition-colors {{ $isSelected ? 'text-emerald-700' : 'text-slate-800 group-hover:text-emerald-700' }}">
+                                {{ $cat->name }}
+                            </span>
+                            @if($isSelected)
+                                <span class="mt-1 w-5 h-1 rounded-full bg-emerald-600"></span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+    @endif
+
+    <!-- All / Filtered Products Grid (Starts directly from top, newest uploaded first) -->
+    <section id="products-section" class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 scroll-mt-20">
+        <div class="flex items-center justify-between mb-3 sm:mb-5 gap-2">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                @if($selectedCategory)
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border-2 border-emerald-500 p-0.5 shadow-xs flex-shrink-0 overflow-hidden">
+                        <img src="{{ $selectedCategory->image_url }}"
+                             alt="{{ $selectedCategory->name }}"
+                             onerror="this.onerror=null;this.src='{{ asset('images/nkd-logo.jpg') }}';"
+                             class="w-full h-full object-cover rounded-full">
+                    </div>
+                @else
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
+                        🛍️
+                    </div>
+                @endif
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">
-                            All Live Aquatic Fish
+                            {{ $selectedCategory ? $selectedCategory->name : 'All Products' }}
                         </h2>
                         <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-200/60">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                            100% Live Arrival Guaranteed
+                            {{ $latestProducts->total() }} {{ Str::plural('Item', $latestProducts->total()) }}
                         </span>
                     </div>
                     <p class="text-[10px] sm:text-xs text-slate-500 truncate mt-0.5 hidden xs:block sm:block">
-                        Latest arrivals shown first — healthy, conditioned live aquarium fish.
+                        {{ $selectedCategory && $selectedCategory->description ? $selectedCategory->description : 'Latest arrivals shown first — fresh aquatic fish, cosmetics, and daily groceries.' }}
                     </p>
                 </div>
             </div>
-            <a href="{{ route('products.index') }}" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
-                <span>View All</span>
-                <span>&rarr;</span>
-            </a>
+
+            @if($selectedCategory)
+                <a href="{{ route('home') }}#products-section" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
+                    <span>All Products</span>
+                </a>
+            @else
+                <a href="{{ route('products.index') }}" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
+                    <span>View All</span>
+                    <span>&rarr;</span>
+                </a>
+            @endif
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
             @forelse($latestProducts as $prod)
                 @include('partials.product-card', ['product' => $prod])
             @empty
-                <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">
-                    No products available yet.
+                <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+                    <p class="text-xs sm:text-sm text-slate-500 font-semibold">
+                        {{ $selectedCategory ? "No products found in {$selectedCategory->name} yet." : 'No products available yet.' }}
+                    </p>
+                    @if($selectedCategory)
+                        <a href="{{ route('home') }}#products-section" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                            Show All Products
+                        </a>
+                    @endif
                 </div>
             @endforelse
         </div>

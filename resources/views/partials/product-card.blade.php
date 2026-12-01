@@ -114,9 +114,19 @@
         </button>
     </div>
 
+    <!-- 1. Call Now Button (Direct Customer Service Call) -->
+    <a href="tel:{{ $cleanStorePhone }}"
+       title="Call Customer Service: {{ $storePhone }}"
+       class="mt-3 w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-[11px] py-1.5 px-2 rounded-xl shadow-xs hover:shadow-md transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+        </svg>
+        <span class="truncate">Call Now</span>
+    </a>
+
     <!-- Two Dedicated Order Buttons: WhatsApp Order Now & Direct Order Now -->
-    <div class="mt-2 pt-1 flex flex-col sm:flex-row gap-1.5 w-full">
-        <!-- 1. WhatsApp Order Now Button -->
+    <div class="mt-1.5 flex flex-col sm:flex-row gap-1.5 w-full">
+        <!-- 2. WhatsApp Order Now Button -->
         <button type="button"
                 @click="triggerWhatsAppOrder({{ $product->id }}, selectedVariantId, quantity)"
                 title="Order on WhatsApp"
@@ -127,7 +137,7 @@
             <span class="truncate">WhatsApp</span>
         </button>
 
-        <!-- 2. Direct Order Now Button -->
+        <!-- 3. Direct Order Now Button -->
         <button type="button"
                 @click="triggerDirectOrder({{ $product->id }}, selectedVariantId, quantity, {{ json_encode($product->name) }}, currentPrice, {{ json_encode($product->main_image_url) }}, unitLabel, minQty, maxQty)"
                 title="Order Directly"
@@ -138,15 +148,5 @@
             <span class="truncate">Order Now</span>
         </button>
     </div>
-
-    <!-- 3. Call Now Button (Direct Customer Service Call) -->
-    <a href="tel:{{ $cleanStorePhone }}"
-       title="Call Customer Service: {{ $storePhone }}"
-       class="mt-1.5 w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-[11px] py-1.5 px-2 rounded-xl shadow-xs hover:shadow-md transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer">
-        <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-        </svg>
-        <span class="truncate">Call Now</span>
-    </a>
 
 </div>

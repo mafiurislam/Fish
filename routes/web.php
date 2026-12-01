@@ -33,9 +33,17 @@ use App\Http\Controllers\Admin\AdminAuthController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Fallback route to auto-restore & stream uploaded product images/videos if a deploy clears public/uploads
+// Fallback routes to auto-restore & stream uploaded product/category media if a deploy clears public/uploads
 Route::get('/uploads/products/{filename}', function (string $filename) {
     $filePath = \App\Support\PersistentStorage::restoreProductMediaIfBackedUp($filename);
+    if (!$filePath || !is_file($filePath)) {
+        abort(404);
+    }
+    return response()->file($filePath);
+})->where('filename', '[A-Za-z0-9._-]+');
+
+Route::get('/uploads/categories/{filename}', function (string $filename) {
+    $filePath = \App\Support\PersistentStorage::restoreCategoryMediaIfBackedUp($filename);
     if (!$filePath || !is_file($filePath)) {
         abort(404);
     }
@@ -158,6 +166,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
     Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');
     Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+    Route::post('/categories/{category}/toggle-active', [AdminCategoryController::class, 'toggleActive'])->name('categories.toggle-active');
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
 
     // Inventory & Stock

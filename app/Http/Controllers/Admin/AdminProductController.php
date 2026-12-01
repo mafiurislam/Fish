@@ -22,7 +22,7 @@ class AdminProductController extends Controller
 
     public function index(Request $request)
     {
-        $categories = Category::parentsOnly()->get();
+        $categories = Category::parentsOnly()->orderBy('sort_order')->orderBy('id')->get();
 
         $query = Product::with('category', 'variants', 'primaryImage', 'images')->latest()->orderByDesc('id');
 
@@ -47,7 +47,7 @@ class AdminProductController extends Controller
 
     public function create()
     {
-        $categories = Category::parentsOnly()->with('subcategories')->get();
+        $categories = Category::parentsOnly()->with('subcategories')->orderBy('sort_order')->orderBy('id')->get();
         return view('admin.products.create', compact('categories'));
     }
 
@@ -173,9 +173,10 @@ class AdminProductController extends Controller
 
     public function store(Request $request)
     {
-        // Simplified upload: only Name, Thumbnail (image/video), Gallery (images/videos), Price, Quantity & Min Quantity
+        // Simplified upload: Name, Category, Thumbnail (image/video), Gallery (images/videos), Price, Quantity & Min Quantity
         $validated = $request->validate([
             'name' => 'required|string|max:200',
+            'category_id' => 'nullable|exists:categories,id',
             'base_price' => 'required|numeric|min:0',
             'stock_quantity' => 'required|numeric|min:0',
             'min_order_quantity' => 'required|numeric|min:1',
@@ -200,12 +201,14 @@ class AdminProductController extends Controller
 
         unset($validated['primary_image'], $validated['gallery_images'], $validated['uploaded_primary_path'], $validated['uploaded_gallery_paths']);
 
-        // Auto-fill all internal fields (not shown in the form)
-        $firstCat = Category::first();
-        if (!$firstCat) {
-            $firstCat = Category::create([
-                'name' => 'Aquarium Fish',
-                'slug' => 'aquarium-fish',
+        // Use selected category or fall back to first category
+        $selectedCat = !empty($validated['category_id'])
+            ? Category::find($validated['category_id'])
+            : Category::parentsOnly()->orderBy('sort_order')->orderBy('id')->first();
+        if (!$selectedCat) {
+            $selectedCat = Category::first() ?? Category::create([
+                'name' => 'Aquatic Fish',
+                'slug' => 'aquatic-fish',
                 'icon' => '🐟',
                 'is_active' => true,
                 'sort_order' => 1,
@@ -214,7 +217,7 @@ class AdminProductController extends Controller
 
         $minOrder = (float) $validated['min_order_quantity'];
 
-        $validated['category_id'] = $firstCat->id;
+        $validated['category_id'] = $selectedCat->id;
         $validated['sku'] = 'SKU-' . strtoupper(Str::random(8));
         $validated['product_type'] = 'countable';
         $validated['base_unit'] = 'piece';
@@ -326,17 +329,17 @@ class AdminProductController extends Controller
 
     public function edit(Product $product)
     {
-        $categories = Category::parentsOnly()->with('subcategories')->get();
+        $categories = Category::parentsOnly()->with('subcategories')->orderBy('sort_order')->orderBy('id')->get();
         $product->load('variants', 'images', 'category');
         return view('admin.products.edit', compact('product', 'categories'));
     }
 
     public function update(Request $request, Product $product)
     {
-        // Simplified edit: only Name, Thumbnail (image/video), Gallery (images/videos), Price, Quantity & Min Quantity.
-        // All other existing product data (category, SKU, flags, etc.) is left untouched.
+        // Simplified edit: Name, Category, Thumbnail (image/video), Gallery (images/videos), Price, Quantity & Min Quantity.
         $validated = $request->validate([
             'name' => 'required|string|max:200',
+            'category_id' => 'nullable|exists:categories,id',
             'base_price' => 'required|numeric|min:0',
             'stock_quantity' => 'required|numeric|min:0',
             'min_order_quantity' => 'required|numeric|min:1',
@@ -347,6 +350,10 @@ class AdminProductController extends Controller
             'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
         ]);
+
+        if (empty($validated['category_id'])) {
+            unset($validated['category_id']);
+        }
 
         $preuploadedPrimary = $this->resolvePreuploadedPath($validated['uploaded_primary_path'] ?? null);
         unset($validated['primary_image'], $validated['gallery_images'], $validated['uploaded_primary_path'], $validated['uploaded_gallery_paths']);
