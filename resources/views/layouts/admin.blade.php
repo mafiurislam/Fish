@@ -114,15 +114,7 @@
                     <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">CRUD</span>
                 </a>
 
-                <!-- 3. Categories -->
-                <a href="{{ route('admin.categories.index') }}"
-                   x-show="!sidebarFilter || 'categories tags collections crud'.includes(sidebarFilter.toLowerCase())"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.categories.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
-                    <span class="w-6 h-6 rounded-lg {{ request()->routeIs('admin.categories.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-xs">🗂️</span>
-                    <span>Categories</span>
-                </a>
-
-                <!-- 4. Orders -->
+                <!-- 3. Orders -->
                 <a href="{{ route('admin.orders.index') }}"
                    x-show="!sidebarFilter || 'orders sales whatsapp customers billing'.includes(sidebarFilter.toLowerCase())"
                    class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.orders.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">

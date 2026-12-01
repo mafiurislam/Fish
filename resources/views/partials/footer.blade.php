@@ -81,22 +81,16 @@
                 </div>
             </div>
 
-            <!-- Aquatic Categories -->
+            <!-- Quick Links -->
             <div>
-                <h5 class="text-white font-bold text-sm mb-4 font-heading">Aquatic Categories</h5>
+                <h5 class="text-white font-bold text-sm mb-4 font-heading">Quick Links</h5>
                 <ul class="space-y-2">
-                    @if($ftCategories->count() > 0)
-                        @foreach($ftCategories as $fc)
-                            <li><a href="{{ route('categories.show', $fc->slug) }}" class="hover:text-emerald-400 transition">{{ $fc->name }}</a></li>
-                        @endforeach
-                    @else
-                        <li><a href="{{ route('categories.show', 'betta-fish') }}" class="hover:text-emerald-400 transition">Show Betta Fish</a></li>
-                        <li><a href="{{ route('categories.show', 'goldfish') }}" class="hover:text-emerald-400 transition">Fancy Goldfish</a></li>
-                        <li><a href="{{ route('categories.show', 'guppy-fish') }}" class="hover:text-emerald-400 transition">Colorful Guppy Fish</a></li>
-                        <li><a href="{{ route('categories.show', 'angelfish') }}" class="hover:text-emerald-400 transition">Majestic Angelfish</a></li>
-                        <li><a href="{{ route('categories.show', 'discus-fish') }}" class="hover:text-emerald-400 transition">Premium Discus Fish</a></li>
-                        <li><a href="{{ route('categories.show', 'cichlid-fish') }}" class="hover:text-emerald-400 transition">African & American Cichlids</a></li>
-                    @endif
+                    <li><a href="{{ route('home') }}" class="hover:text-emerald-400 transition">Home</a></li>
+                    <li><a href="{{ route('products.index') }}" class="hover:text-emerald-400 transition">All Live Fish</a></li>
+                    <li><a href="{{ route('products.offers') }}" class="hover:text-emerald-400 transition">Today's Deals &amp; Offers</a></li>
+                    <li><a href="{{ route('cart.index') }}" class="hover:text-emerald-400 transition">Shopping Cart</a></li>
+                    <li><a href="{{ route('account.dashboard') }}" class="hover:text-emerald-400 transition">My Account</a></li>
+                    <li><a href="{{ route('page.about') }}" class="hover:text-emerald-400 transition">About Us</a></li>
                 </ul>
             </div>
 

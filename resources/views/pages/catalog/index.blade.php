@@ -32,10 +32,10 @@
 
             <label for="sort" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Sort by:</label>
             <select name="sort" id="sort" onchange="this.form.submit()" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden">
-                <option value="popular" {{ request('sort', 'popular') === 'popular' ? 'selected' : '' }}>Popularity</option>
+                <option value="newest" {{ request('sort', 'newest') === 'newest' ? 'selected' : '' }}>Newest Arrivals</option>
+                <option value="popular" {{ request('sort') === 'popular' ? 'selected' : '' }}>Popularity</option>
                 <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                 <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                <option value="newest" {{ request('sort') === 'newest' ? 'selected' : '' }}>Newest Arrivals</option>
                 <option value="discount" {{ request('sort') === 'discount' ? 'selected' : '' }}>Biggest Discount</option>
             </select>
         </form>
@@ -58,26 +58,8 @@
                     @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
                     @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
 
-                    <!-- Categories Filter -->
-                    <div>
-                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Categories</h4>
-                        <div class="space-y-2 max-h-56 overflow-y-auto text-xs text-slate-600 pr-1">
-                            @foreach($categories as $cat)
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
-                                    <input type="radio" 
-                                           name="category" 
-                                           value="{{ $cat->slug }}"
-                                           onchange="this.form.submit()"
-                                           {{ request('category') === $cat->slug ? 'checked' : '' }}
-                                           class="text-emerald-600 focus:ring-emerald-500 rounded border-slate-300">
-                                    <span class="flex-1">{{ $cat->name }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-
                     <!-- Price Filter -->
-                    <div class="pt-4 border-t border-slate-100">
+                    <div>
                         <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Price Range (₹)</h4>
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <div>

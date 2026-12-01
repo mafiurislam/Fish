@@ -323,35 +323,6 @@
                             <span x-show="cartCount > 0" x-text="cartCount + ' items'" class="ml-auto bg-amber-400 text-slate-900 font-extrabold text-[10px] px-2 py-0.5 rounded-full"></span>
                         </button>
 
-                        <!-- Dynamic Fish Categories Sub-list -->
-                        <div class="pt-2">
-                            <div class="px-3 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                                <span>Fish Categories</span>
-                                <a href="{{ route('products.index') }}" class="text-emerald-600 hover:underline text-[10px]">View All</a>
-                            </div>
-
-                            <div class="space-y-0.5">
-                                @if(isset($navCategories) && $navCategories->count() > 0)
-                                    @foreach($navCategories as $nc)
-                                        <a href="{{ route('categories.show', $nc->slug) }}" 
-                                           @click="mobileDrawerOpen = false"
-                                           class="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">
-                                            <span class="flex items-center gap-2.5">
-                                                <span>🐠</span>
-                                                <span class="font-medium">{{ $nc->name }}</span>
-                                            </span>
-                                            <span class="text-[10px] text-slate-400 font-bold">&rarr;</span>
-                                        </a>
-                                    @endforeach
-                                @else
-                                    <a href="{{ route('categories.show', 'betta-fish') }}" @click="mobileDrawerOpen = false" class="flex items-center px-3 py-2 text-xs text-slate-700 hover:bg-slate-50">🐠 Show Betta Fish</a>
-                                    <a href="{{ route('categories.show', 'goldfish') }}" @click="mobileDrawerOpen = false" class="flex items-center px-3 py-2 text-xs text-slate-700 hover:bg-slate-50">🐡 Fancy Goldfish</a>
-                                    <a href="{{ route('categories.show', 'guppy-fish') }}" @click="mobileDrawerOpen = false" class="flex items-center px-3 py-2 text-xs text-slate-700 hover:bg-slate-50">🐠 Colorful Guppies</a>
-                                    <a href="{{ route('categories.show', 'angelfish') }}" @click="mobileDrawerOpen = false" class="flex items-center px-3 py-2 text-xs text-slate-700 hover:bg-slate-50">🐟 Majestic Angelfish</a>
-                                @endif
-                            </div>
-                        </div>
-
                         <!-- Customer Account & Order Tracking -->
                         <div class="pt-2 border-t border-slate-100 mt-2">
                             <div class="px-3 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">

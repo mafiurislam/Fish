@@ -12,39 +12,14 @@ class HomeController extends Controller
     public function index(Request $request)
     {
         $heroBanners = Banner::active()->where('position', 'hero_slider')->get();
-        $categories = Category::parentsOnly()->active()->withCount('products')->orderBy('sort_order')->get();
 
-        $freshVegetables = Product::with('primaryImage', 'variants')
-            ->whereHas('category', fn($q) => $q->whereIn('slug', ['betta-fish', 'fresh-vegetables']))
+        // Direct product feed: newest uploaded products always appear first at the top
+        $latestProducts = Product::with('primaryImage', 'variants')
             ->active()
             ->latest()
             ->orderByDesc('id')
-            ->take(8)
-            ->get();
-
-        $freshFruits = Product::with('primaryImage', 'variants')
-            ->whereHas('category', fn($q) => $q->whereIn('slug', ['goldfish', 'guppy-fish', 'fresh-fruits']))
-            ->active()
-            ->latest()
-            ->orderByDesc('id')
-            ->take(8)
-            ->get();
-
-        $dailyEssentials = Product::with('primaryImage', 'variants')
-            ->whereHas('category', fn($q) => $q->whereIn('slug', ['tetra-fish', 'angelfish', 'molly-fish', 'gourami-fish']))
-            ->active()
-            ->latest()
-            ->orderByDesc('id')
-            ->take(8)
-            ->get();
-
-        $bestSellers = Product::with('primaryImage', 'variants')
-            ->bestSellers()
-            ->active()
-            ->latest()
-            ->orderByDesc('id')
-            ->take(8)
-            ->get();
+            ->paginate(24)
+            ->withQueryString();
 
         $todaysOffers = Product::with('primaryImage', 'variants')
             ->todaysOffers()
@@ -62,11 +37,7 @@ class HomeController extends Controller
 
         return view('pages.home', compact(
             'heroBanners',
-            'categories',
-            'freshVegetables',
-            'freshFruits',
-            'dailyEssentials',
-            'bestSellers',
+            'latestProducts',
             'todaysOffers',
             'recentlyViewed'
         ));

@@ -151,4 +151,48 @@ class AdminFastProductUploadTest extends TestCase
 
         File::delete(public_path($newPath));
     }
+
+    public function test_homepage_has_no_category_section_and_shows_newest_product_first(): void
+    {
+        $catId = Category::first()->id;
+
+        $older = Product::create([
+            'category_id' => $catId,
+            'name' => 'Older Fish Alpha',
+            'slug' => 'older-fish-alpha',
+            'sku' => 'SKU-OLD1111',
+            'product_type' => 'countable',
+            'base_unit' => 'piece',
+            'base_price' => 100,
+            'stock_quantity' => 10,
+            'min_order_quantity' => 1,
+            'max_order_quantity' => 9999,
+            'is_active' => true,
+            'in_stock' => true,
+        ]);
+
+        $newest = Product::create([
+            'category_id' => $catId,
+            'name' => 'Newest Fish Omega',
+            'slug' => 'newest-fish-omega',
+            'sku' => 'SKU-NEW2222',
+            'product_type' => 'countable',
+            'base_unit' => 'piece',
+            'base_price' => 200,
+            'stock_quantity' => 10,
+            'min_order_quantity' => 1,
+            'max_order_quantity' => 9999,
+            'is_active' => true,
+            'in_stock' => true,
+        ]);
+
+        $response = $this->get(route('home'));
+        $response->assertOk();
+        $response->assertDontSee('Shop By Category');
+        $response->assertSeeInOrder([$newest->name, $older->name]);
+
+        $catalogRes = $this->get(route('products.index'));
+        $catalogRes->assertOk();
+        $catalogRes->assertSeeInOrder([$newest->name, $older->name]);
+    }
 }

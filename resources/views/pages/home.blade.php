@@ -108,59 +108,17 @@
         </div>
     </section>
 
-    <!-- Category Circular Icons Grid (Round Circles with Name Underneath) -->
-    <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-            <div>
-                <span class="text-[10px] sm:text-xs font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-1">
-                    <span>✨</span> <span>Explore Categories</span>
-                </span>
-                <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 font-heading">Shop By Category</h2>
-            </div>
-            <a href="{{ route('products.index') }}" class="text-emerald-700 hover:text-emerald-800 text-xs font-bold flex items-center gap-1 hover:underline bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200/60 transition">
-                <span>View All Fish</span>
-                <span>&rarr;</span>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-4 lg:gap-6 justify-items-center">
-            @foreach($categories as $category)
-                <a href="{{ route('categories.show', $category->slug) }}"
-                   class="group flex flex-col items-center text-center cursor-pointer transition-transform duration-200 hover:-translate-y-1 w-full max-w-[80px] sm:max-w-[110px]">
-                    
-                    <!-- Round Circle Image Container -->
-                    <div class="w-16 h-16 sm:w-22 sm:h-22 md:w-24 md:h-24 rounded-full border-2 border-emerald-500/40 group-hover:border-emerald-600 ring-2 sm:ring-4 ring-emerald-50 group-hover:ring-emerald-200/80 p-0.5 sm:p-1 bg-white shadow-2xs group-hover:shadow-md transition-all duration-300 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
-                        <img src="{{ $category->image_url }}"
-                             alt="{{ $category->name }}"
-                             class="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-500"
-                             onerror="this.onerror=null; this.src='{{ asset('images/placeholders/grocery-default.svg') }}';">
-                    </div>
-
-                    <!-- Category Name Underneath Circle -->
-                    <span class="text-[11px] sm:text-xs font-bold text-slate-800 mt-1.5 sm:mt-2 line-clamp-2 group-hover:text-emerald-700 transition font-heading text-center leading-tight">
-                        {{ $category->name }}
-                    </span>
-                    
-                    <!-- Products Count -->
-                    <span class="text-[9px] sm:text-[10px] text-slate-400 font-medium mt-0.5 hidden xs:inline sm:inline">
-                        {{ $category->products_count }} items
-                    </span>
-                </a>
-            @endforeach
-        </div>
-    </section>
-
-    <!-- SECTION 1: Show Grade Betta Fish & Exotics -->
+    <!-- All Products Grid (Starts directly from top, newest uploaded first) -->
     <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-3 sm:mb-5">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
-                    🐠
+                    🐟
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">
-                            Show Grade Betta Fish
+                            All Live Aquatic Fish
                         </h2>
                         <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-200/60">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
@@ -168,22 +126,31 @@
                         </span>
                     </div>
                     <p class="text-[10px] sm:text-xs text-slate-500 truncate mt-0.5 hidden xs:block sm:block">
-                        Hand-selected show bettas, fully conditioned with vibrant finnage and health.
+                        Latest arrivals shown first — healthy, conditioned live aquarium fish.
                     </p>
                 </div>
             </div>
-            <a href="{{ route('categories.show', 'betta-fish') }}" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
+            <a href="{{ route('products.index') }}" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
                 <span>View All</span>
                 <span>&rarr;</span>
             </a>
         </div>
 
-        <!-- Product Cards Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
-            @foreach($freshVegetables as $prod)
+            @forelse($latestProducts as $prod)
                 @include('partials.product-card', ['product' => $prod])
-            @endforeach
+            @empty
+                <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">
+                    No products available yet.
+                </div>
+            @endforelse
         </div>
+
+        @if($latestProducts->hasPages())
+            <div class="mt-6">
+                {{ $latestProducts->links() }}
+            </div>
+        @endif
     </section>
 
     <!-- SECTION 2: Today's Deals & Hot Offers -->
@@ -195,7 +162,7 @@
                     🔥
                 </div>
                 <div class="min-w-0">
-                    <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">Today's Deals & Savings</h2>
+                    <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">Today's Deals &amp; Savings</h2>
                     <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden xs:block sm:block">Special discounts and flash deals for today only.</p>
                 </div>
             </div>
@@ -213,121 +180,7 @@
     </section>
     @endif
 
-    <!-- Middle Promotional Banner -->
-    <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
-            
-            <div class="rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-amber-500 via-orange-600 to-amber-700 p-5 sm:p-8 text-white relative overflow-hidden shadow-lg flex flex-col justify-between min-h-[190px] sm:min-h-[220px]">
-                <div class="relative z-10 max-w-sm space-y-2">
-                    <span class="bg-white/20 text-amber-100 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full backdrop-blur-xs">Japanese Pond Jewels</span>
-                    <h3 class="text-2xl font-extrabold font-heading">Authentic Nishikigoi Koi Fish</h3>
-                    <p class="text-xs text-amber-100">Living jewels for garden ponds and high-flow aquariums with certified vibrant patterns.</p>
-                </div>
-                <div class="relative z-10 pt-4">
-                    <a href="{{ route('categories.show', 'koi-fish') }}" class="inline-block bg-white text-slate-900 font-bold text-xs px-5 py-2.5 rounded-xl shadow-md hover:bg-amber-50 transition">
-                        Explore Koi Fish &rarr;
-                    </a>
-                </div>
-                <div class="absolute -right-4 -bottom-4 w-36 h-36 rounded-2xl overflow-hidden shadow-2xl rotate-6 border-2 border-white/30 pointer-events-none">
-                    <img src="{{ asset('images/products/kohaku-koi.jpg') }}" alt="Kohaku Koi Fish" class="w-full h-full object-cover">
-                </div>
-            </div>
-
-            <div class="rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-blue-600 via-indigo-700 to-slate-800 p-5 sm:p-8 text-white relative overflow-hidden shadow-lg flex flex-col justify-between min-h-[190px] sm:min-h-[220px]">
-                <div class="relative z-10 max-w-sm space-y-2">
-                    <span class="bg-white/20 text-blue-100 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full backdrop-blur-xs">Apex Dragon Fish</span>
-                    <h3 class="text-2xl font-extrabold font-heading">Prestige Asian Arowanas</h3>
-                    <p class="text-xs text-blue-100">Majestic high-back, golden, and chili red arowana specimens with microchip certificates.</p>
-                </div>
-                <div class="relative z-10 pt-4">
-                    <a href="{{ route('categories.show', 'arowana-fish') }}" class="inline-block bg-white text-slate-900 font-bold text-xs px-5 py-2.5 rounded-xl shadow-md hover:bg-blue-50 transition">
-                        View Arowanas &rarr;
-                    </a>
-                </div>
-                <div class="absolute -right-4 -bottom-4 w-36 h-36 rounded-2xl overflow-hidden shadow-2xl -rotate-6 border-2 border-white/30 pointer-events-none">
-                    <img src="{{ asset('images/products/super-red-arowana.jpg') }}" alt="Super Red Arowana" class="w-full h-full object-cover">
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- SECTION 3: Fresh Fruits -> Fancy Goldfish & Guppies -->
-    <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-3 sm:mb-5">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-500 text-white flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
-                    🐡
-                </div>
-                <div class="min-w-0">
-                    <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">Fancy Goldfish & Colorful Guppies</h2>
-                    <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden xs:block sm:block">Red Cap Orandas, Ranchu, Ryukin, and high-grade colorful fancy guppies.</p>
-                </div>
-            </div>
-            <a href="{{ route('categories.show', 'goldfish') }}" class="flex-shrink-0 text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
-                <span>View All</span>
-                <span>&rarr;</span>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
-            @foreach($freshFruits as $prod)
-                @include('partials.product-card', ['product' => $prod])
-            @endforeach
-        </div>
-    </section>
-
-    <!-- SECTION 4: Schooling Tetras & Majestic Angelfish -->
-    <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-3 sm:mb-5">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
-                    🌿
-                </div>
-                <div class="min-w-0">
-                    <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">Schooling Tetras & Majestic Angelfish</h2>
-                    <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden xs:block sm:block">Vibrant Neon Tetras, Cardinal Tetras, and graceful Veil Angelfish for planted aquariums.</p>
-                </div>
-            </div>
-            <a href="{{ route('categories.show', 'tetra-fish') }}" class="flex-shrink-0 text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
-                <span>View All</span>
-                <span>&rarr;</span>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
-            @foreach($dailyEssentials as $prod)
-                @include('partials.product-card', ['product' => $prod])
-            @endforeach
-        </div>
-    </section>
-
-    <!-- SECTION 5: Best Sellers -->
-    <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-3 sm:mb-5">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
-                    ⭐
-                </div>
-                <div class="min-w-0">
-                    <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">Most Popular Aquarium Fish</h2>
-                    <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden xs:block sm:block">Customer favorites loved by hobbyists across India.</p>
-                </div>
-            </div>
-            <a href="{{ route('products.index') }}" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
-                <span>View All</span>
-                <span>&rarr;</span>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
-            @foreach($bestSellers as $prod)
-                @include('partials.product-card', ['product' => $prod])
-            @endforeach
-        </div>
-    </section>
-
-    <!-- SECTION 6: Recently Viewed (If Available) -->
+    <!-- SECTION 3: Recently Viewed (If Available) -->
     @if($recentlyViewed->count() > 0)
     <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-3 sm:mb-5">
