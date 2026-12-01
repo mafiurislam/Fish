@@ -9,7 +9,6 @@
          newPrimaryPreview: null,
          newPrimaryIsVideo: false,
          galleryPreviews: [],
-         showExtraOptions: false,
          handlePrimaryFile(e) {
              const file = e.target.files[0];
              if (!file) {
@@ -22,8 +21,7 @@
          },
          handleGalleryFiles(e) {
              this.galleryPreviews = [];
-             const files = Array.from(e.target.files || []);
-             files.forEach(file => {
+             Array.from(e.target.files || []).forEach(file => {
                  this.galleryPreviews.push({
                      url: URL.createObjectURL(file),
                      isVideo: file.type.startsWith('video/'),
@@ -49,6 +47,7 @@
         </a>
     </div>
 
+
     <form action="{{ route('admin.products.update', $product->id) }}"
           method="POST"
           enctype="multipart/form-data"
@@ -56,116 +55,29 @@
         @csrf
         @method('PUT')
 
-        <!-- 1. Name, Price, Quantity & Min/Max Order Limits -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                    <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">১. প্রোডাক্টের নাম, প্রাইস ও কোয়ান্টিটি</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5">নাম, দাম, স্টক এবং মিনিমাম/ম্যাক্সিমাম অর্ডার লিমিট আপডেট করুন</p>
-                </div>
-                <label class="inline-flex items-center gap-2 cursor-pointer bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
-                    <input type="checkbox" name="is_active" value="1" {{ $product->is_active ? 'checked' : '' }} class="text-emerald-600 rounded">
-                    <span class="font-extrabold text-emerald-800 text-xs">Active</span>
-                </label>
-            </div>
-
-            <!-- Product Name -->
-            <div>
-                <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
-                    প্রোডাক্টের নাম (Product Name) <span class="text-rose-500">*</span>
-                </label>
-                <input type="text"
-                       name="name"
-                       value="{{ old('name', $product->name) }}"
-                       required
-                       class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-bold text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
-            </div>
-
-            <!-- Price & Stock Quantity -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
-                        প্রাইস / দাম (Price ₹) <span class="text-rose-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-slate-500 text-sm">₹</span>
-                        <input type="number"
-                               step="0.01"
-                               min="0"
-                               name="base_price"
-                               value="{{ old('base_price', (float)$product->base_price) }}"
-                               required
-                               class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl pl-8 pr-3.5 py-3 text-slate-900 font-black text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
-                        মোট স্টক কোয়ান্টিটি (Total Stock Quantity) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number"
-                           step="1"
-                           min="0"
-                           name="stock_quantity"
-                           value="{{ old('stock_quantity', (float)$product->stock_quantity) }}"
-                           required
-                           class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-black text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
-                </div>
-            </div>
-
-            <!-- Dynamic Customer Order Limits (Min & Max Quantity Set by Owner) -->
-            <div class="p-4 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl space-y-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-base">🎯</span>
-                    <div>
-                        <h4 class="font-extrabold text-xs sm:text-sm text-emerald-950">কাস্টমার অর্ডার কোয়ান্টিটি লিমিট (Min & Max Quantity)</h4>
-                        <p class="text-[11px] text-emerald-800">কাস্টমার সর্বনিম্ন কটা কিনতে বাধ্য থাকবে এবং সর্বোচ্চ কটা কিনতে পারবে</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-1">
-                    <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-2xs">
-                        <label class="block font-extrabold text-slate-800 text-xs mb-1">
-                            মিনিমাম অর্ডার (Min Qty) <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="number"
-                               step="1"
-                               min="1"
-                               name="min_order_quantity"
-                               value="{{ old('min_order_quantity', (int)max(1, $product->min_order_quantity ?? 1)) }}"
-                               required
-                               class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-2.5 text-slate-900 font-black text-sm focus:outline-hidden">
-                        <span class="text-[10px] text-slate-500 block mt-1">ডিফল্ট সিলেক্ট হয়ে থাকবে</span>
-                    </div>
-
-                    <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-2xs">
-                        <label class="block font-extrabold text-slate-800 text-xs mb-1">
-                            ম্যাক্সিমাম অর্ডার (Max Qty) <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="number"
-                               step="1"
-                               min="1"
-                               name="max_order_quantity"
-                               value="{{ old('max_order_quantity', (int)max(1, $product->max_order_quantity ?? 20)) }}"
-                               required
-                               class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-2.5 text-slate-900 font-black text-sm focus:outline-hidden">
-                        <span class="text-[10px] text-slate-500 block mt-1">সর্বোচ্চ কেনার সীমা</span>
-                    </div>
-                </div>
-            </div>
+        <!-- 1. Product Name -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
+            <label class="block font-extrabold text-slate-900 text-sm sm:text-base font-heading">
+                ১. প্রোডাক্টের নাম (Product Name) <span class="text-rose-500">*</span>
+            </label>
+            <input type="text"
+                   name="name"
+                   value="{{ old('name', $product->name) }}"
+                   required
+                   class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-bold text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
         </div>
 
-        <!-- 2. Current Media Gallery (Thumbnail + Small Gallery Items) & New Image/Video Uploads -->
+        <!-- 2. Thumbnail + Gallery (Images & Videos) -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
             <div class="border-b border-slate-100 pb-3">
-                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">২. প্রোডাক্টের থাম্বনেইল ও গ্যালারি (ছবি এবং ভিডিও)</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">বর্তমান থাম্বনেইল ও গ্যালারি মিডিয়া ম্যানেজ করুন অথবা নতুন ছবি/ভিডিও যোগ করুন</p>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">২. প্রোডাক্টের ছবি / ভিডিও</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">বর্তমান থাম্বনেইল ও গ্যালারি ম্যানেজ করুন অথবা নতুন ছবি / ভিডিও যোগ করুন</p>
             </div>
 
-            <!-- Current Uploaded Media Items -->
+            <!-- Current Media -->
             @if($product->images->count() > 0)
                 <div class="space-y-2">
-                    <label class="block font-bold text-slate-700 text-xs">বর্তমান থাম্বনেইল ও গ্যালারি আইটেমসমূহ ({{ $product->images->count() }} টি):</label>
+                    <label class="block font-bold text-slate-700 text-xs">বর্তমান থাম্বনেইল ও গ্যালারি ({{ $product->images->count() }} টি):</label>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         @foreach($product->images as $img)
                             <div class="relative group rounded-2xl bg-slate-50 border-2 {{ $img->is_primary ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} p-2 flex flex-col justify-between gap-2">
@@ -179,7 +91,7 @@
 
                                     @if($img->is_primary)
                                         <span class="absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-md shadow">
-                                            ★ মেইন থাম্বনেইল
+                                            ★ থাম্বনেইল
                                         </span>
                                     @endif
                                 </div>
@@ -189,10 +101,10 @@
                                         <button type="submit"
                                                 form="set-prim-{{ $img->id }}"
                                                 class="flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold py-1 px-2 rounded-lg transition text-center">
-                                            মেইন করুন
+                                            থাম্বনেইল করুন
                                         </button>
                                     @else
-                                        <span class="text-[10px] font-bold text-emerald-700 px-1">প্রাইমারি</span>
+                                        <span class="text-[10px] font-bold text-emerald-700 px-1">থাম্বনেইল</span>
                                     @endif
 
                                     <button type="submit"
@@ -208,18 +120,18 @@
                 </div>
             @endif
 
-            <!-- Upload/Replace Main Thumbnail (Image or Video) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <!-- Replace Thumbnail (Image or Video) -->
                 <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
                     <label class="block font-extrabold text-slate-800 text-xs">
-                        নতুন মেইন থাম্বনেইল আপলোড করুন (ছবি বা ভিডিও)
+                        নতুন থাম্বনেইল (ছবি অথবা ভিডিও)
                     </label>
                     <input type="file"
                            name="primary_image"
                            accept="image/*,video/*"
                            @change="handlePrimaryFile"
                            class="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-700 file:bg-emerald-600 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1.5 file:font-bold file:mr-2 cursor-pointer">
-                    <p class="text-[10px] text-slate-500">ছবি (JPG, PNG, WEBP) অথবা ভিডিও (MP4, WEBM, MOV) সিলেক্ট করুন</p>
+                    <p class="text-[10px] text-slate-500">ছবি (JPG, PNG, WEBP) অথবা ভিডিও (MP4, WEBM, MOV)</p>
 
                     <template x-if="newPrimaryPreview">
                         <div class="mt-2 p-2 bg-white rounded-xl border border-emerald-400 flex items-center gap-3">
@@ -234,10 +146,10 @@
                     </template>
                 </div>
 
-                <!-- Add More Small Gallery Images/Videos -->
+                <!-- Add Gallery Images/Videos -->
                 <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
                     <label class="block font-extrabold text-slate-800 text-xs">
-                        গ্যালারিতে আরও ছবি বা ভিডিও যোগ করুন (Multiple)
+                        গ্যালারিতে ছবি ও ভিডিও যোগ করুন
                     </label>
                     <input type="file"
                            name="gallery_images[]"
@@ -245,7 +157,7 @@
                            accept="image/*,video/*"
                            @change="handleGalleryFiles"
                            class="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-700 file:bg-slate-800 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1.5 file:font-bold file:mr-2 cursor-pointer">
-                    <p class="text-[10px] text-slate-500">মেইন থাম্বনেইলের নিচে ছোট গ্যালারিতে এই ছবি ও ভিডিওগুলো দেখাবে</p>
+                    <p class="text-[10px] text-slate-500">থাম্বনেইলের নিচে ছোট গ্যালারিতে দেখাবে</p>
 
                     <template x-if="galleryPreviews.length > 0">
                         <div class="flex flex-wrap gap-2 pt-1">
@@ -268,36 +180,54 @@
             </div>
         </div>
 
-        <!-- Optional Extra Fields Accordion -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
-            <button type="button"
-                    @click="showExtraOptions = !showExtraOptions"
-                    class="w-full p-4 flex items-center justify-between text-left font-bold text-xs text-slate-700 hover:bg-slate-50 transition">
-                <span class="flex items-center gap-2">
-                    <span>⚙️</span>
-                    <span>অতিরিক্ত অপশন (ক্যাটাগরি, বিবরণ ও অন্যান্য — ঐচ্ছিক)</span>
-                </span>
-                <span class="text-emerald-600 font-extrabold" x-text="showExtraOptions ? 'বন্ধ করুন ▲' : 'খুলুন ▼'"></span>
-            </button>
+        <!-- 3. Price & Quantity -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">৩. প্রাইস ও কোয়ান্টিটি</h3>
+            </div>
 
-            <div x-show="showExtraOptions" x-cloak class="p-4 sm:p-6 pt-0 border-t border-slate-100 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">ক্যাটাগরি (Category)</label>
-                        <select name="category_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800">
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}" {{ $product->category_id == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">রেগুলার MRP প্রাইস (ঐচ্ছিক)</label>
-                        <input type="number" step="0.01" name="compare_price" value="{{ old('compare_price', $product->compare_price) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
+                        প্রাইস (Price ₹) <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-slate-500 text-sm">₹</span>
+                        <input type="number"
+                               step="0.01"
+                               min="0"
+                               name="base_price"
+                               value="{{ old('base_price', (float)$product->base_price) }}"
+                               required
+                               class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl pl-8 pr-3.5 py-3 text-slate-900 font-black text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
                     </div>
                 </div>
+
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">প্রোডাক্টের বিবরণ (Description)</label>
-                    <textarea name="description" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800">{{ old('description', $product->description) }}</textarea>
+                    <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
+                        কোয়ান্টিটি / স্টক (Quantity) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number"
+                           step="1"
+                           min="0"
+                           name="stock_quantity"
+                           value="{{ old('stock_quantity', (float)$product->stock_quantity) }}"
+                           required
+                           class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-black text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div>
+                    <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
+                        মিনিমাম কোয়ান্টিটি (Min Order) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number"
+                           step="1"
+                           min="1"
+                           name="min_order_quantity"
+                           value="{{ old('min_order_quantity', (int)max(1, $product->min_order_quantity ?? 1)) }}"
+                           required
+                           class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-black text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
+                    <span class="text-[10px] text-slate-500 block mt-1">কাস্টমারকে কমপক্ষে এতগুলো কিনতে হবে</span>
                 </div>
             </div>
         </div>
@@ -307,7 +237,7 @@
                 বাতিল করুন
             </a>
             <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                💾 পরিবর্তন সেভ করুন (Update Product)
+                💾 পরিবর্তন সেভ করুন
             </button>
         </div>
     </form>

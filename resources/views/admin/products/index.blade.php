@@ -88,7 +88,7 @@
 
                         <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] text-slate-500">
                             <span class="bg-slate-100 px-2 py-0.5 rounded-md font-semibold">
-                                Min: {{ (float)($prod->min_order_quantity ?? 1) }} | Max: {{ (float)($prod->max_order_quantity ?? 20) }}
+                                Min: {{ (float)($prod->min_order_quantity ?? 1) }}
                             </span>
                             <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold">
                                 📷 {{ $prod->images->count() }} মিডিয়া
@@ -159,7 +159,7 @@
                                             {{ $prod->name }}
                                         </a>
                                         <div class="text-[10px] text-slate-400 mt-0.5">
-                                            {{ $prod->category->name ?? 'General' }} • SKU: {{ $prod->sku }}
+                                            {{ $prod->category->name ?? 'General' }}
                                         </div>
                                     </div>
                                 </div>
@@ -179,7 +179,7 @@
 
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">
-                                    Min: {{ (float)($prod->min_order_quantity ?? 1) }} • Max: {{ (float)($prod->max_order_quantity ?? 20) }}
+                                    Min: {{ (float)($prod->min_order_quantity ?? 1) }}
                                 </span>
                             </td>
 

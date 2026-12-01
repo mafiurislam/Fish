@@ -16,6 +16,9 @@ use Illuminate\Support\Str;
 
 class AdminProductController extends Controller
 {
+    /** No separate max limit in the simplified form — customers are capped by available stock. */
+    private const UNLIMITED_MAX_ORDER = 9999;
+
     public function index(Request $request)
     {
         $categories = Category::parentsOnly()->get();
@@ -49,94 +52,44 @@ class AdminProductController extends Controller
 
     public function store(Request $request)
     {
+        // Simplified upload: only Name, Thumbnail (image/video), Gallery (images/videos), Price, Quantity & Min Quantity
         $validated = $request->validate([
             'name' => 'required|string|max:200',
-            'category_id' => 'nullable|exists:categories,id',
-            'subcategory_id' => 'nullable|exists:categories,id',
-            'brand' => 'nullable|string|max:100',
-            'sku' => 'nullable|string|max:50|unique:products,sku',
-            'product_type' => 'nullable|string|in:loose,packaged,countable',
-            'base_unit' => 'nullable|string|max:30',
             'base_price' => 'required|numeric|min:0',
-            'compare_price' => 'nullable|numeric|min:0',
-            'is_loose_weight' => 'nullable|boolean',
-            'weight_increment_kg' => 'nullable|numeric|min:0.05|max:10',
-            'min_weight_kg' => 'nullable|numeric|min:0.05',
-            'max_weight_kg' => 'nullable|numeric|max:50',
-            'min_order_quantity' => 'nullable|numeric|min:1',
-            'max_order_quantity' => 'nullable|numeric|min:1',
             'stock_quantity' => 'required|numeric|min:0',
-            'low_stock_threshold' => 'nullable|numeric|min:0',
-            'manage_stock' => 'nullable|boolean',
-            'freshness_info' => 'nullable|string|max:255',
-            'storage_tips' => 'nullable|string|max:255',
-            'short_description' => 'nullable|string|max:500',
-            'description' => 'nullable|string',
-            'is_featured' => 'nullable|boolean',
-            'is_best_seller' => 'nullable|boolean',
-            'is_todays_offer' => 'nullable|boolean',
-            'is_active' => 'nullable|boolean',
-            'primary_image' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
+            'min_order_quantity' => 'required|numeric|min:1',
+            'primary_image' => 'required|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
+            'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
-            'variants' => 'nullable|array',
-            'variants.*.name' => 'required_with:variants|string|max:100',
-            'variants.*.sku' => 'required_with:variants|string|max:50',
-            'variants.*.unit_label' => 'required_with:variants|string|max:50',
-            'variants.*.price' => 'required_with:variants|numeric|min:0',
-            'variants.*.compare_price' => 'nullable|numeric|min:0',
-            'variants.*.stock_quantity' => 'required_with:variants|numeric|min:0',
         ]);
+        unset($validated['primary_image'], $validated['gallery_images']);
 
-        // Auto-resolve category if omitted in simplified upload form
-        if (empty($validated['category_id'])) {
-            $firstCat = Category::first();
-            if (!$firstCat) {
-                $firstCat = Category::create([
-                    'name' => 'Aquarium Fish',
-                    'slug' => 'aquarium-fish',
-                    'icon' => '🐟',
-                    'is_active' => true,
-                    'sort_order' => 1,
-                ]);
-            }
-            $validated['category_id'] = $firstCat->id;
+        // Auto-fill all internal fields (not shown in the form)
+        $firstCat = Category::first();
+        if (!$firstCat) {
+            $firstCat = Category::create([
+                'name' => 'Aquarium Fish',
+                'slug' => 'aquarium-fish',
+                'icon' => '🐟',
+                'is_active' => true,
+                'sort_order' => 1,
+            ]);
         }
 
-        if (empty($validated['sku'])) {
-            $validated['sku'] = 'SKU-' . strtoupper(Str::random(6));
-        }
-        if (empty($validated['product_type'])) {
-            $validated['product_type'] = 'countable';
-        }
-        if (empty($validated['base_unit'])) {
-            $validated['base_unit'] = 'piece';
-        }
-        if (empty($validated['brand'])) {
-            $validated['brand'] = 'N.K.D Aquatic Fish';
-        }
-        if (!isset($validated['low_stock_threshold']) || $validated['low_stock_threshold'] === null) {
-            $validated['low_stock_threshold'] = 5;
-        }
+        $minOrder = (float) $validated['min_order_quantity'];
 
-        $minOrder = isset($validated['min_order_quantity']) && $validated['min_order_quantity'] > 0
-            ? (float) $validated['min_order_quantity']
-            : 1;
-        $maxOrder = isset($validated['max_order_quantity']) && $validated['max_order_quantity'] > 0
-            ? (float) $validated['max_order_quantity']
-            : max($minOrder, 20);
-        if ($maxOrder < $minOrder) {
-            $maxOrder = $minOrder;
-        }
+        $validated['category_id'] = $firstCat->id;
+        $validated['sku'] = 'SKU-' . strtoupper(Str::random(8));
+        $validated['product_type'] = 'countable';
+        $validated['base_unit'] = 'piece';
+        $validated['brand'] = 'N.K.D Aquatic Fish';
+        $validated['low_stock_threshold'] = 5;
         $validated['min_order_quantity'] = $minOrder;
-        $validated['max_order_quantity'] = $maxOrder;
-
+        $validated['max_order_quantity'] = self::UNLIMITED_MAX_ORDER; // real cap = available stock
         $validated['slug'] = (Str::slug($validated['name']) ?: 'product') . '-' . strtolower(Str::random(4));
-        $validated['is_loose_weight'] = $request->boolean('is_loose_weight');
-        $validated['manage_stock'] = $request->boolean('manage_stock', true);
-        $validated['is_featured'] = $request->boolean('is_featured');
-        $validated['is_best_seller'] = $request->boolean('is_best_seller');
-        $validated['is_todays_offer'] = $request->boolean('is_todays_offer');
-        $validated['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : true;
+        $validated['is_loose_weight'] = false;
+        $validated['manage_stock'] = true;
+        $validated['is_active'] = true;
         $validated['in_stock'] = ($validated['stock_quantity'] > 0);
 
         $uploadDir = public_path('uploads/products');
@@ -196,27 +149,6 @@ class AdminProductController extends Controller
             }
         }
 
-        // Create Variants if provided
-        if ($request->has('variants') && is_array($request->input('variants'))) {
-            foreach ($request->input('variants') as $index => $vData) {
-                if (!empty($vData['name']) && !empty($vData['sku'])) {
-                    ProductVariant::create([
-                        'product_id' => $product->id,
-                        'name' => $vData['name'],
-                        'sku' => $vData['sku'],
-                        'unit_label' => $vData['unit_label'] ?? $vData['name'],
-                        'price' => (float) $vData['price'],
-                        'compare_price' => !empty($vData['compare_price']) ? (float) $vData['compare_price'] : null,
-                        'stock_quantity' => (float) ($vData['stock_quantity'] ?? 0),
-                        'min_order_qty' => $minOrder,
-                        'max_order_qty' => $maxOrder,
-                        'is_default' => ($index === 0),
-                        'is_active' => true,
-                    ]);
-                }
-            }
-        }
-
         // Initial inventory log
         InventoryLog::create([
             'product_id' => $product->id,
@@ -241,72 +173,26 @@ class AdminProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        // Simplified edit: only Name, Thumbnail (image/video), Gallery (images/videos), Price, Quantity & Min Quantity.
+        // All other existing product data (category, SKU, flags, etc.) is left untouched.
         $validated = $request->validate([
             'name' => 'required|string|max:200',
-            'category_id' => 'nullable|exists:categories,id',
-            'subcategory_id' => 'nullable|exists:categories,id',
-            'brand' => 'nullable|string|max:100',
-            'sku' => 'nullable|string|max:50|unique:products,sku,' . $product->id,
-            'product_type' => 'nullable|string|in:loose,packaged,countable',
-            'base_unit' => 'nullable|string|max:30',
             'base_price' => 'required|numeric|min:0',
-            'compare_price' => 'nullable|numeric|min:0',
-            'is_loose_weight' => 'nullable|boolean',
-            'weight_increment_kg' => 'nullable|numeric|min:0.05|max:10',
-            'min_weight_kg' => 'nullable|numeric|min:0.05',
-            'max_weight_kg' => 'nullable|numeric|max:50',
-            'min_order_quantity' => 'nullable|numeric|min:1',
-            'max_order_quantity' => 'nullable|numeric|min:1',
             'stock_quantity' => 'required|numeric|min:0',
-            'low_stock_threshold' => 'nullable|numeric|min:0',
-            'manage_stock' => 'nullable|boolean',
-            'freshness_info' => 'nullable|string|max:255',
-            'storage_tips' => 'nullable|string|max:255',
-            'short_description' => 'nullable|string|max:500',
-            'description' => 'nullable|string',
-            'is_featured' => 'nullable|boolean',
-            'is_best_seller' => 'nullable|boolean',
-            'is_todays_offer' => 'nullable|boolean',
-            'is_active' => 'nullable|boolean',
+            'min_order_quantity' => 'required|numeric|min:1',
             'primary_image' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
+            'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,ogg,mov,m4v,avi|max:102400',
         ]);
+        unset($validated['primary_image'], $validated['gallery_images']);
 
-        if (empty($validated['category_id'])) {
-            $validated['category_id'] = $product->category_id ?: (Category::first()?->id);
-        }
-        if (empty($validated['sku'])) {
-            $validated['sku'] = $product->sku ?: ('SKU-' . strtoupper(Str::random(6)));
-        }
-        if (empty($validated['product_type'])) {
-            $validated['product_type'] = $product->product_type ?: 'countable';
-        }
-        if (empty($validated['base_unit'])) {
-            $validated['base_unit'] = $product->base_unit ?: 'piece';
-        }
-        if (!isset($validated['low_stock_threshold']) || $validated['low_stock_threshold'] === null) {
-            $validated['low_stock_threshold'] = $product->low_stock_threshold ?? 5;
-        }
-
-        $minOrder = isset($validated['min_order_quantity']) && $validated['min_order_quantity'] > 0
-            ? (float) $validated['min_order_quantity']
-            : ($product->min_order_quantity ?? 1);
-        $maxOrder = isset($validated['max_order_quantity']) && $validated['max_order_quantity'] > 0
-            ? (float) $validated['max_order_quantity']
-            : max($minOrder, ($product->max_order_quantity ?? 20));
-        if ($maxOrder < $minOrder) {
-            $maxOrder = $minOrder;
-        }
-        $validated['min_order_quantity'] = $minOrder;
-        $validated['max_order_quantity'] = $maxOrder;
-
-        $validated['is_loose_weight'] = $request->boolean('is_loose_weight', $product->is_loose_weight);
-        $validated['manage_stock'] = $request->boolean('manage_stock', true);
-        $validated['is_featured'] = $request->boolean('is_featured');
-        $validated['is_best_seller'] = $request->boolean('is_best_seller');
-        $validated['is_todays_offer'] = $request->boolean('is_todays_offer');
-        $validated['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : true;
+        $validated['min_order_quantity'] = (float) $validated['min_order_quantity'];
+        $validated['max_order_quantity'] = self::UNLIMITED_MAX_ORDER; // real cap = available stock
+        $validated['manage_stock'] = true;
         $validated['in_stock'] = ($validated['stock_quantity'] > 0);
+
+        // Old size/variant options are no longer used: the single Price & Quantity above apply to the product.
+        ProductVariant::where('product_id', $product->id)->delete();
 
         $uploadDir = public_path('uploads/products');
         if (!File::isDirectory($uploadDir)) {
