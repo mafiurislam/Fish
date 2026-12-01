@@ -33,6 +33,15 @@ use App\Http\Controllers\Admin\AdminAuthController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Fallback route to auto-restore & stream uploaded product images/videos if a deploy clears public/uploads
+Route::get('/uploads/products/{filename}', function (string $filename) {
+    $filePath = \App\Support\PersistentStorage::restoreProductMediaIfBackedUp($filename);
+    if (!$filePath || !is_file($filePath)) {
+        abort(404);
+    }
+    return response()->file($filePath);
+})->where('filename', '[A-Za-z0-9._-]+');
+
 // Catalog & Browsing
 Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/fresh-vegetables', [CatalogController::class, 'vegetables'])->name('products.vegetables');

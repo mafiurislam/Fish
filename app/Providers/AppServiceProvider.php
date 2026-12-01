@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\PersistentStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,9 +25,9 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Keep live SQLite data in storage/app/persistent_database.sqlite (Git-ignored)
-     * so Git deployments (e.g., Hostinger auto-deploy) can never overwrite or wipe
-     * products, videos, orders, or settings created via the admin dashboard.
+     * Keep live SQLite data in a deploy-safe persistent path (outside public_html
+     * on Hostinger/cPanel, or storage/app/persistent_database.sqlite otherwise)
+     * so Git deployments can never overwrite or wipe products, videos, orders, or settings.
      */
     private function ensurePersistentSqliteDatabase(): void
     {
@@ -40,22 +41,29 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $repoDb = database_path('database.sqlite');
-        $persistentDb = storage_path('app/persistent_database.sqlite');
+        $normalizedConfigured = str_replace('\\', '/', $configuredDb);
 
         $isUsingRepoDb = $configuredDb === ''
             || $configuredDb === $repoDb
+            || str_ends_with($normalizedConfigured, 'database/database.sqlite')
             || (file_exists($configuredDb) && file_exists($repoDb) && realpath($configuredDb) === realpath($repoDb));
 
         if (!$isUsingRepoDb) {
             return;
         }
 
+        $persistentDb = PersistentStorage::databasePath();
+        $legacyStorageDb = storage_path('app/persistent_database.sqlite');
+
         if (!file_exists($persistentDb)) {
             $dir = dirname($persistentDb);
             if (!is_dir($dir)) {
                 @mkdir($dir, 0755, true);
             }
-            if (file_exists($repoDb)) {
+
+            if ($persistentDb !== $legacyStorageDb && file_exists($legacyStorageDb)) {
+                @copy($legacyStorageDb, $persistentDb);
+            } elseif (file_exists($repoDb)) {
                 @copy($repoDb, $persistentDb);
             } else {
                 @touch($persistentDb);

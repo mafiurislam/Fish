@@ -9,6 +9,7 @@ use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\ActivityLog;
 use App\Models\InventoryLog;
+use App\Support\PersistentStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -96,6 +97,7 @@ class AdminProductController extends Controller
         if ($totalChunks <= 1) {
             $filename = time() . '_' . $role . '_' . Str::random(8) . '.' . $ext;
             $file->move($uploadDir, $filename);
+            PersistentStorage::backupProductMedia($filename);
             $path = 'uploads/products/' . $filename;
 
             return response()->json([
@@ -146,6 +148,7 @@ class AdminProductController extends Controller
         $filename = time() . '_' . $role . '_' . Str::random(8) . '.' . $ext;
         $finalFullPath = $uploadDir . DIRECTORY_SEPARATOR . $filename;
         File::move($tempPath, $finalFullPath);
+        PersistentStorage::backupProductMedia($filename);
         $path = 'uploads/products/' . $filename;
 
         return response()->json([
@@ -442,6 +445,7 @@ class AdminProductController extends Controller
                 if (File::exists($fullPath)) {
                     @unlink($fullPath);
                 }
+                PersistentStorage::deleteProductMediaBackup($img->image_path);
             }
         }
 
@@ -480,6 +484,7 @@ class AdminProductController extends Controller
             if (file_exists(public_path($image->image_path))) {
                 @unlink(public_path($image->image_path));
             }
+            PersistentStorage::deleteProductMediaBackup($image->image_path);
             Storage::disk('public')->delete($image->image_path);
         }
         $image->delete();
