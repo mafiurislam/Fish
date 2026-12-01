@@ -16,6 +16,7 @@ window.productMediaUploader = function (config) {
         submitting: false,
         submitError: '',
         _inFlight: new Set(),
+        _uploadQueue: Promise.resolve(),
         _csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || config.csrfToken,
 
         get isUploading() {
@@ -167,6 +168,12 @@ window.productMediaUploader = function (config) {
             this._track(p);
         },
 
+        _enqueue(taskFn) {
+            const p = this._uploadQueue.then(() => taskFn(), () => taskFn());
+            this._uploadQueue = p.catch(() => {});
+            return this._track(p);
+        },
+
         handleGalleryFiles(e) {
             const files = Array.from(e.target.files || []);
             e.target.value = '';
@@ -188,18 +195,19 @@ window.productMediaUploader = function (config) {
                 this.gallery.push(item);
                 const reactiveItem = this.gallery[this.gallery.length - 1];
 
-                const p = this._uploadFile(file, 'gallery', (pct) => {
-                    reactiveItem.progress = pct;
-                }).then((res) => {
-                    reactiveItem.path = res.path;
-                    reactiveItem.progress = 100;
-                    reactiveItem.status = 'done';
-                }).catch((err) => {
-                    reactiveItem.status = 'error';
-                    reactiveItem.error = err.message || 'Upload failed';
+                this._enqueue(async () => {
+                    try {
+                        const res = await this._uploadFile(file, 'gallery', (pct) => {
+                            reactiveItem.progress = pct;
+                        });
+                        reactiveItem.path = res.path;
+                        reactiveItem.progress = 100;
+                        reactiveItem.status = 'done';
+                    } catch (err) {
+                        reactiveItem.status = 'error';
+                        reactiveItem.error = err.message || 'Upload failed';
+                    }
                 });
-
-                this._track(p);
             });
         },
 

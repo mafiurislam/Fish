@@ -15,7 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
         $middleware->validateCsrfTokens(except: [
-            'admin/products/media/upload',
+            'admin/products',
+            'admin/products/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
