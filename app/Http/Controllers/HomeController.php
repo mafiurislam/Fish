@@ -22,13 +22,24 @@ class HomeController extends Controller
             ->orderBy('id')
             ->get();
 
-        // Optional category filter when a user clicks a category circle
+        // Default to the first category (Aquatic Fish) whenever the homepage is opened or refreshed.
+        // Users can still switch to another category (?category=slug) or view all (?category=all).
+        $catSlug = trim((string) $request->query('category', ''));
+        $isExplicitCategoryFilter = false;
         $selectedCategory = null;
-        if ($catSlug = trim((string) $request->query('category', ''))) {
+
+        if ($catSlug === 'all') {
+            $selectedCategory = null;
+        } elseif ($catSlug !== '') {
             $selectedCategory = Category::active()
                 ->where('slug', $catSlug)
                 ->with('subcategories')
                 ->first();
+            $isExplicitCategoryFilter = $selectedCategory !== null;
+        }
+
+        if (!$selectedCategory && $catSlug !== 'all' && $categories->isNotEmpty()) {
+            $selectedCategory = $categories->firstWhere('slug', 'aquatic-fish') ?? $categories->first();
         }
 
         // Direct product feed: newest uploaded products appear first, filtered by selected category if chosen
@@ -62,6 +73,7 @@ class HomeController extends Controller
             'heroBanners',
             'categories',
             'selectedCategory',
+            'isExplicitCategoryFilter',
             'latestProducts',
             'recentlyViewed'
         ));

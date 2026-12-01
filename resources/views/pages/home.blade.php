@@ -2,13 +2,14 @@
 
 @php
     $seoStore = \App\Support\SeoHelper::storeProfile();
-    $homeTitle = $selectedCategory
+    $hasExplicitCategory = !empty($isExplicitCategoryFilter) && $selectedCategory;
+    $homeTitle = $hasExplicitCategory
         ? "{$selectedCategory->name} — NKD Aquatic Fish (N.K.D Aquatic Fish) Online Store"
         : $seoStore['meta_title'];
-    $homeDesc = $selectedCategory && $selectedCategory->description
+    $homeDesc = $hasExplicitCategory && $selectedCategory->description
         ? Str::limit(strip_tags($selectedCategory->description) . ' Shop online at NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar with 100% Live Arrival Guarantee.', 160)
         : $seoStore['meta_description'];
-    $homeCanonical = $selectedCategory
+    $homeCanonical = $hasExplicitCategory
         ? route('categories.show', $selectedCategory->slug)
         : url('/');
 
@@ -162,7 +163,7 @@
                 </div>
 
                 @if($selectedCategory)
-                    <a href="{{ route('home') }}#products-section"
+                    <a href="{{ route('home', ['category' => 'all']) }}#products-section"
                        class="flex-shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-full transition">
                         <span>Show All</span>
                     </a>
@@ -232,7 +233,7 @@
             </div>
 
             @if($selectedCategory)
-                <a href="{{ route('home') }}#products-section" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
+                <a href="{{ route('home', ['category' => 'all']) }}#products-section" class="flex-shrink-0 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
                     <span>All Products</span>
                 </a>
             @else
@@ -252,7 +253,7 @@
                         {{ $selectedCategory ? "No products found in {$selectedCategory->name} yet." : 'No products available yet.' }}
                     </p>
                     @if($selectedCategory)
-                        <a href="{{ route('home') }}#products-section" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                        <a href="{{ route('home', ['category' => 'all']) }}#products-section" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
                             Show All Products
                         </a>
                     @endif
