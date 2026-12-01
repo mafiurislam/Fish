@@ -34,7 +34,7 @@ class QuickOrderController extends Controller
         if (strlen($cleanPhone) < 8) {
             return response()->json([
                 'success' => false,
-                'message' => 'দয়া করে একটি সঠিক মোবাইল নম্বর লিখুন।',
+                'message' => 'Please enter a valid mobile number.',
             ], 422);
         }
 
@@ -66,7 +66,7 @@ class QuickOrderController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "স্বাগতম {$user->name}! আপনি সফলভাবে লগইন করেছেন।",
+            'message' => "Welcome {$user->name}! You are logged in successfully.",
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -123,7 +123,7 @@ class QuickOrderController extends Controller
         if ($quantity > $maxOrder) {
             return response()->json([
                 'success' => false,
-                'message' => "এই প্রোডাক্টটি সর্বোচ্চ {$maxOrder} টি পর্যন্ত অর্ডার করা যাবে।",
+                'message' => "Maximum order quantity for this product is {$maxOrder}.",
             ], 422);
         }
         $variant = null;
@@ -202,7 +202,7 @@ class QuickOrderController extends Controller
             'order_id' => $order->id,
             'order_number' => $order->order_number,
             'total_amount' => $order->total_amount,
-            'message' => 'আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে! আমাদের টিম খুব শীঘ্রই আপনার সাথে যোগাযোগ করবে।',
+            'message' => 'Your order has been received successfully! Our team will contact you shortly.',
             'redirect_url' => route('checkout.success', $order->order_number),
         ]);
     }
@@ -332,32 +332,32 @@ class QuickOrderController extends Controller
 
         // WhatsApp prefilled message
         $storeName = StoreSetting::get('store_name', 'N.K.D Aquatic Fish');
-        $msg = "🐟 *নতুন অর্ডার - {$storeName}*\n";
+        $msg = "🐟 *New Order - {$storeName}*\n";
         $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
-        $msg .= "📦 *প্রোডাক্ট:* {$product->name}\n";
+        $msg .= "📦 *Product:* {$product->name}\n";
         if ($variantName && $variantName !== 'Standard') {
-            $msg .= "🏷️ *ভ্যারিয়েন্ট:* {$variantName}\n";
+            $msg .= "🏷️ *Variant:* {$variantName}\n";
         }
-        $msg .= "💰 *মূল্য:* {$currency}{$unitPrice} (প্রতি {$unitLabel})\n";
-        $msg .= "🔢 *পরিমাণ:* {$quantity}\n";
-        $msg .= "💵 *মোট দাম:* {$currency}{$totalPrice}\n";
+        $msg .= "💰 *Price:* {$currency}{$unitPrice} (per {$unitLabel})\n";
+        $msg .= "🔢 *Quantity:* {$quantity}\n";
+        $msg .= "💵 *Total Price:* {$currency}{$totalPrice}\n";
         $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
-        $msg .= "👤 *কাস্টমার নাম:* {$customerName}\n";
+        $msg .= "👤 *Customer Name:* {$customerName}\n";
         if ($customerPhone) {
-            $msg .= "📞 *মোবাইল নম্বর:* {$customerPhone}\n";
+            $msg .= "📞 *Mobile Number:* {$customerPhone}\n";
         }
-        $msg .= "📍 *তারিখ:* " . now()->format('d M, Y - h:i A') . "\n";
+        $msg .= "📍 *Date:* " . now()->format('d M, Y - h:i A') . "\n";
         $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
-        $msg .= "🖼️ *প্রোডাক্ট ছবি:* {$imageUrl}\n";
-        $msg .= "🔗 *ওয়েবসাইট লিংক:* {$productUrl}\n\n";
-        $msg .= "হ্যালো! আমি এই প্রোডাক্টটি অর্ডার করতে চাই। দয়া করে ডেলিভারি ও পেমেন্ট কনফার্ম করুন। 🙏";
+        $msg .= "🖼️ *Product Image:* {$imageUrl}\n";
+        $msg .= "🔗 *Website Link:* {$productUrl}\n\n";
+        $msg .= "Hello! I would like to order this product. Please confirm delivery and payment details. 🙏";
 
         $waUrl = "https://wa.me/{$cleanStoreWhatsApp}?text=" . rawurlencode($msg);
 
         return response()->json([
             'success' => true,
             'whatsapp_url' => $waUrl,
-            'message' => 'হোয়াটসঅ্যাপ খোলা হচ্ছে...',
+            'message' => 'Opening WhatsApp...',
         ]);
     }
 }

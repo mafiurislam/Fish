@@ -46,7 +46,7 @@
             <!-- Direct Category Image Upload with Circular Preview -->
             <div class="md:col-span-2 p-4 bg-slate-50 rounded-2xl border border-slate-200" x-data="{ catPreview: '{{ $category->image_url }}' }">
                 <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-                    ক্যাটাগরি ছবি (সরাসরি নতুন ছবি আপলোড করুন)
+                    Category Image (Direct Upload)
                 </label>
                 <div class="flex flex-col sm:flex-row items-center gap-4">
                     <!-- Circular Live Preview -->
@@ -61,7 +61,7 @@
                                @change="const file = $event.target.files[0]; if (file) catPreview = URL.createObjectURL(file)"
                                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer shadow-2xs">
                         <p class="text-[11px] text-slate-500 mt-1.5">
-                            💡 ওয়েবসাইটে এই ছবিটি গোল রাউন্ড সার্কেলে (Circular Round Icon) প্রদর্শিত হবে। কোনো লিঙ্ক লাগবে না, সরাসরি কম্পিউটার বা মোবাইল থেকে ছবি সিলেক্ট করুন।
+                            💡 This image will appear as a circular round icon on the website. Select an image directly from your device.
                         </p>
                     </div>
                 </div>

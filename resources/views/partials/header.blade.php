@@ -99,7 +99,7 @@
                     <svg class="w-4 h-4 fill-emerald-600 flex-shrink-0" viewBox="0 0 24 24">
                         <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.076-2.001-.468-1.579-.655-2.61-2.264-2.688-2.37-.078-.105-.646-.86-.646-1.637 0-.777.407-1.16.551-1.319.144-.159.314-.199.42-.199.106 0 .211.002.302.007.098.005.231-.037.36.273.134.321.46 1.119.5 1.2.04.081.067.177.013.284-.053.107-.08.174-.159.267-.079.093-.166.208-.237.28-.08.081-.163.17-.07.33.093.16.413.682.887 1.104.611.544 1.127.712 1.287.792.16.08.254.067.348-.041.094-.108.402-.468.509-.628.107-.16.213-.134.359-.08.146.054.929.438 1.089.518.16.08.267.12.306.186.039.066.039.384-.105.789z"/>
                     </svg>
-                    <span class="hidden sm:inline">হোয়াটসঅ্যাপ</span>
+                    <span class="hidden sm:inline">WhatsApp</span>
                 </a>
 
                 <!-- Customer Account Dropdown or Quick Login -->
@@ -160,7 +160,7 @@
                             onclick="openQuickLoginModal()" 
                             class="flex items-center gap-1 text-slate-700 hover:text-emerald-700 px-2 sm:px-3 py-2 rounded-xl hover:bg-slate-100 transition text-xs font-semibold cursor-pointer">
                         <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        <span class="hidden sm:inline">লগইন</span>
+                        <span class="hidden sm:inline">Login</span>
                     </button>
                 @endauth
 
@@ -192,14 +192,14 @@
                        name="q"
                        x-model="searchQuery"
                        @input.debounce.300ms="performSearch()"
-                       placeholder="মাছ খুঁজুন (Betta, Goldfish, Guppy, Discus...)"
+                       placeholder="Search fish (Betta, Goldfish, Guppy, Discus...)"
                        class="w-full bg-slate-100 hover:bg-slate-100/90 focus:bg-white text-slate-900 placeholder:text-slate-400 pl-9 pr-20 py-2 rounded-full border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-xs sm:text-sm transition outline-hidden"
                        autocomplete="off">
                 <div class="absolute left-3 text-slate-400 pointer-events-none">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <button type="submit" class="absolute right-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-full text-xs font-bold shadow-xs transition cursor-pointer">
-                    খুঁজুন
+                    Search
                 </button>
             </div>
         </form>
@@ -209,8 +209,8 @@
              x-cloak
              class="absolute left-3 right-3 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 divide-y divide-slate-100 max-h-80 overflow-y-auto">
             <div class="px-4 py-2 bg-slate-50 text-[11px] font-bold text-slate-400 uppercase tracking-wider flex justify-between items-center">
-                <span>সার্চ ফলাফল</span>
-                <span x-text="searchResults.length + ' টি প্রোডাক্ট'"></span>
+                <span>Search Results</span>
+                <span x-text="searchResults.length + ' items'"></span>
             </div>
             <template x-for="item in searchResults" :key="'mob-' + item.id">
                 <a :href="item.url" class="flex items-center gap-3 p-3 hover:bg-emerald-50/50 transition">
@@ -309,35 +309,35 @@
                         </a>
                         <a href="https://wa.me/{{ $cleanHdrWhatsapp }}?text=Hello%20NKD%20Aquatic%20Fish" target="_blank" class="flex items-center justify-center gap-1.5 bg-[#25D366] text-white font-bold text-xs py-2 px-3 rounded-xl shadow-2xs">
                             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.076-2.001-.468-1.579-.655-2.61-2.264-2.688-2.37-.078-.105-.646-.86-.646-1.637 0-.777.407-1.16.551-1.319.144-.159.314-.199.42-.199.106 0 .211.002.302.007.098.005.231-.037.36.273.134.321.46 1.119.5 1.2.04.081.067.177.013.284-.053.107-.08.174-.159.267-.079.093-.166.208-.237.28-.08.081-.163.17-.07.33.093.16.413.682.887 1.104.611.544 1.127.712 1.287.792.16.08.254.067.348-.041.094-.108.402-.468.509-.628.107-.16.213-.134.359-.08.146.054.929.438 1.089.518.16.08.267.12.306.186.039.066.039.384-.105.789z"/></svg>
-                            <span>হোয়াটসঅ্যাপ</span>
+                            <span>WhatsApp</span>
                         </a>
                     </div>
 
                     <!-- Navigation Links Section -->
                     <div class="p-3 space-y-1">
                         <div class="px-3 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                            প্রধান মেনু
+                            Main Menu
                         </div>
 
                         <a href="{{ route('home') }}" 
                            @click="mobileDrawerOpen = false"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">
                             <span class="text-base">🏠</span>
-                            <span>হোমপেজ (Home)</span>
+                            <span>Home</span>
                         </a>
 
                         <a href="{{ route('products.index') }}" 
                            @click="mobileDrawerOpen = false"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('products.index') && !request()->filled('category') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">
                             <span class="text-base">🐟</span>
-                            <span>সমস্ত লাইভ মাছ (All Species)</span>
+                            <span>All Live Fish</span>
                         </a>
 
                         <a href="{{ route('products.offers') }}" 
                            @click="mobileDrawerOpen = false"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-50 transition">
                             <span class="text-base">🔥</span>
-                            <span>আজকের হট ডিল ও অফার</span>
+                            <span>Today's Hot Deals &amp; Offers</span>
                             <span class="ml-auto bg-rose-100 text-rose-700 text-[10px] px-2 py-0.5 rounded-full font-black">HOT</span>
                         </a>
 
@@ -345,15 +345,15 @@
                                 @click="mobileDrawerOpen = false; cartDrawerOpen = true;"
                                 class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition text-left cursor-pointer">
                             <span class="text-base">🛍️</span>
-                            <span>আমার শপিং বাস্কেট</span>
+                            <span>My Shopping Basket</span>
                             <span x-show="cartCount > 0" x-text="cartCount + ' items'" class="ml-auto bg-amber-400 text-slate-900 font-extrabold text-[10px] px-2 py-0.5 rounded-full"></span>
                         </button>
 
                         <!-- Dynamic Fish Categories Sub-list -->
                         <div class="pt-2">
                             <div class="px-3 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                                <span>মাছের ক্যাটাগরি</span>
-                                <a href="{{ route('products.index') }}" class="text-emerald-600 hover:underline text-[10px]">সব দেখুন</a>
+                                <span>Fish Categories</span>
+                                <a href="{{ route('products.index') }}" class="text-emerald-600 hover:underline text-[10px]">View All</a>
                             </div>
 
                             <div class="space-y-0.5">
@@ -381,7 +381,7 @@
                         <!-- Customer Account & Order Tracking -->
                         <div class="pt-2 border-t border-slate-100 mt-2">
                             <div class="px-3 py-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                                একাউন্ট ও সার্ভিস
+                                Account &amp; Support
                             </div>
 
                             @auth
@@ -389,19 +389,19 @@
                                    @click="mobileDrawerOpen = false"
                                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
                                     <span class="text-base">👤</span>
-                                    <span>আমার ড্যাশবোর্ড ({{ auth()->user()->name }})</span>
+                                    <span>My Dashboard ({{ auth()->user()->name }})</span>
                                 </a>
                                 <a href="{{ route('account.orders') }}" 
                                    @click="mobileDrawerOpen = false"
                                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
                                     <span class="text-base">📦</span>
-                                    <span>আমার অর্ডার ও ট্র্যাকিং</span>
+                                    <span>My Orders &amp; Tracking</span>
                                 </a>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition text-left cursor-pointer">
                                         <span class="text-base">🚪</span>
-                                        <span>লগআউট (Logout)</span>
+                                        <span>Logout</span>
                                     </button>
                                 </form>
                             @else
@@ -410,7 +410,7 @@
                                         @click="mobileDrawerOpen = false;"
                                         class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition text-left cursor-pointer">
                                     <span class="text-base">🔐</span>
-                                    <span>কাস্টমার লগইন (নাম ও ফোন)</span>
+                                    <span>Customer Login (Name &amp; Phone)</span>
                                 </button>
                             @endauth
 
@@ -418,14 +418,14 @@
                                @click="mobileDrawerOpen = false"
                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
                                 <span class="text-base">✈️</span>
-                                <span>লাইভ অ্যারাইভাল গ্যারান্টি ও ডেলিভারি</span>
+                                <span>Live Arrival Guarantee &amp; Delivery</span>
                             </a>
 
                             <a href="{{ route('page.contact') }}" 
                                @click="mobileDrawerOpen = false"
                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
                                 <span class="text-base">💬</span>
-                                <span>সাপোর্ট ও যোগাযোগ</span>
+                                <span>Support &amp; Contact</span>
                             </a>
 
                             <!-- Admin Panel Link -->
@@ -433,7 +433,7 @@
                                @click="mobileDrawerOpen = false"
                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 transition">
                                 <span class="text-base">🛡️</span>
-                                <span>স্টোর অ্যাডমিন ড্যাশবোর্ড</span>
+                                <span>Store Admin Dashboard</span>
                             </a>
                         </div>
                     </div>
@@ -443,7 +443,7 @@
                 <div class="p-4 bg-slate-50 border-t border-slate-200/80 text-[11px] text-slate-500 space-y-1">
                     <p class="font-bold text-slate-800">{{ $hdrName }}</p>
                     <p>📍 Alipurduar, West Bengal - 736207</p>
-                    <p>📞 হেল্পলাইন: {{ $hdrPhone }}</p>
+                    <p>📞 Helpline: {{ $hdrPhone }}</p>
                 </div>
 
             </div>

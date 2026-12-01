@@ -43,13 +43,13 @@
         const phone = document.getElementById('ql_phone').value.trim();
 
         if (!name || !phone) {
-            errText.textContent = 'দয়া করে নাম এবং মোবাইল নম্বর দুটোই লিখুন।';
+            errText.textContent = 'Please enter both your name and mobile number.';
             errBox.classList.remove('hidden');
             return;
         }
 
         btn.disabled = true;
-        btn.innerHTML = '<span>লগইন হচ্ছে...</span>';
+        btn.innerHTML = '<span>Logging in...</span>';
 
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
@@ -65,7 +65,7 @@
         .then(res => res.json())
         .then(data => {
             btn.disabled = false;
-            btn.innerHTML = '<span>লগইন ও এগিয়ে যান</span> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
+            btn.innerHTML = '<span>Login &amp; Continue</span> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
 
             if (data.success) {
                 // Save customer state
@@ -90,14 +90,14 @@
                     location.reload();
                 }
             } else {
-                errText.textContent = data.message || 'লগইন করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
+                errText.textContent = data.message || 'Login failed. Please try again.';
                 errBox.classList.remove('hidden');
             }
         })
         .catch(err => {
             btn.disabled = false;
-            btn.innerHTML = '<span>লগইন ও এগিয়ে যান</span>';
-            errText.textContent = 'সার্ভার সংযোগে ত্রুটি। দয়া করে আবার চেষ্টা করুন।';
+            btn.innerHTML = '<span>Login &amp; Continue</span>';
+            errText.textContent = 'Server connection error. Please try again.';
             errBox.classList.remove('hidden');
         });
     };
@@ -131,14 +131,14 @@
                     // Open WhatsApp in new tab
                     window.open(data.whatsapp_url, '_blank');
                     if (window.showToast) {
-                        window.showToast('হোয়াটসঅ্যাপ খোলা হয়েছে। মেসেজ পাঠিয়ে অর্ডার কনফার্ম করুন।', 'success');
+                        window.showToast('WhatsApp opened. Please send the message to confirm your order.', 'success');
                     }
                 } else {
-                    alert(data.message || 'হোয়াটসঅ্যাপ লিংক তৈরিতে সমস্যা হয়েছে।');
+                    alert(data.message || 'Could not generate WhatsApp order link.');
                 }
             })
             .catch(() => {
-                alert('হোয়াটসঅ্যাপ সংযোগে সমস্যা হয়েছে। দয়া করে পুনরায় চেষ্টা করুন।');
+                alert('Failed to connect to WhatsApp. Please try again.');
             });
         };
 
@@ -163,13 +163,13 @@
         let next = current + delta;
         if (next < window.doMinQty) {
             if (window.showNotificationToast) {
-                window.showNotificationToast('সর্বনিম্ন ' + window.doMinQty + ' টি অর্ডার করতে হবে।', 'warning');
+                window.showNotificationToast('Minimum order quantity is ' + window.doMinQty + '.', 'warning');
             }
             next = window.doMinQty;
         }
         if (next > window.doMaxQty) {
             if (window.showNotificationToast) {
-                window.showNotificationToast('সর্বোচ্চ ' + window.doMaxQty + ' টি অর্ডার করা যাবে।', 'warning');
+                window.showNotificationToast('Maximum order quantity is ' + window.doMaxQty + '.', 'warning');
             }
             next = window.doMaxQty;
         }
@@ -254,13 +254,13 @@
         const notes = document.getElementById('do_notes')?.value.trim() || '';
 
         if (!name || !phone || !address) {
-            errText.textContent = 'দয়া করে নাম, ফোন নম্বর এবং সম্পূর্ণ ডেলিভারি ঠিকানা পূরণ করুন।';
+            errText.textContent = 'Please fill in your name, phone number, and complete delivery address.';
             errBox.classList.remove('hidden');
             return;
         }
 
         btn.disabled = true;
-        btn.innerHTML = '<span>অর্ডার প্রসেস হচ্ছে...</span>';
+        btn.innerHTML = '<span>Processing order...</span>';
 
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
@@ -284,7 +284,7 @@
         .then(r => r.json())
         .then(data => {
             btn.disabled = false;
-            btn.innerHTML = '<span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span>';
+            btn.innerHTML = '<span>Confirm Order (Cash on Delivery)</span>';
 
             if (data.success) {
                 window.closeDirectOrderModal();
@@ -298,7 +298,7 @@
                     const waBtn = document.getElementById('succ_whatsapp_btn');
                     if (waBtn) {
                         const storeWa = '8101606592';
-                        const waMsg = encodeURIComponent(`🐟 *অর্ডার কনফার্মেশন*\nঅর্ডার নম্বর: ${data.order_number}\nমোট টাকা: ₹${data.total_amount}\nকাস্টমার নাম: ${name}\nফোন: ${phone}\nঠিকানা: ${address}\n\nআমার এই অর্ডারটি কনফার্ম করুন।`);
+                        const waMsg = encodeURIComponent(`🐟 *Order Confirmation*\nOrder Number: ${data.order_number}\nTotal Amount: ₹${data.total_amount}\nCustomer Name: ${name}\nPhone: ${phone}\nAddress: ${address}\n\nPlease confirm my order.`);
                         waBtn.href = `https://wa.me/91${storeWa}?text=${waMsg}`;
                     }
 
@@ -307,14 +307,14 @@
                     window.location.href = data.redirect_url;
                 }
             } else {
-                errText.textContent = data.message || 'অর্ডার করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
+                errText.textContent = data.message || 'Failed to place order. Please try again.';
                 errBox.classList.remove('hidden');
             }
         })
         .catch(err => {
             btn.disabled = false;
-            btn.innerHTML = '<span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span>';
-            errText.textContent = 'সার্ভার সংযোগে ত্রুটি। দয়া করে আবার চেষ্টা করুন।';
+            btn.innerHTML = '<span>Confirm Order (Cash on Delivery)</span>';
+            errText.textContent = 'Server connection error. Please try again.';
             errBox.classList.remove('hidden');
         });
     };

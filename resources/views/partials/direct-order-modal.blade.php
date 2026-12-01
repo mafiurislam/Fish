@@ -22,8 +22,8 @@
             <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
                 <span class="text-xl">⚡</span>
                 <div>
-                    <h3 class="text-lg font-extrabold text-slate-900 font-heading">ডিরেক্ট অর্ডার কনফার্মেশন</h3>
-                    <p class="text-xs text-slate-500">ক্যাশ অন ডেলিভারি (COD) সুবিধায় সরাসরি অর্ডার করুন</p>
+                    <h3 class="text-lg font-extrabold text-slate-900 font-heading">Direct Order Confirmation</h3>
+                    <p class="text-xs text-slate-500">Order directly with Cash on Delivery (COD)</p>
                 </div>
             </div>
 
@@ -46,7 +46,7 @@
                         <span id="do_variant_label" class="text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-medium">Standard</span>
                     </div>
                     <div class="flex items-center gap-2 mt-1.5">
-                        <span class="text-[11px] text-slate-500">পরিমাণ:</span>
+                        <span class="text-[11px] text-slate-500">Quantity:</span>
                         <div class="inline-flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
                             <button type="button" onclick="adjustDirectOrderQty(-1)" class="w-6 h-6 flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold text-xs">-</button>
                             <span id="do_display_qty" class="w-8 text-center font-bold text-xs text-slate-900">1</span>
@@ -68,26 +68,26 @@
                     <!-- Customer Name -->
                     <div>
                         <label for="do_name" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                            আপনার নাম <span class="text-rose-500">*</span>
+                            Your Name <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" 
                                id="do_name" 
                                name="name" 
                                required 
-                               placeholder="কাস্টমারের নাম" 
+                               placeholder="Customer Name" 
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 outline-hidden">
                     </div>
 
                     <!-- Customer Phone -->
                     <div>
                         <label for="do_phone" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                            ফোন নম্বর <span class="text-rose-500">*</span>
+                            Phone Number <span class="text-rose-500">*</span>
                         </label>
                         <input type="tel" 
                                id="do_phone" 
                                name="phone" 
                                required 
-                               placeholder="মোবাইল নম্বর" 
+                               placeholder="Mobile Number" 
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-mono focus:bg-white focus:border-emerald-500 outline-hidden">
                     </div>
                 </div>
@@ -95,45 +95,45 @@
                 <!-- Delivery Address -->
                 <div class="text-xs">
                     <label for="do_address" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                        ডেলিভারি ঠিকানা / সম্পূর্ণ অ্যাড্রেস <span class="text-rose-500">*</span>
+                        Delivery Address <span class="text-rose-500">*</span>
                     </label>
                     <textarea id="do_address" 
                               name="address" 
                               required 
                               rows="2" 
-                              placeholder="বাড়ি/গ্রাম, পোস্ট অফিস, থানা, পিনকোড ইত্যাদি বিস্তারিত লিখুন" 
+                              placeholder="House/Village, Post Office, Police Station, PIN code, etc." 
                               class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 outline-hidden"></textarea>
                 </div>
 
                 <!-- Delivery Note (Optional) -->
                 <div class="text-xs">
                     <label for="do_notes" class="block font-bold text-slate-600 mb-1">
-                        বিশেষ কোনো নির্দেশ বা নোট (ঐচ্ছিক)
+                        Special Instructions / Note (Optional)
                     </label>
                     <input type="text" 
                            id="do_notes" 
                            name="notes" 
-                           placeholder="যেমন: বিকাল ৫টার পর ডেলিভারি করুন" 
+                           placeholder="e.g. Deliver after 5 PM" 
                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:bg-white outline-hidden">
                 </div>
 
                 <!-- Price Breakdown & Payment Mode -->
                 <div class="bg-emerald-50/60 border border-emerald-200/70 rounded-2xl p-3 text-xs space-y-1.5">
                     <div class="flex items-center justify-between text-slate-600">
-                        <span>আইটেম মোট:</span>
+                        <span>Item Subtotal:</span>
                         <span id="do_subtotal_calc" class="font-bold text-slate-800">₹0.00</span>
                     </div>
                     <div class="flex items-center justify-between text-slate-600">
-                        <span>প্যাকিং ও ডেলিভারি:</span>
-                        <span class="font-bold text-emerald-700">ফ্রি / লাইভ অ্যারাইভাল</span>
+                        <span>Packing &amp; Delivery:</span>
+                        <span class="font-bold text-emerald-700">Free / Live Arrival</span>
                     </div>
                     <div class="pt-1.5 border-t border-emerald-200/60 flex items-center justify-between font-extrabold text-sm text-slate-900">
-                        <span>মোট পরিশোধযোগ্য:</span>
+                        <span>Total Payable:</span>
                         <span id="do_total_calc" class="text-emerald-700 text-base">₹0.00</span>
                     </div>
                     <div class="pt-1 text-[11px] text-emerald-800 flex items-center gap-1.5 font-semibold">
                         <span>💵</span>
-                        <span>পেমেন্ট মাধ্যম: ক্যাশ অন ডেলিভারি (হাতে পেয়ে টাকা দিন)</span>
+                        <span>Payment Method: Cash on Delivery (Pay upon receiving)</span>
                     </div>
                 </div>
 
@@ -141,7 +141,7 @@
                 <button type="submit" 
                         id="do_submit_btn"
                         class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/40 active:scale-[0.99] transition duration-150 flex items-center justify-center gap-2 cursor-pointer">
-                    <span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span>
+                    <span>Confirm Order (Cash on Delivery)</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                 </button>
             </form>
@@ -166,23 +166,23 @@
                 ✅
             </div>
 
-            <h3 class="text-xl font-extrabold text-slate-900 font-heading">অর্ডারটি সফল হয়েছে!</h3>
+            <h3 class="text-xl font-extrabold text-slate-900 font-heading">Order Placed Successfully!</h3>
             <p class="text-xs text-slate-500 mt-1">
-                আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। ডেলিভারির পূর্বে আমাদের টিম আপনার সাথে যোগাযোগ করবে।
+                Your order has been received successfully. Our team will contact you before delivery.
             </p>
 
             <div class="my-5 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-left text-xs space-y-1.5">
                 <div class="flex justify-between">
-                    <span class="text-slate-500">অর্ডার নম্বর:</span>
+                    <span class="text-slate-500">Order Number:</span>
                     <span id="succ_order_no" class="font-mono font-bold text-slate-900 select-all">-</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-500">মোট টাকা:</span>
+                    <span class="text-slate-500">Total Amount:</span>
                     <span id="succ_order_amount" class="font-bold text-emerald-700">-</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-500">পেমেন্ট মেথড:</span>
-                    <span class="font-bold text-slate-700">ক্যাশ অন ডেলিভারি (COD)</span>
+                    <span class="text-slate-500">Payment Method:</span>
+                    <span class="font-bold text-slate-700">Cash on Delivery (COD)</span>
                 </div>
             </div>
 
@@ -191,13 +191,13 @@
                    href="#" 
                    target="_blank" 
                    class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                    <span>💬 হোয়াটসঅ্যাপে অর্ডার কনফার্মেশন দেখুন</span>
+                    <span>💬 View Order Confirmation on WhatsApp</span>
                 </a>
 
                 <button type="button" 
                         onclick="closeOrderSuccessModal()" 
                         class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-4 rounded-xl transition">
-                    কেনাকাটা চালিয়ে যান
+                    Continue Shopping
                 </button>
             </div>
 

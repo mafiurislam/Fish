@@ -19,6 +19,9 @@
     $primaryMedia = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
     $initialMediaUrl = $primaryMedia ? $primaryMedia->url : $product->main_image_url;
     $initialMediaType = ($primaryMedia && $primaryMedia->is_video) ? 'video' : 'image';
+
+    $storePhone = \App\Models\StoreSetting::get('store_phone', '8101606592');
+    $cleanStorePhone = preg_replace('/[^0-9+]/', '', $storePhone);
 @endphp
 
 @section('content')
@@ -55,14 +58,14 @@
              if (this.quantity > this.minQty) {
                  this.quantity--;
              } else if (window.showNotificationToast) {
-                 window.showNotificationToast('এই প্রোডাক্টটি সর্বনিম্ন ' + this.minQty + ' টি অর্ডার করতে হবে।', 'warning');
+                 window.showNotificationToast('Minimum order quantity for this product is ' + this.minQty + '.', 'warning');
              }
          },
          incrementQty() {
              if (this.quantity < this.maxQty) {
                  this.quantity++;
              } else if (window.showNotificationToast) {
-                 window.showNotificationToast('এই প্রোডাক্টটি সর্বোচ্চ ' + this.maxQty + ' টি পর্যন্ত কেনা যাবে।', 'warning');
+                 window.showNotificationToast('Maximum order quantity for this product is ' + this.maxQty + '.', 'warning');
              }
          },
          selectVariant(v) {
@@ -171,10 +174,10 @@
                     <div class="flex items-center gap-1.5 text-xs">
                         @if($product->in_stock && $product->stock_quantity > 0)
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span class="text-emerald-700 font-bold">স্টকে আছে ({{ (float)$product->stock_quantity }} টি)</span>
+                            <span class="text-emerald-700 font-bold">In Stock ({{ (float)$product->stock_quantity }} pcs)</span>
                         @else
                             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            <span class="text-rose-600 font-bold">স্টক আউট</span>
+                            <span class="text-rose-600 font-bold">Out of Stock</span>
                         @endif
                     </div>
                 </div>
@@ -194,7 +197,7 @@
             <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60 flex items-baseline gap-3">
                 <span class="text-3xl font-extrabold text-slate-900" x-text="'₹' + currentPrice.toFixed(2)"></span>
                 <span class="text-base text-slate-400 line-through" x-show="comparePrice && comparePrice > currentPrice" x-text="'₹' + (comparePrice ? comparePrice.toFixed(2) : '')"></span>
-                <span class="text-xs text-slate-500 font-medium" x-text="'প্রতি ' + unitLabel"></span>
+                <span class="text-xs text-slate-500 font-medium" x-text="'per ' + unitLabel"></span>
                 
                 <template x-if="comparePrice && comparePrice > currentPrice">
                     <span class="ml-auto bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-full"
@@ -206,32 +209,12 @@
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl text-xs">
                 <div class="flex items-center gap-2 font-bold text-emerald-950">
                     <span>📦</span>
-                    <span>সর্বনিম্ন অর্ডার: <strong class="text-emerald-700">{{ $minQty }} টি</strong></span>
+                    <span>Min Order: <strong class="text-emerald-700">{{ $minQty }} pcs</strong></span>
                     <span class="text-emerald-300">|</span>
-                    <span>সর্বোচ্চ অর্ডার: <strong class="text-emerald-700">{{ $maxQty }} টি</strong></span>
+                    <span>Max Order: <strong class="text-emerald-700">{{ $maxQty }} pcs</strong></span>
                 </div>
-                <span class="text-[11px] font-semibold text-emerald-700">অটো-সেট কোয়ান্টিটি</span>
+                <span class="text-[11px] font-semibold text-emerald-700">Auto-set Quantity</span>
             </div>
-
-            <!-- Variant / Quantity Options Selector -->
-            @if($product->variants->count() > 0)
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                        Select Pack Size / Quantity:
-                    </label>
-                    <div class="flex flex-wrap gap-2.5">
-                        <template x-for="v in variants" :key="v.id">
-                            <button type="button"
-                                    @click="selectVariant(v)"
-                                    class="px-4 py-2.5 rounded-xl text-xs font-bold border transition text-left cursor-pointer"
-                                    :class="selectedVariantId == v.id ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'">
-                                <div class="font-extrabold" x-text="v.name"></div>
-                                <div class="text-[11px] opacity-90 mt-0.5" x-text="'₹' + v.price"></div>
-                            </button>
-                        </template>
-                    </div>
-                </div>
-            @endif
 
             <!-- Quantity & Add to Cart Action (Locked to Owner's Min & Max Order Limits) -->
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 sm:gap-4">
@@ -258,7 +241,7 @@
                         @click="addToCartAjax({{ $product->id }}, selectedVariantId, selectedWeightKg, quantity, $el)"
                         class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm py-3.5 px-6 rounded-2xl shadow-md transition duration-150 flex items-center justify-center gap-2 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    <span>কার্টে যোগ করুন</span>
+                    <span>Add to Cart</span>
                     <span class="opacity-80">•</span>
                     <span x-text="'₹' + (currentPrice * quantity).toFixed(2)"></span>
                 </button>
@@ -282,7 +265,7 @@
                     <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.076-2.001-.468-1.579-.655-2.61-2.264-2.688-2.37-.078-.105-.646-.86-.646-1.637 0-.777.407-1.16.551-1.319.144-.159.314-.199.42-.199.106 0 .211.002.302.007.098.005.231-.037.36.273.134.321.46 1.119.5 1.2.04.081.067.177.013.284-.053.107-.08.174-.159.267-.079.093-.166.208-.237.28-.08.081-.163.17-.07.33.093.16.413.682.887 1.104.611.544 1.127.712 1.287.792.16.08.254.067.348-.041.094-.108.402-.468.509-.628.107-.16.213-.134.359-.08.146.054.929.438 1.089.518.16.08.267.12.306.186.039.066.039.384-.105.789z"/>
                     </svg>
-                    <span>হোয়াটসঅ্যাপ অর্ডার নাও</span>
+                    <span>WhatsApp Order Now</span>
                 </button>
 
                 <!-- 2. Direct Order Now -->
@@ -292,9 +275,19 @@
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                     </svg>
-                    <span>ডিরেক্ট অর্ডার নাও</span>
+                    <span>Direct Order Now</span>
                 </button>
             </div>
+
+            <!-- 3. Call Now Button (Direct Customer Service Call) -->
+            <a href="tel:{{ $cleanStorePhone }}"
+               title="Call Customer Service: {{ $storePhone }}"
+               class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-black text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-lg shadow-blue-600/25 hover:shadow-blue-600/35 transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+                <span>Call Now ({{ $storePhone }})</span>
+            </a>
 
         </div>
 

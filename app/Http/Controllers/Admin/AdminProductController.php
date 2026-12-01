@@ -161,7 +161,7 @@ class AdminProductController extends Controller
 
         ActivityLog::record('product_created', $product, "Created new product: {$product->name}");
 
-        return redirect()->route('admin.products.index')->with('success', "প্রোডাক্ট '{$product->name}' সফলভাবে আপলোড হয়েছে!");
+        return redirect()->route('admin.products.index')->with('success', "Product '{$product->name}' uploaded successfully!");
     }
 
     public function edit(Product $product)
@@ -239,7 +239,7 @@ class AdminProductController extends Controller
 
         ActivityLog::record('product_updated', $product, "Updated product: {$product->name}");
 
-        return redirect()->route('admin.products.index')->with('success', "প্রোডাক্ট '{$product->name}' সফলভাবে আপডেট হয়েছে!");
+        return redirect()->route('admin.products.index')->with('success', "Product '{$product->name}' updated successfully!");
     }
 
     public function destroy(Product $product)
@@ -248,7 +248,7 @@ class AdminProductController extends Controller
         ActivityLog::record('product_deleted', null, "Deleted product: {$name} (SKU: {$product->sku})");
         $product->delete();
 
-        return redirect()->route('admin.products.index')->with('success', "প্রোডাক্ট '{$name}' ডিলিট করা হয়েছে।");
+        return redirect()->route('admin.products.index')->with('success', "Product '{$name}' deleted.");
     }
 
     public function toggleActive(Product $product)
@@ -258,7 +258,7 @@ class AdminProductController extends Controller
 
         ActivityLog::record('product_status_toggle', $product, "Changed status of {$product->name} to " . ($product->is_active ? 'Active' : 'Inactive'));
 
-        return back()->with('success', "প্রোডাক্ট স্ট্যাটাস পরিবর্তন করা হয়েছে: " . ($product->is_active ? 'Active' : 'Inactive'));
+        return back()->with('success', "Product status changed to: " . ($product->is_active ? 'Active' : 'Inactive'));
     }
 
     public function setPrimaryImage(ProductImage $image)
@@ -268,7 +268,7 @@ class AdminProductController extends Controller
         $image->sort_order = 0;
         $image->save();
 
-        return back()->with('success', 'মেইন থাম্বনেইল পরিবর্তন করা হয়েছে!');
+        return back()->with('success', 'Main thumbnail updated successfully!');
     }
 
     public function deleteImage(ProductImage $image)
@@ -292,6 +292,6 @@ class AdminProductController extends Controller
             }
         }
 
-        return back()->with('success', 'গ্যালারি ফাইলটি মুছে ফেলা হয়েছে।');
+        return back()->with('success', 'Gallery file deleted.');
     }
 }

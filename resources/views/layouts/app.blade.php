@@ -190,26 +190,26 @@
         <div class="flex items-center justify-around max-w-lg mx-auto">
             <a href="{{ route('home') }}" class="flex flex-col items-center py-1 text-[11px] {{ request()->routeIs('home') ? 'text-emerald-600 font-extrabold' : 'text-slate-500 hover:text-slate-700' }}">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                <span>হোম</span>
+                <span>Home</span>
             </a>
             <a href="{{ route('products.index') }}" class="flex flex-col items-center py-1 text-[11px] {{ request()->routeIs('products.index') ? 'text-emerald-600 font-extrabold' : 'text-slate-500 hover:text-slate-700' }}">
                 <span class="text-base leading-none mb-0.5">🐟</span>
-                <span>সব মাছ</span>
+                <span>All Fish</span>
             </a>
             <a href="{{ route('products.offers') }}" class="flex flex-col items-center py-1 text-[11px] {{ request()->routeIs('products.offers') ? 'text-rose-600 font-extrabold' : 'text-slate-500 hover:text-slate-700' }}">
                 <span class="text-base leading-none mb-0.5">🔥</span>
-                <span>অফার</span>
+                <span>Offers</span>
             </a>
             <button type="button" @click="cartDrawerOpen = true" class="flex flex-col items-center py-1 text-[11px] text-slate-700 relative cursor-pointer">
                 <div class="relative">
                     <svg class="w-5 h-5 mb-0.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-1 -right-2 bg-amber-400 text-slate-950 font-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white animate-pulse"></span>
                 </div>
-                <span>বাস্কেট</span>
+                <span>Basket</span>
             </button>
             <button type="button" @click="mobileDrawerOpen = true" class="flex flex-col items-center py-1 text-[11px] text-slate-600 hover:text-emerald-700 cursor-pointer">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                <span>মেনু</span>
+                <span>Menu</span>
             </button>
         </div>
     </nav>

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Admin Dashboard')
-@section('admin_title', 'ড্যাশবোর্ড (Dashboard)')
+@section('admin_title', 'Dashboard')
 
 @section('content')
 <div class="space-y-5" x-data="{ chartMode: 'monthly' }">
@@ -10,41 +10,41 @@
     <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
         <div class="flex items-center justify-between mb-3">
             <div>
-                <h3 class="font-extrabold text-sm text-slate-900 font-heading">কুইক ম্যানেজমেন্ট সেকশন (Quick Sections)</h3>
-                <p class="text-[11px] text-slate-500">যেকোনো সেকশনে ট্যাপ করে সহজেই কাজ করুন</p>
+                <h3 class="font-extrabold text-sm text-slate-900 font-heading">Quick Sections</h3>
+                <p class="text-[11px] text-slate-500">Tap any section to manage quickly</p>
             </div>
             <a href="{{ route('admin.products.create') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
-                <span>+ প্রোডাক্ট আপলোড</span>
+                <span>+ Upload Product</span>
             </a>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs font-bold">
             <a href="{{ route('admin.products.create') }}" class="p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900 flex flex-col items-center text-center gap-1.5 transition">
                 <span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs">➕</span>
-                <span>নতুন প্রোডাক্ট</span>
+                <span>New Product</span>
             </a>
             <a href="{{ route('admin.products.index') }}" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-800 flex flex-col items-center text-center gap-1.5 transition">
                 <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-base">🐟</span>
-                <span>সব প্রোডাক্ট ({{ $totalProducts }})</span>
+                <span>All Products ({{ $totalProducts }})</span>
             </a>
             <a href="{{ route('admin.orders.index') }}" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-800 flex flex-col items-center text-center gap-1.5 transition relative">
                 <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-base">🛒</span>
-                <span>অর্ডারস ({{ $totalOrders }})</span>
+                <span>Orders ({{ $totalOrders }})</span>
                 @if($pendingOrders > 0)
                     <span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">{{ $pendingOrders }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.categories.index') }}" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-800 flex flex-col items-center text-center gap-1.5 transition">
                 <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-base">🗂️</span>
-                <span>ক্যাটাগরি</span>
+                <span>Categories</span>
             </a>
             <a href="{{ route('admin.banners.index') }}" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-800 flex flex-col items-center text-center gap-1.5 transition">
                 <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-base">🖼️</span>
-                <span>ব্যানার স্লাইডার</span>
+                <span>Banner Slider</span>
             </a>
             <a href="{{ route('admin.settings.index') }}" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-800 flex flex-col items-center text-center gap-1.5 transition">
                 <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-base">⚙️</span>
-                <span>স্টোর সেটিংস</span>
+                <span>Store Settings</span>
             </a>
         </div>
     </div>
@@ -55,58 +55,58 @@
         <!-- Total Sales -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
             <div class="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold">
-                <span>মোট বিক্রি (Sales)</span>
+                <span>Total Sales</span>
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">₹</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-slate-900 mt-2 font-heading tracking-tight truncate">
                 ₹{{ number_format($totalSales, 0) }}
             </div>
             <div class="text-[10px] sm:text-xs text-emerald-600 font-bold mt-1.5">
-                আজকের বিক্রি: ₹{{ number_format($todayRevenue, 0) }}
+                Today's Sales: ₹{{ number_format($todayRevenue, 0) }}
             </div>
         </div>
 
         <!-- Total Orders -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
             <div class="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold">
-                <span>মোট অর্ডার (Orders)</span>
+                <span>Total Orders</span>
                 <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">📦</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-slate-900 mt-2 font-heading tracking-tight">
                 {{ number_format($totalOrders) }}
             </div>
             <div class="flex items-center gap-1.5 mt-1.5 text-[10px] sm:text-xs">
-                <span class="font-bold text-amber-600">{{ $pendingOrders }} পেন্ডিং</span>
+                <span class="font-bold text-amber-600">{{ $pendingOrders }} Pending</span>
                 <span>•</span>
-                <span class="font-bold text-emerald-600">{{ $deliveredOrders }} সম্পন্ন</span>
+                <span class="font-bold text-emerald-600">{{ $deliveredOrders }} Delivered</span>
             </div>
         </div>
 
         <!-- Active Products -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
             <div class="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold">
-                <span>প্রোডাক্টস (Catalog)</span>
+                <span>Products</span>
                 <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-bold">🐟</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-slate-900 mt-2 font-heading tracking-tight">
                 {{ number_format($totalProducts) }}
             </div>
             <div class="text-[10px] sm:text-xs text-rose-600 font-bold mt-1.5">
-                লো-স্টক: {{ $lowStockProducts->count() + $outOfStockProducts->count() }} টি
+                Low Stock: {{ $lowStockProducts->count() + $outOfStockProducts->count() }}
             </div>
         </div>
 
         <!-- Total Customers -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
             <div class="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold">
-                <span>কাস্টমার (Users)</span>
+                <span>Customers</span>
                 <span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold">👥</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-slate-900 mt-2 font-heading tracking-tight">
                 {{ number_format($totalCustomers) }}
             </div>
             <div class="text-[10px] sm:text-xs text-slate-500 font-medium mt-1.5">
-                গড় অর্ডার: ₹{{ number_format($avgPurchaseAmount, 0) }}
+                Avg Order: ₹{{ number_format($avgPurchaseAmount, 0) }}
             </div>
         </div>
 
@@ -116,11 +116,11 @@
     <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-2">
             <div>
-                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">সাম্প্রতিক অর্ডারসমূহ (Recent Orders)</h3>
-                <p class="text-[11px] text-slate-400">নতুন অর্ডার এবং ডেলিভারি স্ট্যাটাস</p>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">Recent Orders</h3>
+                <p class="text-[11px] text-slate-400">Latest orders and delivery status</p>
             </div>
             <a href="{{ route('admin.orders.index') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-xs whitespace-nowrap">
-                সব অর্ডার দেখুন &rarr;
+                View All Orders &rarr;
             </a>
         </div>
 
@@ -154,12 +154,12 @@
                         </div>
                         <div class="text-right">
                             <div class="font-extrabold text-sm text-emerald-700 font-heading">₹{{ number_format($order->total_amount, 0) }}</div>
-                            <a href="{{ route('admin.orders.show', $order->id) }}" class="text-[11px] font-bold text-emerald-600 underline">বিস্তারিত &rarr;</a>
+                            <a href="{{ route('admin.orders.show', $order->id) }}" class="text-[11px] font-bold text-emerald-600 underline">Details &rarr;</a>
                         </div>
                     </div>
                 </div>
             @empty
-                <div class="p-8 text-center text-xs text-slate-400">কোনো অর্ডার পাওয়া যায়নি।</div>
+                <div class="p-8 text-center text-xs text-slate-400">No orders found.</div>
             @endforelse
         </div>
 
@@ -217,7 +217,7 @@
                             </td>
                             <td class="py-3.5 px-4 text-right">
                                 <a href="{{ route('admin.orders.show', $order->id) }}" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline">
-                                    <span>বিস্তারিত</span>
+                                    <span>Details</span>
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </a>
                             </td>
@@ -240,8 +240,8 @@
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
                     <div>
-                        <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">সেলস অ্যানালিটিক্স (Sales Chart)</h3>
-                        <p class="text-[11px] text-slate-400">মাসিক এবং সাপ্তাহিক বিক্রির হিসাব</p>
+                        <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">Sales Analytics</h3>
+                        <p class="text-[11px] text-slate-400">Monthly and weekly sales overview</p>
                     </div>
 
                     <div class="bg-slate-100 p-0.5 rounded-lg flex text-xs font-semibold text-slate-600">
@@ -307,22 +307,22 @@
         <div class="lg:col-span-4 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h3 class="font-extrabold text-sm text-slate-900 font-heading">জনপ্রিয় প্রোডাক্ট (Top Selling)</h3>
-                    <a href="{{ route('admin.products.index') }}" class="text-xs text-emerald-600 hover:text-emerald-700 font-bold hover:underline">সব দেখুন</a>
+                    <h3 class="font-extrabold text-sm text-slate-900 font-heading">Top Selling Products</h3>
+                    <a href="{{ route('admin.products.index') }}" class="text-xs text-emerald-600 hover:text-emerald-700 font-bold hover:underline">View All</a>
                 </div>
                 <div class="divide-y divide-slate-100 mt-2">
                     @forelse($topProducts as $top)
                         <div class="py-2.5 flex items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="font-bold text-xs text-slate-800 truncate">{{ $top->product_name }}</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">{{ $top->total_qty }} টি বিক্রি হয়েছে</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">{{ $top->total_qty }} sold</div>
                             </div>
                             <div class="font-extrabold text-xs text-slate-900 text-right whitespace-nowrap">
                                 ₹{{ number_format($top->total_revenue, 0) }}
                             </div>
                         </div>
                     @empty
-                        <div class="text-xs text-slate-400 text-center py-6">এখনও কোনো প্রোডাক্ট বিক্রির তথ্য নেই।</div>
+                        <div class="text-xs text-slate-400 text-center py-6">No product sales recorded yet.</div>
                     @endforelse
                 </div>
             </div>

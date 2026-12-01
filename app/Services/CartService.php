@@ -40,7 +40,7 @@ class CartService
             $quantity = $minOrder;
         }
         if ($quantity > $maxOrder) {
-            return ['success' => false, 'message' => "সর্বোচ্চ {$maxOrder} টি অর্ডার করা যাবে (Maximum order limit is {$maxOrder})."];
+            return ['success' => false, 'message' => "Maximum order limit is {$maxOrder}."];
         }
 
         // Validate stock
@@ -61,7 +61,7 @@ class CartService
         if ($existing) {
             $newQty = $existing->quantity + $quantity;
             if ($newQty > $maxOrder) {
-                return ['success' => false, 'message' => "সর্বোচ্চ {$maxOrder} টি অর্ডার করা যাবে (Maximum order limit is {$maxOrder})."];
+                return ['success' => false, 'message' => "Maximum order limit is {$maxOrder}."];
             }
             if (!$product->hasStock($newQty, $variantId, $weightKg)) {
                 return ['success' => false, 'message' => 'Cannot add more. Exceeds available stock.'];
@@ -102,10 +102,10 @@ class CartService
         $maxOrder = (float) max($minOrder, $item->product->max_order_quantity ?? 20);
 
         if ($quantity < $minOrder) {
-            return ['success' => false, 'message' => "সর্বনিম্ন {$minOrder} টি অর্ডার করতে হবে (Minimum order quantity is {$minOrder})."];
+            return ['success' => false, 'message' => "Minimum order quantity is {$minOrder}."];
         }
         if ($quantity > $maxOrder) {
-            return ['success' => false, 'message' => "সর্বোচ্চ {$maxOrder} টি অর্ডার করা যাবে (Maximum order quantity is {$maxOrder})."];
+            return ['success' => false, 'message' => "Maximum order quantity is {$maxOrder}."];
         }
 
         if (!$item->product->hasStock($quantity, $item->variant_id, $item->weight_kg)) {

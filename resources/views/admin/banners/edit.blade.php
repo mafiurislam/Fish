@@ -64,7 +64,7 @@
 
             <div class="md:col-span-2 p-4 bg-slate-50 rounded-2xl border border-slate-200" x-data="{ bannerPreview: '{{ $banner->image_url }}' }">
                 <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-                    ব্যানার ইমেজ (সরাসরি নতুন ছবি আপলোড করুন)
+                    Banner Image (Direct Upload)
                 </label>
                 <div class="space-y-3">
                     <input type="file" 
@@ -73,12 +73,12 @@
                            @change="const f = $event.target.files[0]; if (f) bannerPreview = URL.createObjectURL(f)"
                            class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer shadow-2xs">
                     <p class="text-[11px] text-slate-500">
-                        💡 কোনো ইমেজ লিঙ্ক বা ইউআরএল দিতে হবে না। সরাসরি আপনার কম্পিউটার বা ফোন থেকে ব্যানার ছবি সিলেক্ট করুন।
+                        💡 No image URL required. Select a banner image directly from your computer or phone.
                     </p>
 
                     <template x-if="bannerPreview">
                         <div class="mt-3">
-                            <span class="text-[11px] font-bold text-emerald-700 block mb-1">ব্যানার প্রিভিউ:</span>
+                            <span class="text-[11px] font-bold text-emerald-700 block mb-1">Banner Preview:</span>
                             <div class="w-full h-44 rounded-2xl overflow-hidden border border-emerald-400 bg-slate-900 shadow-md">
                                 <img :src="bannerPreview" class="w-full h-full object-cover" onerror="this.src='/images/placeholders/grocery-default.svg'">
                             </div>

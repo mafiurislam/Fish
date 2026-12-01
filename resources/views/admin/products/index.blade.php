@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Manage Products')
-@section('admin_title', 'প্রোডাক্ট লিস্ট (Products)')
+@section('admin_title', 'Products')
 
 @section('content')
 <div class="space-y-5">
@@ -11,7 +11,7 @@
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('admin.products.create') }}" class="flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                <span>+ নতুন প্রোডাক্ট আপলোড</span>
+                <span>+ Upload Product</span>
             </a>
             <a href="{{ route('admin.products.import.view') }}" class="bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 transition">
                 📥 CSV
@@ -27,20 +27,20 @@
                 <input type="text"
                        name="search"
                        value="{{ request('search') }}"
-                       placeholder="প্রোডাক্ট খুঁজুন..."
+                       placeholder="Search products..."
                        class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
                 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
             
             <select name="category_id" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-hidden">
-                <option value="">সব ক্যাটাগরি</option>
+                <option value="">All Categories</option>
                 @foreach($categories as $cat)
                     <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                 @endforeach
             </select>
 
             <select name="stock_status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-700 focus:outline-hidden">
-                <option value="">সব স্টক</option>
+                <option value="">All Stock</option>
                 <option value="low" {{ request('stock_status') === 'low' ? 'selected' : '' }}>Low Stock</option>
                 <option value="out" {{ request('stock_status') === 'out' ? 'selected' : '' }}>Out of Stock</option>
             </select>
@@ -82,7 +82,7 @@
                             <span class="font-black text-emerald-700 text-sm">₹{{ number_format($prod->base_price, 2) }}</span>
                             <span class="text-slate-300">•</span>
                             <span class="font-bold {{ $prod->stock_quantity <= 0 ? 'text-rose-600' : 'text-slate-700' }}">
-                                স্টক: {{ (float)$prod->stock_quantity }}
+                                Stock: {{ (float)$prod->stock_quantity }}
                             </span>
                         </div>
 
@@ -91,7 +91,7 @@
                                 Min: {{ (float)($prod->min_order_quantity ?? 1) }}
                             </span>
                             <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold">
-                                📷 {{ $prod->images->count() }} মিডিয়া
+                                📷 {{ $prod->images->count() }} Media
                             </span>
                         </div>
                     </div>
@@ -99,17 +99,17 @@
 
                 <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                     <a href="{{ route('products.show', $prod->slug) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
-                        🌐 দেখুন
+                        🌐 View
                     </a>
                     <div class="flex items-center gap-2">
                         <a href="{{ route('admin.products.edit', $prod->id) }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
-                            ✏️ এডিট (Edit)
+                            ✏️ Edit
                         </a>
-                        <form action="{{ route('admin.products.destroy', $prod->id) }}" method="POST" class="inline" onsubmit="return confirm('এই প্রোডাক্টটি ডিলিট করতে চান?');">
+                        <form action="{{ route('admin.products.destroy', $prod->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this product?');">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200 transition">
-                                🗑️ ডিলিট
+                                🗑️ Delete
                             </button>
                         </form>
                     </div>
@@ -117,7 +117,7 @@
             </div>
         @empty
             <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">
-                কোনো প্রোডাক্ট পাওয়া যায়নি। উপরে "+ নতুন প্রোডাক্ট আপলোড" বাটনে ট্যাপ করুন।
+                No products found. Tap "+ Upload Product" above to add one.
             </div>
         @endforelse
     </div>
@@ -128,13 +128,13 @@
             <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 uppercase text-[10px] text-slate-400 font-bold border-b border-slate-200/80 tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4">প্রোডাক্ট (Product)</th>
-                        <th class="py-3.5 px-4">দাম (Price)</th>
-                        <th class="py-3.5 px-4">কোয়ান্টিটি / স্টক (Stock)</th>
-                        <th class="py-3.5 px-4">কাস্টমার লিমিট (Min / Max)</th>
-                        <th class="py-3.5 px-4">মিডিয়া (Gallery)</th>
-                        <th class="py-3.5 px-4">স্ট্যাটাস</th>
-                        <th class="py-3.5 px-4 text-right">অ্যাকশন (Actions)</th>
+                        <th class="py-3.5 px-4">Product</th>
+                        <th class="py-3.5 px-4">Price</th>
+                        <th class="py-3.5 px-4">Stock</th>
+                        <th class="py-3.5 px-4">Min Order</th>
+                        <th class="py-3.5 px-4">Gallery</th>
+                        <th class="py-3.5 px-4">Status</th>
+                        <th class="py-3.5 px-4 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -173,7 +173,7 @@
 
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 <div class="font-bold {{ $prod->stock_quantity <= 0 ? 'text-rose-600' : 'text-emerald-700' }}">
-                                    {{ (float)$prod->stock_quantity }} টি
+                                    {{ (float)$prod->stock_quantity }} pcs
                                 </div>
                             </td>
 
@@ -185,7 +185,7 @@
 
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 <span class="bg-blue-50 text-blue-700 border border-blue-200/60 px-2.5 py-1 rounded-lg text-[11px] font-bold">
-                                    {{ $prod->images->count() }} ফাইল
+                                    {{ $prod->images->count() }} {{ $prod->images->count() === 1 ? 'file' : 'files' }}
                                 </span>
                             </td>
 

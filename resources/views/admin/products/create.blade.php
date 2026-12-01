@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Add New Product')
-@section('admin_title', 'নতুন প্রোডাক্ট আপলোড (Upload Product)')
+@section('admin_title', 'Upload Product')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-5"
@@ -35,15 +35,14 @@
     <div class="flex items-center justify-between bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
             <a href="{{ route('admin.products.index') }}" class="text-xs text-emerald-700 hover:underline font-bold flex items-center gap-1">
-                <span>&larr; সব প্রোডাক্ট লিস্টে ফিরে যান</span>
+                <span>&larr; Back to All Products</span>
             </a>
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 font-heading mt-0.5">নতুন প্রোডাক্ট আপলোড</h1>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 font-heading mt-0.5">Upload New Product</h1>
         </div>
         <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-xl">
-            ছবি ও ভিডিও সাপোর্টেড
+            Image &amp; Video Supported
         </span>
     </div>
-
 
     <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5 text-xs">
         @csrf
@@ -51,27 +50,27 @@
         <!-- 1. Product Name -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
             <label class="block font-extrabold text-slate-900 text-sm sm:text-base font-heading">
-                ১. প্রোডাক্টের নাম (Product Name) <span class="text-rose-500">*</span>
+                1. Product Name <span class="text-rose-500">*</span>
             </label>
             <input type="text"
                    name="name"
                    value="{{ old('name') }}"
                    required
-                   placeholder="যেমন: Red Cap Oranda Goldfish / Halfmoon Betta Pair"
+                   placeholder="e.g. Red Cap Oranda Goldfish / Halfmoon Betta Pair"
                    class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-bold text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
         </div>
 
         <!-- 2. Thumbnail (Image or Video) + Gallery (Images & Videos) -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
             <div class="border-b border-slate-100 pb-3">
-                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">২. প্রোডাক্টের ছবি / ভিডিও</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">থাম্বনেইলে একটি ছবি অথবা ভিডিও দিন। নিচের গ্যালারিতে একাধিক ছবি ও ভিডিও দুটোই যোগ করতে পারবেন।</p>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">2. Product Image / Video</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Upload a thumbnail image or video. You can also add multiple images and videos to the gallery below.</p>
             </div>
 
             <!-- Thumbnail (Image OR Video) -->
             <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/90 space-y-3">
                 <label class="block font-extrabold text-slate-900 text-xs sm:text-sm">
-                    থাম্বনেইল — ছবি অথবা ভিডিও (Thumbnail Image or Video) <span class="text-rose-500">*</span>
+                    Thumbnail Image or Video <span class="text-rose-500">*</span>
                 </label>
 
                 <div class="flex flex-col sm:flex-row items-center gap-4">
@@ -88,7 +87,7 @@
                         <template x-if="!primaryPreviewUrl">
                             <div class="text-center p-2 space-y-1">
                                 <span class="text-3xl block">📸 / 🎬</span>
-                                <span class="text-[11px] text-slate-500 font-bold block">থাম্বনেইল প্রিভিউ</span>
+                                <span class="text-[11px] text-slate-500 font-bold block">Thumbnail Preview</span>
                             </div>
                         </template>
                     </div>
@@ -102,7 +101,7 @@
                                class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-700 file:bg-emerald-600 file:hover:bg-emerald-700 file:text-white file:border-0 file:rounded-lg file:px-3.5 file:py-2 file:font-bold file:mr-3 cursor-pointer">
                         <div class="flex flex-wrap gap-1.5 text-[10px] text-slate-500 font-semibold">
                             <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">✅ JPG, PNG, WEBP</span>
-                            <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">✅ MP4, WEBM, MOV ভিডিও</span>
+                            <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">✅ MP4, WEBM, MOV Video</span>
                         </div>
                     </div>
                 </div>
@@ -112,9 +111,9 @@
             <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/90 space-y-3">
                 <div>
                     <label class="block font-extrabold text-slate-900 text-xs sm:text-sm">
-                        গ্যালারি ছবি ও ভিডিও (Gallery Images &amp; Videos)
+                        Gallery Images &amp; Videos
                     </label>
-                    <p class="text-[11px] text-slate-500 mt-0.5">থাম্বনেইলের নিচে ছোট ছোট করে দেখাবে। একসাথে একাধিক ছবি ও ভিডিও সিলেক্ট করতে পারবেন।</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Displayed as small thumbnails below the main thumbnail. You can select multiple images and videos at once.</p>
                 </div>
 
                 <input type="file"
@@ -126,7 +125,7 @@
 
                 <template x-if="galleryPreviews.length > 0">
                     <div class="pt-2">
-                        <div class="text-[11px] font-bold text-emerald-700 mb-2">সিলেক্ট করা গ্যালারি ফাইল (<span x-text="galleryPreviews.length"></span> টি):</div>
+                        <div class="text-[11px] font-bold text-emerald-700 mb-2">Selected Gallery Files (<span x-text="galleryPreviews.length"></span>):</div>
                         <div class="flex flex-wrap gap-2.5">
                             <template x-for="(item, idx) in galleryPreviews" :key="idx">
                                 <div class="w-20 h-20 rounded-xl bg-white border-2 border-emerald-400 p-1 flex items-center justify-center overflow-hidden relative shadow-2xs">
@@ -150,13 +149,13 @@
         <!-- 3. Price & Quantity -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
             <div class="border-b border-slate-100 pb-3">
-                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">৩. প্রাইস ও কোয়ান্টিটি</h3>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">3. Price &amp; Quantity</h3>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
-                        প্রাইস (Price ₹) <span class="text-rose-500">*</span>
+                        Price (₹) <span class="text-rose-500">*</span>
                     </label>
                     <div class="relative">
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-slate-500 text-sm">₹</span>
@@ -173,7 +172,7 @@
 
                 <div>
                     <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
-                        কোয়ান্টিটি / স্টক (Quantity) <span class="text-rose-500">*</span>
+                        Quantity / Stock <span class="text-rose-500">*</span>
                     </label>
                     <input type="number"
                            step="1"
@@ -187,7 +186,7 @@
 
                 <div>
                     <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
-                        মিনিমাম কোয়ান্টিটি (Min Order) <span class="text-rose-500">*</span>
+                        Min Order Quantity <span class="text-rose-500">*</span>
                     </label>
                     <input type="number"
                            step="1"
@@ -196,7 +195,7 @@
                            value="{{ old('min_order_quantity', 1) }}"
                            required
                            class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-3 text-slate-900 font-black text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
-                    <span class="text-[10px] text-slate-500 block mt-1">কাস্টমারকে কমপক্ষে এতগুলো কিনতে হবে</span>
+                    <span class="text-[10px] text-slate-500 block mt-1">Minimum quantity a customer must order</span>
                 </div>
             </div>
         </div>
@@ -204,10 +203,10 @@
         <!-- Submit Bar -->
         <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
             <a href="{{ route('admin.products.index') }}" class="w-full sm:w-auto text-center px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 font-bold transition">
-                বাতিল করুন
+                Cancel
             </a>
             <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                ✅ প্রোডাক্ট আপলোড করুন
+                ✅ Upload Product
             </button>
         </div>
     </form>
