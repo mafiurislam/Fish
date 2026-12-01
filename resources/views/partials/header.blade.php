@@ -1,4 +1,4 @@
-<header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs max-w-full overflow-hidden"
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs max-w-full overflow-hidden"
         x-data="{ mobileSearchOpen: false }">
     @php
         $hdrLogo = \App\Models\StoreSetting::get('store_logo', '/images/nkd-logo.jpg');
@@ -228,11 +228,12 @@
             </template>
         </div>
     </div>
+</header>
 
-    <!-- Mobile Slide-over Navigation Drawer -->
+    <!-- Mobile Slide-over Navigation Drawer (outside header stacking context so it always renders above banner) -->
     <div x-show="mobileDrawerOpen" 
          x-cloak 
-         class="fixed inset-0 z-50 overflow-hidden lg:hidden"
+         class="fixed inset-0 z-[9999] overflow-hidden lg:hidden"
          role="dialog" 
          aria-modal="true">
         
@@ -394,4 +395,3 @@
             </div>
         </div>
     </div>
-</header>
