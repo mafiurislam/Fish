@@ -56,16 +56,50 @@ class PageController extends Controller
 
     public function sitemap()
     {
-        $products = Product::active()->get();
-        $categories = Category::active()->get();
+        $products = Product::with('images', 'primaryImage')
+            ->active()
+            ->latest('updated_at')
+            ->get();
 
-        return response()->view('pages.info.sitemap', compact('products', 'categories'))
-            ->header('Content-Type', 'text/xml');
+        $categories = Category::active()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return response()
+            ->view('pages.info.sitemap', compact('products', 'categories'))
+            ->header('Content-Type', 'application/xml; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=3600');
     }
 
     public function robots()
     {
-        $content = "User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /checkout\nAllow: /\n\nSitemap: " . url('/sitemap.xml');
-        return response($content, 200)->header('Content-Type', 'text/plain');
+        $lines = [
+            'User-agent: *',
+            'Allow: /',
+            'Disallow: /admin',
+            'Disallow: /admin/*',
+            'Disallow: /account',
+            'Disallow: /account/*',
+            'Disallow: /cart',
+            'Disallow: /checkout',
+            'Disallow: /checkout/*',
+            'Disallow: /login',
+            'Disallow: /register',
+            'Disallow: /api/',
+            'Disallow: /customer/',
+            '',
+            'User-agent: Googlebot',
+            'Allow: /',
+            '',
+            'User-agent: Googlebot-Image',
+            'Allow: /',
+            '',
+            'Sitemap: ' . url('/sitemap.xml'),
+        ];
+
+        return response(implode("\n", $lines) . "\n", 200)
+            ->header('Content-Type', 'text/plain; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=3600');
     }
 }

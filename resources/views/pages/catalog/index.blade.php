@@ -1,6 +1,27 @@
 @extends('layouts.app')
 
-@section('title', ($searchQuery ? "Search: '{$searchQuery}' - " : ($currentCategory ? "{$currentCategory->name} - " : 'All Products - ')) . 'N.K.D Aquatic Fish')
+@php
+    $catalogTitle = ($searchQuery ? "Search: '{$searchQuery}' — " : ($currentCategory ? "{$currentCategory->name} — " : 'All Live Aquatic Fish & Aquarium Products — ')) . 'NKD Aquatic Fish (N.K.D Aquatic Fish)';
+    $catalogDesc = $currentCategory && $currentCategory->description
+        ? Str::limit(strip_tags($currentCategory->description) . ' Shop online at NKD Aquatic Fish, Alipurduar.', 160)
+        : 'Browse all live aquatic fish, aqua fish, freshwater aquarium fish, Betta, Goldfish, Guppy, Discus, Arowana & store products at NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar.';
+    $catalogCanonical = $currentCategory ? route('categories.show', $currentCategory->slug) : route('products.index');
+    $catalogBreadcrumbs = [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => $currentCategory ? $currentCategory->name : 'All Live Fish & Products', 'url' => $catalogCanonical],
+    ];
+@endphp
+
+@section('title', $catalogTitle)
+@section('meta_description', $catalogDesc)
+@section('canonical_url', $catalogCanonical)
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::breadcrumbSchema($catalogBreadcrumbs)) !!}</script>
+    @if(!$searchQuery)
+        <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::itemListSchema('NKD Aquatic Fish Product Catalog', $products, $catalogCanonical)) !!}</script>
+    @endif
+@endpush
 
 @section('content')
 <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-6">
@@ -89,24 +110,22 @@
                         </label>
                     </div>
 
-                    <!-- Product Type -->
+                    <!-- Categories Quick Links (Internal SEO Navigation) -->
+                    @if($categories->count() > 0)
                     <div class="pt-4 border-t border-slate-100">
-                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Produce Type</h4>
-                        <div class="space-y-1.5 text-xs text-slate-600">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="radio" name="type" value="" onchange="this.form.submit()" {{ !request('type') ? 'checked' : '' }} class="text-emerald-600">
-                                <span>All Types</span>
-                            </label>
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="radio" name="type" value="loose" onchange="this.form.submit()" {{ request('type') === 'loose' ? 'checked' : '' }} class="text-emerald-600">
-                                <span>Loose Farm Produce (kg)</span>
-                            </label>
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="radio" name="type" value="packaged" onchange="this.form.submit()" {{ request('type') === 'packaged' ? 'checked' : '' }} class="text-emerald-600">
-                                <span>Packaged Grocery</span>
-                            </label>
+                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2.5">Categories</h4>
+                        <div class="space-y-1.5 text-xs">
+                            <a href="{{ route('products.index') }}" class="block px-2.5 py-1.5 rounded-lg font-semibold transition {{ !$currentCategory ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50' }}">
+                                All Products
+                            </a>
+                            @foreach($categories as $sideCat)
+                                <a href="{{ route('categories.show', $sideCat->slug) }}" class="block px-2.5 py-1.5 rounded-lg font-semibold transition {{ $currentCategory && $currentCategory->id === $sideCat->id ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50' }}">
+                                    {{ $sideCat->name }}
+                                </a>
+                            @endforeach
                         </div>
                     </div>
+                    @endif
                 </form>
             </div>
         </aside>

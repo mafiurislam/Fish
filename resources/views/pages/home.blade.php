@@ -1,6 +1,45 @@
 @extends('layouts.app')
 
-@section('title', 'N.K.D Aquatic Fish - Premium Live Aquatic Fish Online Store')
+@php
+    $seoStore = \App\Support\SeoHelper::storeProfile();
+    $homeTitle = $selectedCategory
+        ? "{$selectedCategory->name} — NKD Aquatic Fish (N.K.D Aquatic Fish) Online Store"
+        : $seoStore['meta_title'];
+    $homeDesc = $selectedCategory && $selectedCategory->description
+        ? Str::limit(strip_tags($selectedCategory->description) . ' Shop online at NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar with 100% Live Arrival Guarantee.', 160)
+        : $seoStore['meta_description'];
+    $homeCanonical = $selectedCategory
+        ? route('categories.show', $selectedCategory->slug)
+        : url('/');
+
+    $homeFaqs = [
+        [
+            'q' => 'What is NKD Aquatic Fish (N.K.D Aquatic Fish)?',
+            'a' => 'NKD Aquatic Fish (N.K.D Aquatic Fish), founded by Nilkumar Das in Alipurduar, West Bengal (Pin 736207), is a trusted online aquarium and live aquatic fish store offering quarantined Betta fish, Goldfish, Guppies, Discus, Arowana, Angelfish, Cichlids, Koi, and aquarium essentials across India.',
+        ],
+        [
+            'q' => 'Can I buy live aquatic fish and aquarium fish online with safe delivery across India?',
+            'a' => 'Yes! Every live aqua fish order from NKD Aquatic Fish is double-bagged in conditioned water with pure medical oxygen inside insulated thermocol boxes and backed by our 100% Live Arrival Guarantee.',
+        ],
+        [
+            'q' => 'How can I order aquarium fish from NKD Aquatic Fish?',
+            'a' => 'You can order directly on nkdaquaticfish.com using Direct Order Now, Add to Cart, WhatsApp Order on 8101606592, or by calling our helpline at 8101606592 (Daily 6:00 AM - 10:00 PM).',
+        ],
+        [
+            'q' => 'Are all aquatic fish quarantined before dispatch?',
+            'a' => 'Yes, every ornamental and freshwater aquarium fish undergoes a strict 14-day quarantine and health-conditioning cycle at our Alipurduar facility before shipping.',
+        ],
+    ];
+@endphp
+
+@section('title', $homeTitle)
+@section('meta_description', $homeDesc)
+@section('canonical_url', $homeCanonical)
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::itemListSchema($selectedCategory ? $selectedCategory->name . ' - NKD Aquatic Fish' : 'NKD Aquatic Fish - Live Aquarium & Aqua Fish Catalog', $latestProducts, $homeCanonical)) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::faqSchema($homeFaqs)) !!}</script>
+@endpush
 
 @section('content')
 <div class="space-y-6 sm:space-y-10 pb-16">
@@ -178,9 +217,9 @@
                 @endif
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                        <h2 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">
-                            {{ $selectedCategory ? $selectedCategory->name : 'All Products' }}
-                        </h2>
+                        <h1 class="text-sm sm:text-xl font-black text-slate-900 font-heading leading-tight truncate">
+                            {{ $selectedCategory ? $selectedCategory->name . ' — NKD Aquatic Fish' : 'NKD Aquatic Fish — Live Aquarium & Aqua Fish Store' }}
+                        </h1>
                         <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-200/60">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
                             {{ $latestProducts->total() }} {{ Str::plural('Item', $latestProducts->total()) }}
@@ -245,6 +284,60 @@
         </div>
     </section>
     @endif
+
+    <!-- SECTION 3: SEO Brand Overview, Popular Aquarium Fish & Quick FAQ -->
+    <section class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 pt-2">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-8 space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 space-y-3">
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                        🐟 NKD Aquatic Fish • Alipurduar, West Bengal
+                    </span>
+                    <h2 class="text-lg sm:text-2xl font-black text-slate-900 font-heading leading-snug">
+                        Buy Live Aquatic Fish, Aqua Fish &amp; Freshwater Aquarium Fish Online at N.K.D Aquatic Fish
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Welcome to <strong>NKD Aquatic Fish (N.K.D Aquatic Fish)</strong> — your trusted online aquarium store in <strong>Alipurduar, West Bengal (736207)</strong> delivering healthy, 14-day quarantined <strong>live aquatic fish</strong> and <strong>ornamental aquarium fish</strong> across India. Whether you are setting up a new home aquarium or expanding a planted fish tank, explore vibrant <strong>Betta Fish</strong>, <strong>Fancy Goldfish</strong>, <strong>Guppy Fish</strong>, <strong>Angelfish</strong>, <strong>Discus</strong>, <strong>Arowana</strong>, <strong>Cichlids</strong>, <strong>Molly</strong>, <strong>Tetra</strong>, and <strong>Koi Fish</strong> packed with pure medical oxygen and backed by our <strong>100% Live Arrival Guarantee</strong>.
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="{{ route('products.index') }}" class="text-[11px] sm:text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 px-3 py-1.5 rounded-full transition">
+                            All Live Aquarium Fish
+                        </a>
+                        @foreach($categories as $seoCat)
+                            <a href="{{ route('categories.show', $seoCat->slug) }}" class="text-[11px] sm:text-xs font-bold bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 px-3 py-1.5 rounded-full transition">
+                                {{ $seoCat->name }}
+                            </a>
+                        @endforeach
+                        <a href="{{ route('products.offers') }}" class="text-[11px] sm:text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 px-3 py-1.5 rounded-full transition">
+                            Aquarium Fish Offers
+                        </a>
+                        <a href="{{ route('page.shipping') }}" class="text-[11px] sm:text-xs font-bold bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 px-3 py-1.5 rounded-full transition">
+                            Live Arrival Guarantee
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-slate-50/90 rounded-2xl border border-slate-200/70 p-4 sm:p-5 space-y-3">
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 font-heading">
+                        Frequently Asked Questions — NKD Aquatic Fish
+                    </h3>
+                    <div class="divide-y divide-slate-200/80 text-xs">
+                        @foreach($homeFaqs as $faq)
+                            <details class="py-2.5 group" @if($loop->first) open @endif>
+                                <summary class="font-bold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2 hover:text-emerald-700">
+                                    <span>{{ $faq['q'] }}</span>
+                                    <span class="text-emerald-600 font-black text-sm flex-shrink-0 group-open:rotate-45 transition-transform">+</span>
+                                </summary>
+                                <p class="text-slate-600 leading-relaxed mt-1.5 pr-4">
+                                    {{ $faq['a'] }}
+                                </p>
+                            </details>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
 </div>
 @endsection

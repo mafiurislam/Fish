@@ -1,6 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Live Fish Shipping, Delivery & Live Arrival Policy - N.K.D Aquatic Fish')
+@section('title', 'Live Fish Shipping, Oxygen Packing & 100% Live Arrival Guarantee — NKD Aquatic Fish')
+@section('meta_description', 'Learn how NKD Aquatic Fish (N.K.D Aquatic Fish) ships live aquatic fish & aquarium fish safely across India from Alipurduar with pure medical oxygen packing and 100% DOA Live Arrival Guarantee.')
+@section('meta_keywords', 'Live Fish Shipping India, Aquarium Fish Delivery West Bengal, Pure Oxygen Fish Packing, 100% Live Arrival Guarantee, NKD Aquatic Fish Shipping')
+@section('canonical_url', route('page.shipping'))
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::breadcrumbSchema([
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Live Fish Shipping & Live Arrival Policy', 'url' => route('page.shipping')],
+    ])) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">

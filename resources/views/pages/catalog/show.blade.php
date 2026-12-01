@@ -1,8 +1,5 @@
 @extends('layouts.app')
 
-@section('title', "{$product->name} - Buy Live Aquarium Fish at N.K.D Aquatic Fish")
-@section('meta_description', Str::limit(strip_tags($product->description ?? $product->short_description), 155))
-
 @php
     $defaultVariant = $product->variants->firstWhere('is_default', true) ?? $product->variants->first();
     $initialPrice = $defaultVariant ? (float)$defaultVariant->price : (float)$product->base_price;
@@ -20,9 +17,46 @@
     $initialMediaUrl = $primaryMedia ? $primaryMedia->url : $product->main_image_url;
     $initialMediaType = ($primaryMedia && $primaryMedia->is_video) ? 'video' : 'image';
 
+    $firstPhoto = $product->images->firstWhere('is_video', false);
+    $seoProductImage = \App\Support\SeoHelper::absoluteUrl(
+        $firstPhoto ? $firstPhoto->url : ($initialMediaType === 'image' ? $initialMediaUrl : '/images/nkd-og-banner.jpg')
+    );
+    $seoCatName = $product->category?->name ?? 'Aquatic Fish';
+    $seoProductTitle = $product->meta_title ?: "{$product->name} — Buy Online at ₹" . number_format($initialPrice, 0) . " | NKD Aquatic Fish";
+    $seoProductDesc = $product->meta_description ?: Str::limit(
+        trim(strip_tags((string) ($product->short_description ?: $product->description ?: "Buy {$product->name} ({$seoCatName}) online at NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar. Safe pure-oxygen delivery across India with 100% Live Arrival Guarantee."))),
+        160
+    );
+    $seoProductKeywords = $product->meta_keywords ?: "{$product->name}, Buy {$product->name} Online, {$seoCatName}, NKD Aquatic Fish, N.K.D Aquatic Fish, Aquatic Fish, Aqua Fish, Aquarium Fish, Alipurduar";
+    $productBreadcrumbs = [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => $seoCatName, 'url' => $product->category ? route('categories.show', $product->category->slug) : route('products.index')],
+        ['name' => $product->name, 'url' => route('products.show', $product->slug)],
+    ];
+
     $storePhone = \App\Models\StoreSetting::get('store_phone', '8101606592');
     $cleanStorePhone = preg_replace('/[^0-9+]/', '', $storePhone);
 @endphp
+
+@section('title', $seoProductTitle)
+@section('meta_description', $seoProductDesc)
+@section('meta_keywords', $seoProductKeywords)
+@section('canonical_url', route('products.show', $product->slug))
+@section('og_type', 'product')
+@section('og_image', $seoProductImage)
+@section('og_image_alt', "{$product->name} - NKD Aquatic Fish")
+
+@push('og_extra')
+    <meta property="product:price:amount" content="{{ number_format($initialPrice, 2, '.', '') }}">
+    <meta property="product:price:currency" content="INR">
+    <meta property="product:availability" content="{{ ($product->in_stock && $product->stock_quantity > 0) ? 'in stock' : 'out of stock' }}">
+    <meta property="product:brand" content="{{ $product->brand ?: 'N.K.D Aquatic Fish' }}">
+@endpush
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::productSchema($product)) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::breadcrumbSchema($productBreadcrumbs)) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-10"
@@ -85,10 +119,14 @@
      }">
 
     <!-- Breadcrumb -->
-    <nav class="flex text-xs text-slate-400 gap-2 items-center px-1">
+    <nav aria-label="Breadcrumb" class="flex text-xs text-slate-400 gap-2 items-center px-1 flex-wrap">
         <a href="{{ route('home') }}" class="hover:text-emerald-600 transition">Home</a>
         <span>/</span>
-        <a href="{{ route('products.index') }}" class="hover:text-emerald-600 transition">All Fish</a>
+        @if($product->category)
+            <a href="{{ route('categories.show', $product->category->slug) }}" class="hover:text-emerald-600 transition">{{ $product->category->name }}</a>
+        @else
+            <a href="{{ route('products.index') }}" class="hover:text-emerald-600 transition">All Fish</a>
+        @endif
         <span>/</span>
         <span class="text-slate-800 font-semibold truncate">{{ $product->name }}</span>
     </nav>

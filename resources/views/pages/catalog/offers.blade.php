@@ -1,6 +1,17 @@
 @extends('layouts.app')
 
-@section('title', "Today's Fish Deals & Discounts - N.K.D Aquatic Fish")
+@section('title', "Today's Aquatic Fish Deals, Offers & Coupons — NKD Aquatic Fish (N.K.D Aquatic Fish)")
+@section('meta_description', "Grab exclusive discounts and promo codes on live aquarium fish, show bettas, fancy goldfish, discus & aqua fish at NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar.")
+@section('meta_keywords', "Aquatic Fish Offers, Aquarium Fish Discounts, NKD Aquatic Fish Deals, N.K.D Aquatic Fish Coupons, Buy Cheap Live Fish India")
+@section('canonical_url', route('products.offers'))
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::breadcrumbSchema([
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => "Today's Deals & Offers", 'url' => route('products.offers')],
+    ])) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::itemListSchema("Today's Aquatic Fish Offers - NKD Aquatic Fish", $products, route('products.offers'))) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-6">

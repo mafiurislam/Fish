@@ -47,6 +47,7 @@
 
 <!-- Main Footer -->
 @php
+    $seoFooter = \App\Support\SeoHelper::storeProfile();
     $ftLogo = \App\Models\StoreSetting::get('store_logo', '/images/nkd-logo.jpg');
     $ftName = \App\Models\StoreSetting::get('store_name', 'N.K.D Aquatic Fish');
     $ftAddress = \App\Models\StoreSetting::get('store_address', 'Alipurduar, West Bengal - Pin 736207');
@@ -55,7 +56,7 @@
     $ftEmail = \App\Models\StoreSetting::get('store_email', 'nilkumardas90@gmail.com');
     $cleanFtWhatsapp = preg_replace('/[^0-9]/', '', $ftWhatsapp);
     if (strlen($cleanFtWhatsapp) === 10) $cleanFtWhatsapp = '91' . $cleanFtWhatsapp;
-    $ftCategories = \App\Models\Category::where('is_active', true)->orderBy('sort_order')->take(6)->get();
+    $ftCategories = \App\Models\Category::parentsOnly()->where('is_active', true)->orderBy('sort_order')->take(6)->get();
 @endphp
 <footer class="bg-slate-900 text-slate-400 text-xs py-14">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -78,19 +79,21 @@
                     <p class="flex items-center gap-2"><span>📞</span> <span><strong>Contact Number:</strong> <a href="tel:{{ $ftPhone }}" class="hover:text-emerald-400 font-bold text-white transition">{{ $ftPhone }}</a></span></p>
                     <p class="flex items-center gap-2"><span>💬</span> <span><strong>WhatsApp Number:</strong> <a href="https://wa.me/{{ $cleanFtWhatsapp }}" target="_blank" class="hover:text-emerald-400 font-bold text-emerald-400 transition">{{ $ftWhatsapp }}</a></span></p>
                     <p class="flex items-center gap-2"><span>✉️</span> <span><strong>Email:</strong> <a href="mailto:{{ $ftEmail }}" class="hover:text-emerald-400 font-bold text-white transition">{{ $ftEmail }}</a></span></p>
+                    <p class="flex items-center gap-2"><span>🗺️</span> <span><strong>Google Business Profile:</strong> <a href="{{ $seoFooter['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 font-bold text-emerald-300 transition underline">Find NKD Aquatic Fish on Google</a></span></p>
                 </div>
             </div>
 
             <!-- Quick Links -->
             <div>
-                <h5 class="text-white font-bold text-sm mb-4 font-heading">Quick Links</h5>
+                <h5 class="text-white font-bold text-sm mb-4 font-heading">Quick Links &amp; Categories</h5>
                 <ul class="space-y-2">
-                    <li><a href="{{ route('home') }}" class="hover:text-emerald-400 transition">Home</a></li>
-                    <li><a href="{{ route('products.index') }}" class="hover:text-emerald-400 transition">All Live Fish</a></li>
+                    <li><a href="{{ route('home') }}" class="hover:text-emerald-400 transition">Home — NKD Aquatic Fish</a></li>
+                    <li><a href="{{ route('products.index') }}" class="hover:text-emerald-400 transition">All Live Aquarium Fish</a></li>
+                    @foreach($ftCategories as $ftCat)
+                        <li><a href="{{ route('categories.show', $ftCat->slug) }}" class="hover:text-emerald-400 transition">{{ $ftCat->name }}</a></li>
+                    @endforeach
                     <li><a href="{{ route('products.offers') }}" class="hover:text-emerald-400 transition">Today's Deals &amp; Offers</a></li>
-                    <li><a href="{{ route('cart.index') }}" class="hover:text-emerald-400 transition">Shopping Cart</a></li>
-                    <li><a href="{{ route('account.dashboard') }}" class="hover:text-emerald-400 transition">My Account</a></li>
-                    <li><a href="{{ route('page.about') }}" class="hover:text-emerald-400 transition">About Us</a></li>
+                    <li><a href="{{ route('page.about') }}" class="hover:text-emerald-400 transition">About N.K.D Aquatic Fish</a></li>
                 </ul>
             </div>
 

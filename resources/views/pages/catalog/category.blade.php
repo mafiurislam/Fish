@@ -1,6 +1,30 @@
 @extends('layouts.app')
 
-@section('title', "{$category->name} - Buy Live Fish at N.K.D Aquatic Fish")
+@php
+    $catTitle = "{$category->name} — Buy Live Online at NKD Aquatic Fish (N.K.D Aquatic Fish)";
+    $catDesc = Str::limit(
+        trim(strip_tags((string) ($category->description ?: "Explore {$category->name} at NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar. Order healthy live aquatic fish, aqua fish & aquarium essentials with 100% Live Arrival Guarantee across India."))),
+        160
+    );
+    $catKeywords = "{$category->name}, Buy {$category->name} Online, NKD Aquatic Fish, N.K.D Aquatic Fish, Aquatic Fish, Aqua Fish, Aquarium Fish, Alipurduar, West Bengal";
+    $catBreadcrumbs = [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'All Products', 'url' => route('products.index')],
+        ['name' => $category->name, 'url' => route('categories.show', $category->slug)],
+    ];
+@endphp
+
+@section('title', $catTitle)
+@section('meta_description', $catDesc)
+@section('meta_keywords', $catKeywords)
+@section('canonical_url', route('categories.show', $category->slug))
+@section('og_image', \App\Support\SeoHelper::absoluteUrl($category->image_url))
+@section('og_image_alt', "{$category->name} - NKD Aquatic Fish")
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::breadcrumbSchema($catBreadcrumbs)) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::itemListSchema($category->name . ' - NKD Aquatic Fish', $products, route('categories.show', $category->slug))) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-6">

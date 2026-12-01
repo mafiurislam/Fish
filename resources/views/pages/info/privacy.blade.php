@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy Policy - N.K.D Aquatic Fish')
+@section('title', 'Privacy Policy — NKD Aquatic Fish (N.K.D Aquatic Fish)')
+@section('meta_description', 'Privacy Policy of NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar. Learn how we protect your personal information, order details, and secure online payments.')
+@section('canonical_url', route('page.privacy'))
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">

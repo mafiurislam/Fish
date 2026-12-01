@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Terms & Conditions - N.K.D Aquatic Fish')
+@section('title', 'Terms & Conditions — NKD Aquatic Fish (N.K.D Aquatic Fish)')
+@section('meta_description', 'Terms and Conditions for ordering live aquatic fish, aquarium fish, and products online from NKD Aquatic Fish (N.K.D Aquatic Fish), Alipurduar, West Bengal.')
+@section('canonical_url', route('page.terms'))
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">

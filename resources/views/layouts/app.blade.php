@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-50 text-slate-800 overflow-x-hidden max-w-full">
+<html lang="en-IN" class="h-full bg-slate-50 text-slate-800 overflow-x-hidden max-w-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    
-    <title>@yield('title', 'N.K.D Aquatic Fish - Premium Live Aquatic Fish Online Store')</title>
-    <meta name="description" content="@yield('meta_description', 'Buy premium live freshwater aquarium fish, show bettas, fancy goldfish, discus, arowanas, cichlids, and aquatic pets online with 100% Live Arrival Guarantee at N.K.D Aquatic Fish, Alipurduar.')">
-    <link rel="icon" type="image/jpeg" href="/images/nkd-logo.jpg">
-    
+
+    @include('partials.seo-head')
+
     <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,8 +55,8 @@
           mobileDrawerOpen: false,
           cartDrawerOpen: false,
           pincodeModalOpen: false,
-          currentPincode: '{{ session('user_pincode', '560001') }}',
-          currentArea: '{{ session('user_area', 'Indiranagar / MG Road') }}',
+          currentPincode: '{{ session('user_pincode', '736207') }}',
+          currentArea: '{{ session('user_area', 'Alipurduar, West Bengal') }}',
           cartCount: {{ \App\Models\Cart::current()->items_count }},
           cartSubtotal: {{ \App\Models\Cart::current()->subtotal }},
           searchQuery: '',

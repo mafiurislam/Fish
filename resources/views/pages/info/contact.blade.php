@@ -1,6 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'Contact Us - N.K.D Aquatic Fish')
+@php
+    $seoStore = \App\Support\SeoHelper::storeProfile();
+@endphp
+
+@section('title', 'Contact NKD Aquatic Fish (N.K.D Aquatic Fish) — Helpline, WhatsApp & Alipurduar Location')
+@section('meta_description', 'Contact NKD Aquatic Fish (N.K.D Aquatic Fish) in Alipurduar, West Bengal (Pin 736207). Call or WhatsApp 8101606592 for live aquarium fish orders, shipping support, and fish care advice.')
+@section('meta_keywords', 'Contact NKD Aquatic Fish, N.K.D Aquatic Fish Phone Number, NKD Aquatic Fish Alipurduar Address, Aquarium Fish Support India')
+@section('canonical_url', route('page.contact'))
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd([
+        '@context' => 'https://schema.org',
+        '@type' => 'ContactPage',
+        'name' => 'Contact NKD Aquatic Fish (N.K.D Aquatic Fish)',
+        'url' => route('page.contact'),
+        'mainEntity' => ['@id' => rtrim(url('/'), '/') . '/#localbusiness'],
+    ]) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::breadcrumbSchema([
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Contact Us', 'url' => route('page.contact')],
+    ])) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -59,8 +80,11 @@
                         📍
                     </div>
                     <div>
-                        <h4 class="font-bold text-slate-900 text-sm">Location & Dispatch Hub</h4>
-                        <p class="text-slate-700 font-medium mt-0.5 leading-relaxed">Nilkumar Das • N.K.D Aquatic Fish<br>Alipurduar, West Bengal - Pin 736207</p>
+                        <h4 class="font-bold text-slate-900 text-sm">Location &amp; Google Business Profile</h4>
+                        <p class="text-slate-700 font-medium mt-0.5 leading-relaxed">Nilkumar Das • N.K.D Aquatic Fish<br>{{ $seoStore['address'] }}</p>
+                        <a href="{{ $seoStore['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-bold mt-1.5 hover:underline">
+                            <span>View N.K.D Aquatic Fish on Google Maps &rarr;</span>
+                        </a>
                     </div>
                 </div>
             </div>

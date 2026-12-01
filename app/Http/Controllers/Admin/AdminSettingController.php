@@ -45,10 +45,14 @@ class AdminSettingController extends Controller
             'razorpay_key_id' => 'payment',
             'razorpay_key_secret' => 'payment',
             'razorpay_webhook_secret' => 'payment',
-            // SEO
+            // SEO & Google Integration
             'meta_title' => 'seo',
             'meta_description' => 'seo',
             'meta_keywords' => 'seo',
+            'google_business_profile_url' => 'seo',
+            'google_site_verification' => 'seo',
+            'bing_site_verification' => 'seo',
+            'google_analytics_id' => 'seo',
         ];
 
         foreach ($keys as $key => $group) {

@@ -177,6 +177,58 @@
             </div>
         </div>
 
+        <!-- 6. SEO, Google Search Console & Google Business Profile -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <span>SEO, Google Search Console &amp; Google Business Profile</span>
+                </h3>
+                <div class="flex items-center gap-2 text-[11px] font-bold">
+                    <a href="{{ route('page.sitemap') }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">XML Sitemap &rarr;</a>
+                    <a href="{{ route('page.robots') }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">robots.txt &rarr;</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="md:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1.5">Homepage SEO Meta Title</label>
+                    <input type="text" name="meta_title" value="{{ $settings['meta_title'] ?? \App\Support\SeoHelper::DEFAULT_TITLE }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1.5">Homepage Meta Description</label>
+                    <textarea name="meta_description" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden">{{ $settings['meta_description'] ?? \App\Support\SeoHelper::DEFAULT_DESCRIPTION }}</textarea>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1.5">Target SEO Keywords (Comma Separated)</label>
+                    <textarea name="meta_keywords" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden">{{ $settings['meta_keywords'] ?? \App\Support\SeoHelper::DEFAULT_KEYWORDS }}</textarea>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1.5">Google Business Profile / Google Maps URL</label>
+                    <input type="url" name="google_business_profile_url" value="{{ $settings['google_business_profile_url'] ?? '' }}" placeholder="https://maps.app.goo.gl/... or https://g.page/..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-hidden">
+                    <p class="text-[10px] text-slate-500 mt-1">Paste your Google Business Profile share link to connect it directly to LocalBusiness Schema &amp; Footer.</p>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Google Search Console Verification Code</label>
+                    <input type="text" name="google_site_verification" value="{{ $settings['google_site_verification'] ?? '' }}" placeholder="Paste content value from HTML meta tag" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono focus:outline-hidden">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Google Analytics 4 Measurement ID (Optional)</label>
+                    <input type="text" name="google_analytics_id" value="{{ $settings['google_analytics_id'] ?? '' }}" placeholder="G-XXXXXXXXXX" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono focus:outline-hidden">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1.5">Bing Webmaster Verification Code (Optional)</label>
+                    <input type="text" name="bing_site_verification" value="{{ $settings['bing_site_verification'] ?? '' }}" placeholder="Paste msvalidate.01 content value" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono focus:outline-hidden">
+                </div>
+            </div>
+        </div>
+
         <div class="flex items-center justify-end gap-3 pt-2">
             <button type="submit" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow-xs transition text-xs">
                 Save All Website Settings

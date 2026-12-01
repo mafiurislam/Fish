@@ -1,6 +1,23 @@
 @extends('layouts.app')
 
-@section('title', 'About Us - N.K.D Aquatic Fish')
+@section('title', 'About NKD Aquatic Fish (N.K.D Aquatic Fish) — Aquarium & Live Fish Store in Alipurduar')
+@section('meta_description', 'Learn about NKD Aquatic Fish (N.K.D Aquatic Fish), founded by Nilkumar Das in Alipurduar, West Bengal (736207). 14-day quarantined live aquatic fish & aquarium pets delivered across India.')
+@section('meta_keywords', 'About NKD Aquatic Fish, N.K.D Aquatic Fish Alipurduar, Nilkumar Das Aquatic Fish, Aquarium Shop West Bengal, Live Fish Store India')
+@section('canonical_url', route('page.about'))
+
+@push('structured_data')
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd([
+        '@context' => 'https://schema.org',
+        '@type' => 'AboutPage',
+        'name' => 'About NKD Aquatic Fish (N.K.D Aquatic Fish)',
+        'url' => route('page.about'),
+        'mainEntity' => ['@id' => rtrim(url('/'), '/') . '/#organization'],
+    ]) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\SeoHelper::encodeJsonLd(\App\Support\SeoHelper::breadcrumbSchema([
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'About NKD Aquatic Fish', 'url' => route('page.about')],
+    ])) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
