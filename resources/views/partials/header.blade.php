@@ -229,32 +229,6 @@
         </div>
     </div>
 
-    <!-- Secondary Category Navigation Bar (Horizontal Scrollable Chips) -->
-    <div class="bg-white border-t border-slate-100 overflow-x-auto no-scrollbar scrollbar-none py-1.5 px-3 sm:px-6 lg:px-8">
-        <div class="flex items-center space-x-2 sm:space-x-4 text-xs font-semibold whitespace-nowrap text-slate-600">
-            <a href="{{ route('products.index') }}" 
-               class="px-3 py-1 rounded-full transition flex items-center gap-1 {{ request()->routeIs('products.index') && !request()->filled('category') ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
-                <span>🐟</span> All Species
-            </a>
-            @if(isset($navCategories) && $navCategories->count() > 0)
-                @foreach($navCategories as $cat)
-                    <a href="{{ route('categories.show', $cat->slug) }}" 
-                       class="px-3 py-1 rounded-full transition flex items-center gap-1 {{ request()->is('categories/' . $cat->slug . '*') ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
-                        <span>🐠</span> {{ $cat->name }}
-                    </a>
-                @endforeach
-            @else
-                <a href="{{ route('categories.show', 'betta-fish') }}" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700">🐠 Betta Fish</a>
-                <a href="{{ route('categories.show', 'goldfish') }}" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700">🐡 Goldfish</a>
-                <a href="{{ route('categories.show', 'guppy-fish') }}" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700">🐠 Guppies</a>
-                <a href="{{ route('categories.show', 'angelfish') }}" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700">🐟 Angelfish</a>
-            @endif
-            <a href="{{ route('products.offers') }}" class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 hover:bg-rose-100 font-bold transition flex items-center gap-1">
-                <span class="text-xs">🔥</span> Hot Deals
-            </a>
-        </div>
-    </div>
-
     <!-- Mobile Slide-over Navigation Drawer -->
     <div x-show="mobileDrawerOpen" 
          x-cloak 
