@@ -434,6 +434,17 @@ class AdminProductController extends Controller
     public function destroy(Product $product)
     {
         $name = $product->name;
+
+        // Clean up uploaded media files only when admin explicitly deletes the product
+        foreach ($product->images as $img) {
+            if ($img->image_path && str_starts_with($img->image_path, 'uploads/')) {
+                $fullPath = public_path($img->image_path);
+                if (File::exists($fullPath)) {
+                    @unlink($fullPath);
+                }
+            }
+        }
+
         ActivityLog::record('product_deleted', null, "Deleted product: {$name} (SKU: {$product->sku})");
         $product->delete();
 
