@@ -18,7 +18,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs font-bold">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs font-bold">
             <a href="{{ route('admin.products.create') }}" class="p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900 flex flex-col items-center text-center gap-1.5 transition">
                 <span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs">➕</span>
                 <span>New Product</span>
@@ -45,6 +45,10 @@
             <a href="{{ route('admin.settings.index') }}" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-800 flex flex-col items-center text-center gap-1.5 transition">
                 <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-base">⚙️</span>
                 <span>Store Settings</span>
+            </a>
+            <a href="{{ route('admin.credentials.index') }}" class="p-3 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 text-amber-950 flex flex-col items-center text-center gap-1.5 transition">
+                <span class="w-9 h-9 rounded-full bg-white border border-amber-200 flex items-center justify-center text-base">🔐</span>
+                <span>Login &amp; Password</span>
             </a>
         </div>
     </div>
@@ -328,6 +332,86 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- Admin Login Credentials (ID, Username & Password) Section -->
+    <div id="admin-credentials-section"
+         class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs"
+         x-data="{ showDashPass: false, showDashConfirm: false }">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-start gap-3">
+                <span class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-lg flex-shrink-0">🔐</span>
+                <div>
+                    <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">Admin Login Credentials (ID, Username &amp; Password)</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                        Current active login ID: <span class="font-mono font-bold text-slate-900">{{ auth()->user()->username ?: auth()->user()->email }}</span>. Saving new details permanently replaces the old login.
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('admin.credentials.index') }}" class="self-start sm:self-center text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl transition whitespace-nowrap">
+                Full Security Page &rarr;
+            </a>
+        </div>
+
+        <form action="{{ route('admin.credentials.update') }}" method="POST" class="mt-4 space-y-4">
+            @csrf
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+                <div>
+                    <label for="dash_username" class="block font-bold text-slate-700 mb-1.5">New Admin Username / ID *</label>
+                    <input type="text"
+                           id="dash_username"
+                           name="username"
+                           value="{{ old('username', auth()->user()->username ?? '') }}"
+                           required
+                           autocomplete="off"
+                           placeholder="Enter new username / ID"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden transition">
+                </div>
+
+                <div>
+                    <label for="dash_new_password" class="block font-bold text-slate-700 mb-1.5">New Password</label>
+                    <div class="relative">
+                        <input :type="showDashPass ? 'text' : 'password'"
+                               id="dash_new_password"
+                               name="new_password"
+                               autocomplete="new-password"
+                               placeholder="Enter new password"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden transition">
+                        <button type="button"
+                                @click="showDashPass = !showDashPass"
+                                class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer">
+                            <span x-text="showDashPass ? '🙈' : '👁️'" class="text-xs"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="dash_new_password_confirmation" class="block font-bold text-slate-700 mb-1.5">Confirm New Password</label>
+                    <div class="relative">
+                        <input :type="showDashConfirm ? 'text' : 'password'"
+                               id="dash_new_password_confirmation"
+                               name="new_password_confirmation"
+                               autocomplete="new-password"
+                               placeholder="Re-enter new password"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden transition">
+                        <button type="button"
+                                @click="showDashConfirm = !showDashConfirm"
+                                class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer">
+                            <span x-text="showDashConfirm ? '🙈' : '👁️'" class="text-xs"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <p class="text-[11px] text-slate-500">
+                    Old Username/ID &amp; Password will be removed as soon as you save. Leave password blank only if changing Username/ID alone.
+                </p>
+                <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition cursor-pointer whitespace-nowrap">
+                    Save New Username &amp; Password
+                </button>
+            </div>
+        </form>
     </div>
 
 </div>

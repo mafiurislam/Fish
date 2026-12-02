@@ -6,9 +6,15 @@
 @section('content')
 <div class="max-w-4xl space-y-6">
 
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-        <h3 class="font-extrabold text-base text-slate-900 font-heading">Store Configuration & Website Settings</h3>
-        <p class="text-xs text-slate-500 mt-0.5">Manage identity, logos, contacts, social media channels, delivery charges, tax, and currency settings.</p>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h3 class="font-extrabold text-base text-slate-900 font-heading">Store Configuration & Website Settings</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Manage identity, logos, contacts, social media channels, delivery charges, tax, and currency settings.</p>
+        </div>
+        <a href="{{ route('admin.credentials.index') }}" class="inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold transition whitespace-nowrap">
+            <span>🔐</span>
+            <span>Change Admin Login ID &amp; Password</span>
+        </a>
     </div>
 
     <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">

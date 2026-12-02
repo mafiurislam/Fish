@@ -85,8 +85,8 @@
                         <input type="text"
                                name="username"
                                id="username"
-                               value="{{ old('username', 'admin12345') }}"
-                               placeholder="e.g. admin12345"
+                               value="{{ old('username') }}"
+                               placeholder="Enter admin username or ID"
                                required
                                autocomplete="username"
                                autofocus
@@ -106,7 +106,7 @@
                         <input :type="showPass ? 'text' : 'password'"
                                name="password"
                                id="password"
-                               placeholder="admin123"
+                               placeholder="Enter your password"
                                required
                                autocomplete="current-password"
                                class="w-full bg-slate-950/70 border border-slate-700/80 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-hidden focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
@@ -135,23 +135,13 @@
                 </button>
             </form>
 
-            <!-- Default Credentials Quick Info Box -->
+            <!-- Security Notice -->
             <div class="mt-6 pt-5 border-t border-slate-800">
-                <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-3.5 text-xs">
-                    <div class="flex items-center gap-2 font-bold text-emerald-400 mb-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Admin Access Credentials:</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 text-[11px] font-mono mt-1">
-                        <div class="bg-slate-900/80 p-1.5 rounded-lg border border-slate-800">
-                            <span class="text-slate-400 block text-[9px] uppercase font-sans">Username</span>
-                            <span class="text-white font-bold select-all">admin12345</span>
-                        </div>
-                        <div class="bg-slate-900/80 p-1.5 rounded-lg border border-slate-800">
-                            <span class="text-slate-400 block text-[9px] uppercase font-sans">Password</span>
-                            <span class="text-white font-bold select-all">admin123</span>
-                        </div>
-                    </div>
+                <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-400 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 flex-shrink-0 text-emerald-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <p class="leading-relaxed text-[11px]">
+                        Protected Admin Area. Sign in with your current Admin Username/ID and Password. You can update your credentials anytime inside <span class="text-emerald-400 font-semibold">Dashboard &rarr; Admin Login &amp; Password</span>.
+                    </p>
                 </div>
             </div>
 

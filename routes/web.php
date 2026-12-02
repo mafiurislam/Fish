@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminProductImportExportController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminCredentialController;
 
 // =========================================================================
 // CUSTOMER-FACING STOREFRONT ROUTES
@@ -232,6 +233,10 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     // Settings
     Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+
+    // Admin Login Credentials & Security
+    Route::get('/credentials', [AdminCredentialController::class, 'index'])->name('credentials.index');
+    Route::post('/credentials', [AdminCredentialController::class, 'update'])->name('credentials.update');
 
     // Activity Logs
     Route::get('/activity', [AdminActivityLogController::class, 'index'])->name('activity.index');

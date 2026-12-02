@@ -180,6 +180,16 @@
                     <span>Website Settings</span>
                 </a>
 
+                <!-- 13. Admin Login & Password -->
+                <a href="{{ route('admin.credentials.index') }}"
+                   x-show="!sidebarFilter || 'admin login security credentials username id password change account'.includes(sidebarFilter.toLowerCase())"
+                   class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.credentials.*') ? 'bg-emerald-50 text-emerald-700 font-bold border-l-4 border-emerald-600 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-lg {{ request()->routeIs('admin.credentials.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-xs">🔐</span>
+                        <span>Admin Login &amp; Password</span>
+                    </div>
+                </a>
+
             </nav>
         </div>
 
@@ -192,16 +202,16 @@
                 <span>↗</span>
             </a>
 
-            <div class="flex items-center justify-between pt-1 px-1">
-                <div class="flex items-center gap-2.5 text-xs min-w-0">
-                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center border border-emerald-300 flex-shrink-0">
+            <div class="flex items-center justify-between pt-1 px-1 gap-2">
+                <a href="{{ route('admin.credentials.index') }}" class="flex items-center gap-2.5 text-xs min-w-0 group" title="Change Admin Username / ID & Password">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center border border-emerald-300 flex-shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     </div>
                     <div class="truncate">
-                        <div class="font-bold text-slate-800 text-xs truncate">{{ auth()->user()->name }}</div>
-                        <div class="text-[10px] text-slate-400">Super Admin</div>
+                        <div class="font-bold text-slate-800 group-hover:text-emerald-700 text-xs truncate transition">{{ auth()->user()->name }}</div>
+                        <div class="text-[10px] text-emerald-600 font-semibold truncate">🔐 {{ auth()->user()->username ?: 'Change Login' }}</div>
                     </div>
-                </div>
+                </a>
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="text-slate-500 hover:text-rose-600 text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:border-rose-200 font-bold transition" title="Sign Out">
@@ -288,6 +298,10 @@
                 <a href="{{ route('admin.settings.index') }}"
                    class="px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 {{ request()->routeIs('admin.settings.*') ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70' }}">
                     <span>⚙️</span> <span>Settings</span>
+                </a>
+                <a href="{{ route('admin.credentials.index') }}"
+                   class="px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 {{ request()->routeIs('admin.credentials.*') ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70' }}">
+                    <span>🔐</span> <span>Login &amp; Password</span>
                 </a>
             </div>
         </div>

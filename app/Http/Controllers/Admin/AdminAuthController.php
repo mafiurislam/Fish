@@ -29,16 +29,23 @@ class AdminAuthController extends Controller
         $login = trim($request->input('username'));
         $password = $request->input('password');
 
-        // Look up by username, email or phone
-        $user = User::where(function ($q) use ($login) {
-            $q->where('username', $login)
-              ->orWhere('email', $login)
-              ->orWhere('phone', $login);
-        })->whereIn('role', ['admin', 'staff'])->first();
+        // 1. Primary lookup: exact match on admin/staff username (ID)
+        $user = User::where('username', $login)
+            ->whereIn('role', ['admin', 'staff'])
+            ->first();
 
-        // Fallback for admin12345 if user username wasn't matched directly
-        if (!$user && ($login === 'admin12345' || $login === 'admin')) {
-            $user = User::where('role', 'admin')->first();
+        // 2. Fallback to email or phone ONLY for accounts that do not have a username set yet
+        if (!$user) {
+            $user = User::where(function ($q) {
+                    $q->whereNull('username')
+                      ->orWhere('username', '');
+                })
+                ->where(function ($q) use ($login) {
+                    $q->where('email', $login)
+                      ->orWhere('phone', $login);
+                })
+                ->whereIn('role', ['admin', 'staff'])
+                ->first();
         }
 
         if ($user && Hash::check($password, $user->password)) {
