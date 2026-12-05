@@ -15,7 +15,7 @@
         </span>
         <h1 class="text-3xl sm:text-4xl font-extrabold mt-3 font-heading">Thank You, {{ $order->customer_name }}!</h1>
         <p class="text-emerald-100 text-sm max-w-md mx-auto mt-2">
-            Your grocery order has been received and is being packed fresh for fast delivery.
+            Your order has been received and is being carefully prepared for safe delivery.
         </p>
 
         <div class="mt-6 inline-block bg-white text-slate-900 rounded-2xl px-5 py-2.5 font-mono text-sm font-bold shadow-md">
@@ -45,14 +45,24 @@
 
             <div class="p-4 bg-slate-50 rounded-2xl space-y-1">
                 <span class="text-slate-400 font-semibold block uppercase text-[10px]">Payment Details</span>
-                <div class="font-bold text-slate-900 uppercase">{{ strtoupper($order->payment_method) }}</div>
+                <div class="font-bold text-slate-900 uppercase">
+                    {{ $order->payment_method === 'upi' ? 'UPI Online (PhonePe / GPay / Paytm)' : strtoupper($order->payment_method) }}
+                </div>
                 <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="w-2 h-2 rounded-full {{ $order->payment_status === 'paid' ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                    <span class="font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">
-                        {{ strtoupper($order->payment_status) }}
+                    <span class="w-2 h-2 rounded-full {{ $order->payment_status === 'paid' ? 'bg-emerald-500' : 'bg-purple-500' }}"></span>
+                    <span class="font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-purple-700' }}">
+                        {{ $order->payment_method === 'upi' && $order->payment_status === 'pending' ? 'UPI SUBMITTED' : strtoupper($order->payment_status) }}
                     </span>
                 </div>
+                @if($order->payment_transaction_id)
+                    <div class="text-[11px] font-mono text-slate-600">UTR: {{ $order->payment_transaction_id }}</div>
+                @endif
                 <div class="text-sm font-extrabold text-slate-900 mt-1">₹{{ number_format($order->total_amount, 2) }}</div>
+                @if(is_array($order->payment_payload) && !empty($order->payment_payload['screenshot_url']))
+                    <a href="{{ $order->payment_payload['screenshot_url'] }}" target="_blank" class="inline-block text-[11px] font-bold text-purple-700 hover:underline mt-1">
+                        🖼️ View Attached Payment Screenshot ↗
+                    </a>
+                @endif
             </div>
         </div>
 

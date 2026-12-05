@@ -253,9 +253,26 @@
                     </span>
                 </div>
 
-                <div class="text-xs text-slate-600 space-y-1">
+                <div class="text-xs text-slate-600 space-y-1.5">
                     <div>Payment Method: <span class="font-bold text-slate-900 uppercase">{{ $order->payment_method }}</span></div>
                     <div>Transaction Ref / UTR: <span class="font-mono text-slate-800 font-semibold">{{ $order->payment_transaction_id ?? 'None' }}</span></div>
+                    @if(is_array($order->payment_payload) && !empty($order->payment_payload['upi_app']))
+                        <div>UPI App Used: <span class="font-bold text-purple-700 uppercase">{{ str_replace('_', ' ', $order->payment_payload['upi_app']) }}</span></div>
+                    @endif
+                    @if(is_array($order->payment_payload) && !empty($order->payment_payload['upi_id']))
+                        <div>Paid To UPI: <span class="font-mono text-slate-700">{{ $order->payment_payload['upi_id'] }}</span></div>
+                    @endif
+                    @if(is_array($order->payment_payload) && !empty($order->payment_payload['screenshot_url']))
+                        <div class="pt-2">
+                            <span class="block text-[11px] font-bold text-slate-700 mb-1.5">Payment Screenshot Proof:</span>
+                            <a href="{{ $order->payment_payload['screenshot_url'] }}" target="_blank" class="block rounded-xl overflow-hidden border border-slate-200 hover:border-emerald-500 transition">
+                                <img src="{{ $order->payment_payload['screenshot_url'] }}" alt="Payment Screenshot" class="w-full max-h-56 object-contain bg-slate-50">
+                            </a>
+                            <a href="{{ $order->payment_payload['screenshot_url'] }}" target="_blank" class="inline-block mt-1.5 text-[11px] font-bold text-emerald-700 hover:underline">
+                                🔍 Open Full Screenshot ↗
+                            </a>
+                        </div>
+                    @endif
                 </div>
 
                 <form action="{{ route('admin.orders.payment-status', $order) }}" method="POST" class="space-y-3 pt-3 border-t border-slate-100">

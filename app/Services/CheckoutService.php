@@ -67,8 +67,12 @@ class CheckoutService
 
             // 2. Generate unique order number
             $orderNumber = Order::generateOrderNumber();
-            $paymentMethod = $data['payment_method'] ?? 'cod';
+            $paymentMethod = $data['payment_method'] ?? 'upi';
             $paymentStatus = in_array($paymentMethod, ['razorpay', 'online_simulated']) ? 'paid' : 'pending';
+            $paymentPayload = $data['payment_payload'] ?? null;
+            if (is_array($paymentPayload)) {
+                $paymentPayload['amount_locked'] = (float) $summary['total_amount'];
+            }
 
             // 3. Create Order
             $order = Order::create([
@@ -98,6 +102,7 @@ class CheckoutService
                 'payment_method' => $paymentMethod,
                 'payment_status' => $paymentStatus,
                 'payment_transaction_id' => $data['payment_transaction_id'] ?? ($paymentStatus === 'paid' ? 'TXN-' . strtoupper(uniqid()) : null),
+                'payment_payload' => $paymentPayload,
                 'order_status' => 'confirmed',
             ]);
 

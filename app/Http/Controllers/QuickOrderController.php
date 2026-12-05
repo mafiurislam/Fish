@@ -10,8 +10,11 @@ use App\Models\ProductVariant;
 use App\Models\StoreSetting;
 use App\Models\User;
 use App\Models\ActivityLog;
+use App\Support\PersistentStorage;
+use App\Support\UpiConfig;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -76,7 +79,7 @@ class QuickOrderController extends Controller
     }
 
     /**
-     * Quick direct order submission.
+     * Quick direct order submission (UPI Payment Required First).
      */
     public function quickOrder(Request $request)
     {
@@ -88,6 +91,15 @@ class QuickOrderController extends Controller
             'phone' => 'required|string|min:8|max:20',
             'address' => 'required|string|max:500',
             'notes' => 'nullable|string|max:500',
+            'payment_confirmed' => 'required|accepted',
+            'payment_app' => 'nullable|string|max:40',
+            'payment_transaction_id' => 'nullable|string|max:100',
+            'payment_screenshot' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
+        ], [
+            'payment_confirmed.required' => 'Please complete the UPI payment and click "I Have Paid" before confirming your order.',
+            'payment_confirmed.accepted' => 'Please complete the UPI payment and click "I Have Paid" before confirming your order.',
+            'payment_screenshot.image' => 'Payment screenshot must be a valid image file (JPG, PNG, or WEBP).',
+            'payment_screenshot.max' => 'Payment screenshot must be smaller than 5 MB.',
         ]);
 
         $name = trim($validated['name']);
@@ -135,16 +147,43 @@ class QuickOrderController extends Controller
         $unitLabel = $variant ? $variant->unit_label : $product->base_unit;
         $variantName = $variant ? $variant->name : 'Standard';
 
-        $subtotal = $unitPrice * $quantity;
-        $deliveryFee = (float) StoreSetting::get('default_delivery_fee', 0);
-        $freeThreshold = (float) StoreSetting::get('free_delivery_threshold', 799);
-        if ($freeThreshold > 0 && $subtotal >= $freeThreshold) {
-            $deliveryFee = 0;
+        // Match exact product price locked into the dynamic UPI QR scanner
+        $subtotal = round($unitPrice * $quantity, 2);
+        $deliveryFee = 0.00;
+        $totalAmount = $subtotal;
+
+        // Handle optional payment screenshot upload
+        $screenshotUrl = null;
+        if ($request->hasFile('payment_screenshot') && $request->file('payment_screenshot')->isValid()) {
+            $file = $request->file('payment_screenshot');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+            $filename = 'pay_' . time() . '_' . Str::random(8) . '.' . $ext;
+            $destDir = public_path('uploads/payments');
+            if (!File::isDirectory($destDir)) {
+                File::makeDirectory($destDir, 0755, true);
+            }
+            $file->move($destDir, $filename);
+            PersistentStorage::backupPaymentMedia($filename);
+            $screenshotUrl = '/uploads/payments/' . $filename;
         }
-        $totalAmount = $subtotal + $deliveryFee;
+
+        $paymentApp = trim((string) ($validated['payment_app'] ?? 'upi_qr')) ?: 'upi_qr';
+        $utr = trim((string) ($validated['payment_transaction_id'] ?? ''));
 
         // Generate Order
         $orderNumber = Order::generateOrderNumber();
+
+        $paymentPayload = [
+            'gateway' => 'upi_direct_qr',
+            'upi_id' => UpiConfig::upiId(),
+            'payee_name' => UpiConfig::payeeName(),
+            'upi_app' => $paymentApp,
+            'amount_locked' => $totalAmount,
+            'utr' => $utr !== '' ? $utr : null,
+            'screenshot_url' => $screenshotUrl,
+            'customer_confirmed_paid' => true,
+            'confirmed_at' => now()->toIso8601String(),
+        ];
 
         $order = Order::create([
             'order_number' => $orderNumber,
@@ -161,15 +200,17 @@ class QuickOrderController extends Controller
             'state' => 'West Bengal',
             'pincode' => '736207',
             'address_type' => 'home',
-            'delivery_notes' => $validated['notes'] ?? 'Direct Quick Order',
+            'delivery_notes' => $validated['notes'] ?? 'Direct UPI QR Order',
             'subtotal' => $subtotal,
             'delivery_fee' => $deliveryFee,
             'tax_amount' => 0,
             'discount_amount' => 0,
             'total_amount' => $totalAmount,
-            'payment_method' => 'cod',
+            'payment_method' => 'upi',
             'payment_status' => 'pending',
-            'order_status' => 'pending',
+            'payment_transaction_id' => $utr !== '' ? $utr : null,
+            'payment_payload' => $paymentPayload,
+            'order_status' => 'confirmed',
         ]);
 
         // Add Order Item
@@ -180,7 +221,7 @@ class QuickOrderController extends Controller
             'product_name' => $product->name,
             'variant_name' => $variantName,
             'unit_label' => $unitLabel,
-            'product_type' => $product->type ?? 'live_fish',
+            'product_type' => $product->product_type ?? 'packaged',
             'image_url' => $product->main_image_url,
             'quantity' => $quantity,
             'weight_kg' => 0,
@@ -188,21 +229,33 @@ class QuickOrderController extends Controller
             'total_price' => $subtotal,
         ]);
 
+        $historyComment = 'Direct Order confirmed with UPI payment via ' . strtoupper($paymentApp) . ' (UPI: ' . UpiConfig::upiId() . ')';
+        if ($utr !== '') {
+            $historyComment .= ' • UTR: ' . $utr;
+        }
+        if ($screenshotUrl) {
+            $historyComment .= ' • Screenshot attached';
+        }
+
         OrderStatusHistory::create([
             'order_id' => $order->id,
-            'status' => 'pending',
-            'notes' => 'Direct Order received via storefront quick order form.',
-            'created_by' => $user->name,
+            'status' => 'confirmed',
+            'comment' => $historyComment,
+            'changed_by_user_id' => $user->id,
         ]);
 
-        ActivityLog::record('order_created', $order->id, "Direct quick order placed: {$order->order_number} by {$name}");
+        ActivityLog::record('order_created', $order, "Direct UPI order placed: {$order->order_number} by {$name} (₹{$totalAmount})");
 
         return response()->json([
             'success' => true,
             'order_id' => $order->id,
             'order_number' => $order->order_number,
-            'total_amount' => $order->total_amount,
-            'message' => 'Your order has been received successfully! Our team will contact you shortly.',
+            'total_amount' => (float) $order->total_amount,
+            'payment_method' => 'upi',
+            'payment_app' => $paymentApp,
+            'payment_transaction_id' => $order->payment_transaction_id,
+            'screenshot_url' => $screenshotUrl,
+            'message' => 'Payment received & order confirmed! Our team will dispatch your order shortly.',
             'redirect_url' => route('checkout.success', $order->order_number),
         ]);
     }

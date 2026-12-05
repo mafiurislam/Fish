@@ -51,6 +51,14 @@ Route::get('/uploads/categories/{filename}', function (string $filename) {
     return response()->file($filePath);
 })->where('filename', '[A-Za-z0-9._-]+');
 
+Route::get('/uploads/payments/{filename}', function (string $filename) {
+    $filePath = \App\Support\PersistentStorage::restorePaymentMediaIfBackedUp($filename);
+    if (!$filePath || !is_file($filePath)) {
+        abort(404);
+    }
+    return response()->file($filePath);
+})->where('filename', '[A-Za-z0-9._-]+');
+
 // Catalog & Browsing
 Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/fresh-vegetables', [CatalogController::class, 'vegetables'])->name('products.vegetables');

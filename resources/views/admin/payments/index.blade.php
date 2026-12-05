@@ -93,7 +93,7 @@
                             </div>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" name="enable_cod" value="1" {{ ($settings['enable_cod'] ?? '1') == '1' ? 'checked' : '' }} class="sr-only peer">
+                            <input type="checkbox" name="enable_cod" value="1" {{ ($settings['enable_cod'] ?? '0') == '1' ? 'checked' : '' }} class="sr-only peer">
                             <div class="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
                         </label>
                     </div>
@@ -120,11 +120,18 @@
                     <div class="space-y-2 text-xs">
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">Merchant UPI ID / VPA</label>
-                            <input type="text" name="upi_id" value="{{ $settings['upi_id'] ?? '8101606592@upi' }}" placeholder="e.g. 8101606592@upi" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                            <input type="text" name="upi_id" value="{{ $settings['upi_id'] ?? \App\Support\UpiConfig::DEFAULT_UPI_ID }}" placeholder="e.g. 8101606592@axl" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-hidden font-mono">
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">Payee Name</label>
-                            <input type="text" name="upi_payee_name" value="{{ $settings['upi_payee_name'] ?? 'Nilkumar Das (NKD Aquatic)' }}" placeholder="Nilkumar Das" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                            <input type="text" name="upi_payee_name" value="{{ $settings['upi_payee_name'] ?? \App\Support\UpiConfig::DEFAULT_PAYEE_NAME }}" placeholder="NILKUMAR DAS" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                        </div>
+                        <div class="pt-1 flex items-center gap-2.5 bg-white border border-purple-200 rounded-xl p-2">
+                            <img src="{{ \App\Support\UpiConfig::staticQrUrl() }}" alt="UPI QR Scanner" class="w-12 h-12 rounded-lg object-contain border border-slate-100">
+                            <div class="text-[11px] leading-snug">
+                                <div class="font-bold text-purple-900">Active Dynamic QR Enabled</div>
+                                <div class="text-slate-500">Auto-fills product price for PhonePe, GPay, Paytm &amp; BHIM.</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -251,7 +258,12 @@
                         @forelse($transactions as $txn)
                             <tr class="hover:bg-slate-50/70 transition">
                                 <td class="p-4 font-mono font-bold text-slate-800">
-                                    {{ $txn->payment_transaction_id ?: 'TXN-' . strtoupper(substr(md5($txn->id . $txn->order_number), 0, 10)) }}
+                                    <div>{{ $txn->payment_transaction_id ?: 'TXN-' . strtoupper(substr(md5($txn->id . $txn->order_number), 0, 10)) }}</div>
+                                    @if(is_array($txn->payment_payload) && !empty($txn->payment_payload['screenshot_url']))
+                                        <a href="{{ $txn->payment_payload['screenshot_url'] }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[10px] font-sans font-bold text-purple-700 hover:underline">
+                                            🖼️ View Screenshot
+                                        </a>
+                                    @endif
                                 </td>
                                 <td class="p-4 font-mono font-bold text-emerald-600">
                                     <a href="{{ route('admin.orders.show', $txn) }}" class="hover:underline">

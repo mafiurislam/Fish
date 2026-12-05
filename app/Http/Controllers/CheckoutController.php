@@ -9,7 +9,11 @@ use App\Models\Order;
 use App\Models\StoreSetting;
 use App\Services\CartService;
 use App\Services\CheckoutService;
+use App\Support\PersistentStorage;
+use App\Support\UpiConfig;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Exception;
 
 class CheckoutController extends Controller
@@ -64,6 +68,7 @@ class CheckoutController extends Controller
         $deliveryCharge = $pincodeRecord ? $pincodeRecord->delivery_charge : 40.0;
 
         $summary = $this->cartService->getSummary($deliveryCharge);
+        $upiConfig = UpiConfig::frontendConfig();
 
         return view('pages.checkout.index', compact(
             'cart',
@@ -73,7 +78,8 @@ class CheckoutController extends Controller
             'deliverySlots',
             'deliveryDates',
             'initialPincode',
-            'pincodeRecord'
+            'pincodeRecord',
+            'upiConfig'
         ));
     }
 
@@ -121,11 +127,48 @@ class CheckoutController extends Controller
             'delivery_date' => 'required|date',
             'delivery_slot' => 'required|string|max:100',
             'delivery_notes' => 'nullable|string|max:500',
-            'payment_method' => 'required|string|in:cod,razorpay,online_simulated',
+            'payment_method' => 'required|string|in:upi,cod,razorpay,online_simulated',
+            'payment_confirmed' => 'required_if:payment_method,upi|accepted',
+            'payment_app' => 'nullable|string|max:40',
+            'payment_transaction_id' => 'nullable|string|max:100',
+            'payment_screenshot' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'save_address' => 'nullable|boolean',
         ];
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, [
+            'payment_confirmed.required_if' => 'Please complete the UPI payment and confirm "I Have Paid" before placing your order.',
+            'payment_confirmed.accepted' => 'Please complete the UPI payment and confirm "I Have Paid" before placing your order.',
+        ]);
+
+        // Handle optional payment screenshot upload for UPI payments
+        if ($validated['payment_method'] === 'upi') {
+            $screenshotUrl = null;
+            if ($request->hasFile('payment_screenshot') && $request->file('payment_screenshot')->isValid()) {
+                $file = $request->file('payment_screenshot');
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+                $filename = 'pay_' . time() . '_' . Str::random(8) . '.' . $ext;
+                $destDir = public_path('uploads/payments');
+                if (!File::isDirectory($destDir)) {
+                    File::makeDirectory($destDir, 0755, true);
+                }
+                $file->move($destDir, $filename);
+                PersistentStorage::backupPaymentMedia($filename);
+                $screenshotUrl = '/uploads/payments/' . $filename;
+            }
+
+            $utr = trim((string) ($validated['payment_transaction_id'] ?? ''));
+            $validated['payment_transaction_id'] = $utr !== '' ? $utr : null;
+            $validated['payment_payload'] = [
+                'gateway' => 'upi_direct_qr',
+                'upi_id' => UpiConfig::upiId(),
+                'payee_name' => UpiConfig::payeeName(),
+                'upi_app' => trim((string) ($validated['payment_app'] ?? 'upi_qr')) ?: 'upi_qr',
+                'utr' => $validated['payment_transaction_id'],
+                'screenshot_url' => $screenshotUrl,
+                'customer_confirmed_paid' => true,
+                'confirmed_at' => now()->toIso8601String(),
+            ];
+        }
 
         // Optionally save address for logged-in user
         if (auth()->check() && $request->boolean('save_address')) {

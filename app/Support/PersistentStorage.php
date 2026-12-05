@@ -67,6 +67,11 @@ class PersistentStorage
         self::backupMedia('categories', $filename);
     }
 
+    public static function backupPaymentMedia(string $filename): void
+    {
+        self::backupMedia('payments', $filename);
+    }
+
     public static function backupMedia(string $folder, string $filename): void
     {
         $externalDir = self::externalUploadsDir($folder);
@@ -117,6 +122,11 @@ class PersistentStorage
     public static function restoreCategoryMediaIfBackedUp(string $filename): ?string
     {
         return self::restoreMediaIfBackedUp('categories', $filename);
+    }
+
+    public static function restorePaymentMediaIfBackedUp(string $filename): ?string
+    {
+        return self::restoreMediaIfBackedUp('payments', $filename);
     }
 
     public static function restoreMediaIfBackedUp(string $folder, string $filename): ?string
