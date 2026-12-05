@@ -66,8 +66,8 @@ class UpiPaymentOrderTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('8101606592@axl');
         $response->assertSee('NILKUMAR DAS');
-        $response->assertSee('do_qr_canvas');
-        $response->assertSee('qrcode.min.js');
+        $response->assertSee('launchDirectUpiPayment');
+        $response->assertDontSee('do_step_2');
         $response->assertSee('upi-qr.js');
     }
 
@@ -194,7 +194,7 @@ class UpiPaymentOrderTest extends TestCase
         $page->assertStatus(200);
         $page->assertSee('8101606592@axl');
         $page->assertSee('NILKUMAR DAS');
-        $page->assertSee('co_qr_canvas');
+        $page->assertSee('launchCheckoutUpi');
         $page->assertDontSee('Cash on Delivery (COD)');
 
         // Missing payment_confirmed should fail validation

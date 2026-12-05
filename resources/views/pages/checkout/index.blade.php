@@ -11,28 +11,37 @@
          pincodeValid: true,
          pincodeMessage: '{{ $pincodeRecord ? 'Delivering to ' . $pincodeRecord->area_name : '' }}',
          paymentMethod: 'upi',
-         selectedUpiApp: 'upi_qr',
+         selectedUpiApp: 'upi',
+         paymentLaunched: false,
          paymentConfirmed: false,
+         showDesktopQr: false,
+         showOptionalProof: false,
          totalAmount: {{ (float) $summary['total_amount'] }},
          deliveryFee: {{ (float) $summary['delivery_fee'] }},
          init() {
-             this.$nextTick(() => this.refreshCheckoutQr());
-         },
-         refreshCheckoutQr() {
-             if (!window.NkdUpiPay) return;
-             const canvas = document.getElementById('co_qr_canvas');
-             const panel = document.getElementById('co_upi_panel');
-             const note = 'NKD Aquatic Fish Cart Order';
-             window.NkdUpiPay.renderQrToCanvas(canvas, this.totalAmount, note);
-             window.NkdUpiPay.updateAppLinks(panel, this.totalAmount, note, (appKey) => {
-                 this.selectedUpiApp = appKey;
+             document.addEventListener('visibilitychange', () => {
+                 if (document.visibilityState === 'visible' && this.paymentLaunched) {
+                     this.paymentConfirmed = true;
+                 }
              });
          },
-         downloadCheckoutQr() {
-             const canvas = document.getElementById('co_qr_canvas');
-             if (window.NkdUpiPay && canvas) {
-                 window.NkdUpiPay.downloadBrandedQr(canvas, this.totalAmount, 'NKD Aquatic Fish Checkout');
+         launchCheckoutUpi() {
+             if (window.NkdUpiPay) {
+                 window.NkdUpiPay.launchDirectUpiApp(this.totalAmount, 'NKD Aquatic Fish Order', this.selectedUpiApp);
              }
+             this.paymentLaunched = true;
+             this.paymentConfirmed = true;
+         },
+         toggleCheckoutDesktopQr() {
+             this.showDesktopQr = !this.showDesktopQr;
+             if (this.showDesktopQr) {
+                 this.$nextTick(() => this.refreshCheckoutQr());
+             }
+         },
+         refreshCheckoutQr() {
+             if (!window.NkdUpiPay || !this.showDesktopQr) return;
+             const canvas = document.getElementById('co_qr_canvas');
+             window.NkdUpiPay.renderQrToCanvas(canvas, this.totalAmount, 'NKD Aquatic Fish Order');
          },
          fillSavedAddress(addr) {
              this.selectedAddressId = addr.id;
@@ -305,120 +314,82 @@
                     </div>
                 </div>
 
-                <!-- 4. Payment Method (Online UPI QR Only — Auto-Filled Exact Total) -->
+                <!-- 4. Payment Method (Instant Direct UPI App Launch — No Separate QR Screen) -->
                 <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-800 text-xs font-bold flex items-center justify-center">4</span>
-                            <h2 class="text-base font-bold text-slate-900 font-heading">Scan &amp; Pay via UPI (Required Before Order Confirm)</h2>
+                            <h2 class="text-base font-bold text-slate-900 font-heading">Instant UPI Payment (PhonePe / GPay / Paytm)</h2>
                         </div>
-                        <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">PhonePe • GPay • Paytm</span>
+                        <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Auto-Filled Amount</span>
                     </div>
 
-                    <div class="nkd-qr-card" id="co_upi_panel">
-                        <div class="nkd-phonepe-brand">
-                            <span class="nkd-phonepe-icon">पे</span>
-                            <span class="nkd-phonepe-wordmark">PhonePe</span>
-                        </div>
-                        <div class="nkd-accepted-badge">ACCEPTED HERE</div>
-                        <div class="nkd-scan-subtitle">Scan &amp; Pay Using PhonePe, Google Pay, Paytm or Any UPI App</div>
-
-                        <div class="nkd-amount-lock-pill">
-                            <span>Auto-Filled Amount:</span>
-                            <strong x-text="'₹' + totalAmount.toFixed(2)">₹{{ number_format($summary['total_amount'], 2) }}</strong>
-                        </div>
-
-                        <div class="nkd-qr-canvas-wrap">
-                            <canvas id="co_qr_canvas" width="360" height="360" aria-label="Checkout UPI Payment QR Code"></canvas>
-                        </div>
-
-                        <div class="nkd-payee-name">{{ $upiConfig['payee_name'] }}</div>
-                        <div class="nkd-upi-id-row">
-                            <span>UPI ID:</span>
-                            <span class="nkd-upi-id-text">{{ $upiConfig['upi_id'] }}</span>
-                            <button type="button" onclick="window.NkdUpiPay && window.NkdUpiPay.copyUpiId(this)" class="nkd-copy-btn">
-                                Copy
-                            </button>
-                        </div>
-
-                        <div class="nkd-accepted-logos">
-                            <span class="nkd-mini-chip">PhonePe</span>
-                            <span class="nkd-mini-chip">Google Pay</span>
-                            <span class="nkd-mini-chip">Paytm</span>
-                            <span class="nkd-mini-chip">BHIM UPI</span>
-                            <span class="nkd-mini-chip">Amazon Pay</span>
-                        </div>
-
-                        <div class="nkd-qr-utility-row">
-                            <button type="button" @click="downloadCheckoutQr()" class="nkd-qr-util-btn">
-                                ⬇️ Save QR to Phone
-                            </button>
-                            <a href="{{ $upiConfig['static_qr_url'] }}" target="_blank" rel="noopener" class="nkd-qr-util-btn">
-                                🖼️ View Official PhonePe QR
-                            </a>
-                        </div>
-
-                        <div class="nkd-upi-apps-section">
-                            <div class="nkd-upi-apps-label">Or Tap Your UPI App to Pay Directly</div>
-                            <div class="nkd-upi-apps-grid">
-                                <a href="#" data-upi-app="phonepe" class="nkd-upi-app-btn nkd-app-phonepe">
-                                    <span class="nkd-app-dot" style="background:rgba(255,255,255,0.22);color:#fff;">पे</span>
-                                    <span>PhonePe</span>
-                                </a>
-                                <a href="#" data-upi-app="gpay" class="nkd-upi-app-btn nkd-app-gpay">
-                                    <span class="nkd-app-dot" style="background:#eff6ff;color:#1d4ed8;">G</span>
-                                    <span>Google Pay</span>
-                                </a>
-                                <a href="#" data-upi-app="paytm" class="nkd-upi-app-btn nkd-app-paytm">
-                                    <span class="nkd-app-dot" style="background:rgba(255,255,255,0.25);color:#fff;">P</span>
-                                    <span>Paytm</span>
-                                </a>
-                                <a href="#" data-upi-app="upi" class="nkd-upi-app-btn nkd-app-bhim">
-                                    <span class="nkd-app-dot" style="background:rgba(255,255,255,0.22);color:#fff;">₹</span>
-                                    <span>Any UPI App</span>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Optional UTR & Screenshot -->
-                        <div class="nkd-proof-box">
-                            <div class="nkd-proof-title">
-                                <span>📎 Payment Screenshot / UTR</span>
-                                <span class="nkd-optional-tag">Optional</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">UTR / UPI Transaction ID (optional)</label>
-                                    <input type="text"
-                                           name="payment_transaction_id"
-                                           value="{{ old('payment_transaction_id') }}"
-                                           maxlength="100"
-                                           placeholder="e.g. 421598761234"
-                                           class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 focus:border-emerald-500 outline-hidden">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Upload Payment Screenshot (optional)</label>
-                                    <input type="file"
-                                           name="payment_screenshot"
-                                           accept="image/*"
-                                           class="w-full text-[11px] text-slate-600 bg-white border border-slate-200 rounded-xl p-1.5 cursor-pointer">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <div class="font-extrabold text-slate-900 text-sm">Pay Directly From Your Phone UPI App</div>
+                                <div class="text-slate-500 mt-0.5">
+                                    Payee: <strong class="text-slate-800">{{ $upiConfig['payee_name'] }}</strong> • UPI: <span class="font-mono font-bold text-purple-800">{{ $upiConfig['upi_id'] }}</span>
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Payment Confirmation Toggle -->
-                        <label class="mt-3 p-3.5 rounded-2xl border-2 cursor-pointer flex items-center gap-3 text-left transition"
-                               :class="paymentConfirmed ? 'border-emerald-600 bg-emerald-50' : 'border-amber-300 bg-amber-50/70'">
-                            <input type="checkbox"
-                                   name="payment_confirmed"
-                                   value="1"
-                                   x-model="paymentConfirmed"
-                                   required
-                                   class="w-5 h-5 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 flex-shrink-0">
-                            <span class="text-xs font-bold text-slate-800">
-                                I have paid <strong class="text-emerald-700" x-text="'₹' + totalAmount.toFixed(2)"></strong> via PhonePe / Google Pay / Paytm / UPI to <strong>{{ $upiConfig['payee_name'] }}</strong> ({{ $upiConfig['upi_id'] }}).
+                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-purple-100 text-purple-900 font-black text-sm" x-text="'₹' + totalAmount.toFixed(2)">
+                                ₹{{ number_format($summary['total_amount'], 2) }}
                             </span>
-                        </label>
+                        </div>
+
+                        <!-- Compact App Preference Selector -->
+                        <div class="nkd-quick-app-pills">
+                            <button type="button" @click="selectedUpiApp = 'upi'" :class="selectedUpiApp === 'upi' ? 'nkd-app-pill is-active' : 'nkd-app-pill'">
+                                ⚡ Auto / All UPI
+                            </button>
+                            <button type="button" @click="selectedUpiApp = 'phonepe'" :class="selectedUpiApp === 'phonepe' ? 'nkd-app-pill is-active' : 'nkd-app-pill'">
+                                पे PhonePe
+                            </button>
+                            <button type="button" @click="selectedUpiApp = 'gpay'" :class="selectedUpiApp === 'gpay' ? 'nkd-app-pill is-active' : 'nkd-app-pill'">
+                                G Google Pay
+                            </button>
+                            <button type="button" @click="selectedUpiApp = 'paytm'" :class="selectedUpiApp === 'paytm' ? 'nkd-app-pill is-active' : 'nkd-app-pill'">
+                                P Paytm
+                            </button>
+                        </div>
+
+                        <div x-show="paymentLaunched" x-cloak class="nkd-inline-pay-status space-y-2">
+                            <div class="font-extrabold text-purple-950">
+                                📱 UPI App Opened for <span x-text="'₹' + totalAmount.toFixed(2)"></span> — Complete payment and click "Payment Done — Confirm Order"!
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" @click="launchCheckoutUpi()" class="nkd-qr-util-btn">🔄 Open UPI App Again</button>
+                                <button type="button" onclick="window.NkdUpiPay && window.NkdUpiPay.copyUpiId(this)" class="nkd-qr-util-btn">📋 Copy {{ $upiConfig['upi_id'] }}</button>
+                                <button type="button" @click="toggleCheckoutDesktopQr()" class="nkd-qr-util-btn">💻 Paying on PC? QR</button>
+                            </div>
+                        </div>
+
+                        <!-- Optional Desktop QR Fallback (Hidden by default) -->
+                        <div x-show="showDesktopQr" x-cloak class="pt-2 text-center">
+                            <div class="nkd-qr-canvas-wrap" style="padding:6px;">
+                                <canvas id="co_qr_canvas" width="360" height="360" style="width:164px;height:164px;" aria-label="Desktop Checkout UPI QR"></canvas>
+                            </div>
+                            <div class="text-[11px] font-bold text-slate-600 mt-1">{{ $upiConfig['payee_name'] }} • {{ $upiConfig['upi_id'] }}</div>
+                        </div>
+
+                        <!-- Optional Proof Toggle -->
+                        <div>
+                            <button type="button" @click="showOptionalProof = !showOptionalProof" class="text-[11px] font-bold text-slate-500 hover:text-purple-700 underline cursor-pointer">
+                                + Add UTR / Payment Screenshot (Optional)
+                            </button>
+                            <div x-show="showOptionalProof" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 pt-2 border-t border-slate-200">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">UTR / UPI Ref No. (optional)</label>
+                                    <input type="text" name="payment_transaction_id" value="{{ old('payment_transaction_id') }}" maxlength="100" placeholder="e.g. 421598761234" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 outline-hidden">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Payment Screenshot (optional)</label>
+                                    <input type="file" name="payment_screenshot" accept="image/*" class="w-full text-[11px] text-slate-600 bg-white border border-slate-200 rounded-xl p-1.5 cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="payment_confirmed" :value="paymentConfirmed ? '1' : ''">
                     </div>
                 </div>
 
@@ -491,18 +462,31 @@
                         </div>
                     @endif
 
-                    <!-- Place Order Button -->
-                    <div class="pt-2">
-                        <button type="submit"
+                    <!-- Direct UPI Launch & Confirm Order Button -->
+                    <div class="pt-2 space-y-2">
+                        <button type="button"
+                                x-show="!paymentLaunched"
                                 @if(!$summary['is_min_order_met'] || $summary['subtotal'] < 100)
                                     onclick="event.preventDefault(); window.showNotificationToast('Minimum purchase amount is ₹100. Please add more products to your cart to continue.', 'warning'); return false;"
+                                @else
+                                    @click="launchCheckoutUpi()"
                                 @endif
-                                :disabled="!pincodeValid || !paymentConfirmed"
-                                class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-sm py-4 px-6 rounded-2xl shadow-xl shadow-emerald-600/25 hover:shadow-emerald-600/35 transition flex items-center justify-center gap-2 cursor-pointer">
-                            <span>✅ I Have Paid <span x-text="'₹' + totalAmount.toFixed(2)"></span> — Confirm Order</span>
+                                :disabled="!pincodeValid"
+                                class="nkd-proceed-pay-btn disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span>⚡ Proceed to Pay <span x-text="'₹' + totalAmount.toFixed(2)"></span></span>
+                            <span>&rarr;</span>
                         </button>
-                        <p x-show="!paymentConfirmed" class="text-[11px] text-amber-700 font-semibold text-center mt-2">
-                            Complete UPI payment in Step 4 and tick "I have paid" to unlock order confirmation.
+
+                        <button type="submit"
+                                x-show="paymentLaunched"
+                                x-cloak
+                                :disabled="!pincodeValid || !paymentConfirmed"
+                                class="nkd-paid-confirm-btn nkd-pulse-ready">
+                            <span>✅ Payment Done (<span x-text="'₹' + totalAmount.toFixed(2)"></span>) — Confirm Order</span>
+                        </button>
+
+                        <p x-show="!paymentLaunched" class="text-[11px] text-slate-500 text-center">
+                            Opens PhonePe, Google Pay, Paytm or your UPI app directly with exact total pre-filled.
                         </p>
                     </div>
 

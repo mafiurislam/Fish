@@ -491,3 +491,58 @@
         padding: 9px 7px;
     }
 }
+
+/* Compact Single-Screen Instant UPI App Pills */
+.nkd-quick-app-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+@media (min-width: 480px) {
+    .nkd-quick-app-pills {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.nkd-app-pill {
+    padding: 7px 6px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.nkd-app-pill:hover {
+    border-color: #a855f7;
+    color: #5f259f;
+}
+
+.nkd-app-pill.is-active {
+    background: #5f259f;
+    border-color: #5f259f;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(95, 37, 159, 0.24);
+}
+
+.nkd-inline-pay-status {
+    background: #faf5ff;
+    border: 1.5px solid #d8b4fe;
+    border-radius: 16px;
+    padding: 12px;
+}
+
+.nkd-pulse-ready {
+    animation: nkdReadyPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes nkdReadyPulse {
+    0%, 100% { box-shadow: 0 10px 22px rgba(5, 150, 105, 0.34); }
+    50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.24), 0 12px 26px rgba(5, 150, 105, 0.5); }
+}

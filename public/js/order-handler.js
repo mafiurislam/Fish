@@ -1,5 +1,7 @@
 /**
- * N.K.D Aquatic Fish - Customer Quick Order, Login & Dynamic UPI Payment Flow
+ * N.K.D Aquatic Fish - Customer Quick Order, Login & Instant Direct UPI Launch
+ * Clicking "Proceed to Pay" immediately launches the customer's installed UPI app
+ * (PhonePe, Google Pay, Paytm, BHIM) with the exact product price pre-filled — no QR page!
  */
 
 (function () {
@@ -145,13 +147,15 @@
     };
 
     /**
-     * Direct Order Modal State (2-Step Payment-First Flow)
+     * Direct Order Modal State (Single-Screen Instant UPI Launch)
      */
     window.doUnitPrice = 0;
     window.doMinQty = 1;
     window.doMaxQty = 20;
     window.doProductTitle = '';
-    window.doCurrentStep = 1;
+    window.doSelectedUpiApp = 'upi';
+    window.doPaymentLaunched = false;
+    window.doLaunchedAt = 0;
 
     function getDirectOrderTotal() {
         const qty = parseInt(document.getElementById('do_quantity')?.value || '1', 10);
@@ -169,56 +173,37 @@
         setTxt('do_subtotal_calc', formatted);
         setTxt('do_total_calc', formatted);
         setTxt('do_proceed_amount', formatted);
-        setTxt('do_qr_amount_badge', formatted);
+        setTxt('do_launched_amount', formatted);
         setTxt('do_confirm_amount', formatted);
 
-        const qty = parseInt(document.getElementById('do_quantity')?.value || '1', 10);
-        setTxt('do_pay_product_summary', `${window.doProductTitle} × ${qty}`);
-    }
-
-    function renderDirectOrderQr() {
-        if (!window.NkdUpiPay) return;
-        const total = getDirectOrderTotal();
-        const qty = parseInt(document.getElementById('do_quantity')?.value || '1', 10);
-        const note = `${window.doProductTitle || 'NKD Fish'} x${qty}`;
-
-        const canvas = document.getElementById('do_qr_canvas');
-        window.NkdUpiPay.renderQrToCanvas(canvas, total, note);
-
-        const panel = document.getElementById('do_upi_panel');
-        window.NkdUpiPay.updateAppLinks(panel, total, note, function (selectedApp) {
-            const appInput = document.getElementById('do_payment_app');
-            if (appInput) appInput.value = selectedApp;
-        });
-    }
-
-    function setDirectOrderStep(step) {
-        window.doCurrentStep = step;
-        const s1 = document.getElementById('do_step_1');
-        const s2 = document.getElementById('do_step_2');
-        const p1 = document.getElementById('do_step_pill_1');
-        const p2 = document.getElementById('do_step_pill_2');
-        const sub = document.getElementById('do_header_subtitle');
-        const err = document.getElementById('directOrderError');
-
-        if (err) err.classList.add('hidden');
-
-        if (step === 1) {
-            if (s1) s1.classList.remove('hidden');
-            if (s2) s2.classList.add('hidden');
-            if (p1) { p1.classList.add('is-active'); p1.classList.remove('is-done'); }
-            if (p2) { p2.classList.remove('is-active', 'is-done'); }
-            if (sub) sub.textContent = 'Step 1 of 2: Enter delivery details, then pay via UPI QR';
-        } else {
-            if (s1) s1.classList.add('hidden');
-            if (s2) s2.classList.remove('hidden');
-            if (p1) { p1.classList.remove('is-active'); p1.classList.add('is-done'); }
-            if (p2) { p2.classList.add('is-active'); }
-            if (sub) sub.textContent = 'Step 2 of 2: Pay exact price via PhonePe, GPay, Paytm or any UPI app';
-            refreshDirectOrderPriceDisplays();
-            renderDirectOrderQr();
+        // If desktop fallback QR is currently visible, update it too
+        const qrWrap = document.getElementById('do_desktop_qr_wrap');
+        if (qrWrap && !qrWrap.classList.contains('hidden')) {
+            renderDesktopFallbackQr();
         }
     }
+
+    function renderDesktopFallbackQr() {
+        if (!window.NkdUpiPay) return;
+        const canvas = document.getElementById('do_qr_canvas');
+        if (!canvas) return;
+        const qty = parseInt(document.getElementById('do_quantity')?.value || '1', 10);
+        const note = `${window.doProductTitle || 'NKD Fish'} x${qty}`;
+        window.NkdUpiPay.renderQrToCanvas(canvas, getDirectOrderTotal(), note);
+    }
+
+    window.selectDirectOrderUpiApp = function (appKey) {
+        window.doSelectedUpiApp = appKey || 'upi';
+        const hiddenInput = document.getElementById('do_payment_app');
+        if (hiddenInput) hiddenInput.value = window.doSelectedUpiApp;
+
+        const selector = document.getElementById('do_app_selector');
+        if (selector) {
+            selector.querySelectorAll('[data-select-app]').forEach((btn) => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-select-app') === window.doSelectedUpiApp);
+            });
+        }
+    };
 
     window.adjustDirectOrderQty = function (delta) {
         const qtyInput = document.getElementById('do_quantity');
@@ -240,9 +225,6 @@
         qtyInput.value = next;
         document.getElementById('do_display_qty').textContent = next;
         refreshDirectOrderPriceDisplays();
-        if (window.doCurrentStep === 2) {
-            renderDirectOrderQr();
-        }
     };
 
     window.triggerDirectOrder = function (productId, variantId = null, qty = 1, productTitle = '', price = 0, imageUrl = '', variantName = 'Standard', minQty = 1, maxQty = 20) {
@@ -254,15 +236,15 @@
             window.doMinQty = Math.max(1, parseInt(minQty || 1, 10));
             window.doMaxQty = Math.max(window.doMinQty, parseInt(maxQty || 20, 10));
             window.doProductTitle = productTitle || 'Product';
+            window.doPaymentLaunched = false;
+            window.doLaunchedAt = 0;
 
             let safeQty = Math.max(window.doMinQty, Math.min(window.doMaxQty, parseInt(qty || window.doMinQty, 10)));
 
             document.getElementById('do_product_id').value = productId;
             document.getElementById('do_variant_id').value = variantId || '';
             document.getElementById('do_quantity').value = safeQty;
-            if (document.getElementById('do_payment_app')) {
-                document.getElementById('do_payment_app').value = 'upi_qr';
-            }
+            window.selectDirectOrderUpiApp('upi');
 
             document.getElementById('do_product_title').textContent = productTitle;
             document.getElementById('do_product_price').textContent = '₹' + Number(price).toFixed(2);
@@ -283,13 +265,26 @@
                 document.getElementById('do_phone').value = window.currentUser.phone || '';
             }
 
-            // Reset optional proof fields
+            // Reset modal UI to fresh single-screen state (no QR shown!)
+            const launchArea = document.getElementById('do_pay_launch_area');
+            const afterArea = document.getElementById('do_after_launch_area');
+            const qrWrap = document.getElementById('do_desktop_qr_wrap');
+            const proofWrap = document.getElementById('do_optional_proof_wrap');
+            const submitBtn = document.getElementById('do_submit_btn');
+            const errBox = document.getElementById('directOrderError');
+
+            if (launchArea) launchArea.classList.remove('hidden');
+            if (afterArea) afterArea.classList.add('hidden');
+            if (qrWrap) qrWrap.classList.add('hidden');
+            if (proofWrap) proofWrap.classList.add('hidden');
+            if (submitBtn) submitBtn.classList.remove('nkd-pulse-ready');
+            if (errBox) errBox.classList.add('hidden');
+
             const utrEl = document.getElementById('do_utr');
             if (utrEl) utrEl.value = '';
             window.clearDirectOrderScreenshot();
 
             refreshDirectOrderPriceDisplays();
-            setDirectOrderStep(1);
             modal.classList.remove('hidden');
         };
 
@@ -300,7 +295,11 @@
         }
     };
 
-    window.proceedToDirectOrderPayment = function () {
+    /**
+     * Immediately launch customer's installed UPI app (PhonePe / GPay / Paytm / BHIM)
+     * directly with the exact product price pre-filled — NO intermediate QR screen!
+     */
+    window.launchDirectUpiPayment = function (isRetry = false) {
         const errBox = document.getElementById('directOrderError');
         const errText = document.getElementById('directOrderErrorText');
         const name = document.getElementById('do_name')?.value.trim() || '';
@@ -308,7 +307,7 @@
         const address = document.getElementById('do_address')?.value.trim() || '';
 
         if (!name || !phone || !address) {
-            errText.textContent = 'Please fill in your name, phone number, and delivery address first to open the UPI payment scanner.';
+            errText.textContent = 'Please fill in your name, phone number, and delivery address first.';
             errBox.classList.remove('hidden');
             return;
         }
@@ -319,18 +318,67 @@
             return;
         }
 
-        setDirectOrderStep(2);
-    };
+        if (errBox) errBox.classList.add('hidden');
 
-    window.backToDirectOrderDetails = function () {
-        setDirectOrderStep(1);
-    };
+        const total = getDirectOrderTotal();
+        const qty = parseInt(document.getElementById('do_quantity')?.value || '1', 10);
+        const note = `${window.doProductTitle || 'NKD Fish'} x${qty}`;
 
-    window.downloadDirectOrderQr = function () {
-        const canvas = document.getElementById('do_qr_canvas');
-        if (window.NkdUpiPay && canvas) {
-            window.NkdUpiPay.downloadBrandedQr(canvas, getDirectOrderTotal(), window.doProductTitle);
+        // 1. Synchronously fire native UPI deep link into customer's phone payment app!
+        if (window.NkdUpiPay) {
+            window.NkdUpiPay.launchDirectUpiApp(total, note, window.doSelectedUpiApp || 'upi');
         }
+
+        // 2. Switch inline button on this SAME screen to "Payment Done — Submit Order"
+        window.doPaymentLaunched = true;
+        window.doLaunchedAt = Date.now();
+        refreshDirectOrderPriceDisplays();
+
+        const launchArea = document.getElementById('do_pay_launch_area');
+        const afterArea = document.getElementById('do_after_launch_area');
+        if (launchArea) launchArea.classList.add('hidden');
+        if (afterArea) afterArea.classList.remove('hidden');
+
+        if (!isRetry && window.showNotificationToast) {
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            window.showNotificationToast(
+                isMobile
+                    ? `Opening your UPI app with ₹${total.toFixed(2)} pre-filled! Return here after payment to confirm order.`
+                    : `UPI link triggered for ₹${total.toFixed(2)}. On PC? Click "Paying on PC? QR" to scan from your phone.`,
+                'info'
+            );
+        }
+    };
+
+    // When customer returns from PhonePe / GPay / Paytm back to browser, pulse the green Submit button!
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && window.doPaymentLaunched) {
+            const modal = document.getElementById('directOrderModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                const submitBtn = document.getElementById('do_submit_btn');
+                if (submitBtn) {
+                    submitBtn.classList.add('nkd-pulse-ready');
+                }
+                if (window.showNotificationToast && Date.now() - window.doLaunchedAt > 2000) {
+                    window.showNotificationToast('Welcome back! Tap "Payment Done — Submit Order" to confirm your order.', 'success');
+                }
+            }
+        }
+    });
+
+    window.toggleDesktopQrFallback = function () {
+        const qrWrap = document.getElementById('do_desktop_qr_wrap');
+        if (!qrWrap) return;
+        const willShow = qrWrap.classList.contains('hidden');
+        qrWrap.classList.toggle('hidden');
+        if (willShow) {
+            renderDesktopFallbackQr();
+        }
+    };
+
+    window.toggleDirectOrderProofFields = function () {
+        const wrap = document.getElementById('do_optional_proof_wrap');
+        if (wrap) wrap.classList.toggle('hidden');
     };
 
     window.previewDirectOrderScreenshot = function (inputEl) {
@@ -370,14 +418,14 @@
     };
 
     /**
-     * Submit Direct Order Form (Only allowed from Step 2 after UPI Payment)
+     * Submit Direct Order Form (Requires UPI Launch First)
      */
     window.submitDirectOrder = function (event) {
         event.preventDefault();
 
-        // Guard: if user presses Enter on Step 1, take them to Step 2 UPI Scanner instead of bypassing payment!
-        if (window.doCurrentStep !== 2) {
-            window.proceedToDirectOrderPayment();
+        // Guard: if customer presses Enter before launching UPI payment, launch UPI app immediately!
+        if (!window.doPaymentLaunched) {
+            window.launchDirectUpiPayment();
             return;
         }
 
@@ -392,7 +440,7 @@
         const phone = document.getElementById('do_phone').value.trim();
         const address = document.getElementById('do_address').value.trim();
         const notes = document.getElementById('do_notes')?.value.trim() || '';
-        const paymentApp = document.getElementById('do_payment_app')?.value || 'upi_qr';
+        const paymentApp = document.getElementById('do_payment_app')?.value || 'upi';
         const utr = document.getElementById('do_utr')?.value.trim() || '';
         const screenshotFile = document.getElementById('do_screenshot')?.files?.[0] || null;
 
@@ -404,6 +452,7 @@
 
         const totalFormatted = '₹' + getDirectOrderTotal().toFixed(2);
         btn.disabled = true;
+        btn.classList.remove('nkd-pulse-ready');
         btn.innerHTML = '<span>⏳ Confirming Payment &amp; Placing Order...</span>';
 
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -432,9 +481,10 @@
         .then(r => r.json().then(data => ({ ok: r.ok, data })))
         .then(({ ok, data }) => {
             btn.disabled = false;
-            btn.innerHTML = `<span>✅ I Have Paid <span id="do_confirm_amount">${totalFormatted}</span> — Confirm Order</span>`;
+            btn.innerHTML = `<span>✅ Payment Done (<span id="do_confirm_amount">${totalFormatted}</span>) — Submit Order</span>`;
 
             if (ok && data.success) {
+                window.doPaymentLaunched = false;
                 window.closeDirectOrderModal();
 
                 const succModal = document.getElementById('orderSuccessModal');
@@ -446,8 +496,8 @@
                         phonepe: 'UPI Online (PhonePe)',
                         gpay: 'UPI Online (Google Pay)',
                         paytm: 'UPI Online (Paytm)',
-                        upi: 'UPI Online (BHIM / Any UPI)',
-                        upi_qr: 'UPI Online (QR Scanner)'
+                        upi: 'UPI Online (PhonePe / GPay / Paytm)',
+                        upi_qr: 'UPI Online'
                     };
                     const pmEl = document.getElementById('succ_payment_method');
                     if (pmEl) pmEl.textContent = appLabels[data.payment_app] || 'UPI Online';
@@ -498,7 +548,7 @@
         })
         .catch(() => {
             btn.disabled = false;
-            btn.innerHTML = `<span>✅ I Have Paid <span id="do_confirm_amount">${totalFormatted}</span> — Confirm Order</span>`;
+            btn.innerHTML = `<span>✅ Payment Done (<span id="do_confirm_amount">${totalFormatted}</span>) — Submit Order</span>`;
             errText.textContent = 'Server connection error. Please try again.';
             errBox.classList.remove('hidden');
         });

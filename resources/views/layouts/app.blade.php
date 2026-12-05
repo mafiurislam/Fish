@@ -14,7 +14,7 @@
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="/css/upi-payment.css?v=20261205">
+    <link rel="stylesheet" href="/css/upi-payment.css?v=20261205b">
 
     <style>
         body {
@@ -338,9 +338,9 @@
         };
         window.NKD_UPI_CONFIG = {!! json_encode(\App\Support\UpiConfig::frontendConfig()) !!};
     </script>
-    <script src="/js/qrcode.min.js?v=20261205"></script>
-    <script src="/js/upi-qr.js?v=20261205"></script>
-    <script src="/js/order-handler.js?v=20261205"></script>
+    <script src="/js/qrcode.min.js?v=20261205b"></script>
+    <script src="/js/upi-qr.js?v=20261205b"></script>
+    <script src="/js/order-handler.js?v=20261205b"></script>
     @stack('scripts')
 </body>
 </html>

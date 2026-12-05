@@ -284,10 +284,33 @@
         });
     };
 
+    /**
+     * Trigger direct native UPI app launch immediately inside user click gesture.
+     * On mobile Android/iOS, `upi://pay?...` opens the native UPI app chooser
+     * (PhonePe, Google Pay, Paytm, BHIM, Amazon Pay, etc.) with exact amount pre-filled!
+     */
+    const launchDirectUpiApp = function (amount, note, appKey) {
+        const uri = buildUpiUri(amount, note, appKey || 'upi');
+
+        // Use a real programmatic anchor click inside the synchronous click event
+        // so Chrome Android / Safari iOS never block custom URL schemes
+        const link = document.createElement('a');
+        link.href = uri;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+            if (link.parentNode) link.parentNode.removeChild(link);
+        }, 300);
+
+        return uri;
+    };
+
     window.NkdUpiPay = {
         getConfig: getConfig,
         formatAmount: formatAmount,
         buildUpiUri: buildUpiUri,
+        launchDirectUpiApp: launchDirectUpiApp,
         renderQrToCanvas: renderQrToCanvas,
         downloadBrandedQr: downloadBrandedQr,
         copyUpiId: copyUpiId,
