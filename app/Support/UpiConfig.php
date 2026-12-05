@@ -61,12 +61,18 @@ class UpiConfig
             $whatsapp = '8101606592';
         }
 
+        $razorpayEnabled = UpiPaymentVerifier::isRazorpayLiveEnabled();
+        $razorpayKeyId = $razorpayEnabled ? trim((string) StoreSetting::get('razorpay_key_id', '')) : null;
+
         return [
             'upi_id' => self::upiId(),
             'payee_name' => self::payeeName(),
             'static_qr_url' => self::staticQrUrl(),
             'store_name' => $storeName,
             'whatsapp' => preg_replace('/[^0-9]/', '', (string) $whatsapp) ?: '8101606592',
+            'strict_verification' => true,
+            'razorpay_enabled' => $razorpayEnabled,
+            'razorpay_key_id' => $razorpayKeyId,
         ];
     }
 }

@@ -12,25 +12,86 @@
          pincodeMessage: '{{ $pincodeRecord ? 'Delivering to ' . $pincodeRecord->area_name : '' }}',
          paymentMethod: 'upi',
          selectedUpiApp: 'upi',
-         paymentLaunched: false,
-         paymentConfirmed: false,
+         waitingForUpiReturn: false,
+         leftBrowserDetected: false,
+         leftBrowserAt: 0,
+         showVerifyPanel: false,
+         notPaidWarning: '',
+         utrInput: '{{ old('payment_transaction_id', '') }}',
+         utrVerified: false,
+         utrStatusMsg: 'Check PhonePe → History → Transfer Details → 12-digit UTR',
+         utrStatusError: false,
+         screenshotValid: false,
          showDesktopQr: false,
-         showOptionalProof: false,
          totalAmount: {{ (float) $summary['total_amount'] }},
          deliveryFee: {{ (float) $summary['delivery_fee'] }},
          init() {
              document.addEventListener('visibilitychange', () => {
-                 if (document.visibilityState === 'visible' && this.paymentLaunched) {
-                     this.paymentConfirmed = true;
+                 if (!this.waitingForUpiReturn) return;
+                 if (document.visibilityState === 'hidden') {
+                     this.leftBrowserDetected = true;
+                     this.leftBrowserAt = Date.now();
+                 } else if (document.visibilityState === 'visible' && this.leftBrowserDetected) {
+                     this.waitingForUpiReturn = false;
+                     const elapsedSec = (Date.now() - this.leftBrowserAt) / 1000;
+                     if (elapsedSec < 5) {
+                         this.notPaidWarning = 'Payment not completed! You returned too quickly before finishing payment in your UPI app. Order confirmation stays locked.';
+                     } else {
+                         this.notPaidWarning = '';
+                         this.showVerifyPanel = true;
+                     }
                  }
              });
          },
          launchCheckoutUpi() {
+             this.notPaidWarning = '';
+             this.waitingForUpiReturn = true;
+             this.leftBrowserDetected = false;
+             this.leftBrowserAt = 0;
              if (window.NkdUpiPay) {
                  window.NkdUpiPay.launchDirectUpiApp(this.totalAmount, 'NKD Aquatic Fish Order', this.selectedUpiApp);
              }
-             this.paymentLaunched = true;
-             this.paymentConfirmed = true;
+             setTimeout(() => {
+                 if (this.waitingForUpiReturn && !this.leftBrowserDetected && document.visibilityState === 'visible') {
+                     this.waitingForUpiReturn = false;
+                     this.notPaidWarning = 'No UPI payment was started. Please select PhonePe / GPay / Paytm and complete payment first (or verify UTR & screenshot if paid from another phone).';
+                 }
+             }, 2500);
+         },
+         verifyCheckoutUtr() {
+             const digits = String(this.utrInput || '').replace(/[^0-9]/g, '').slice(0, 12);
+             this.utrInput = digits;
+             this.utrVerified = false;
+             this.utrStatusError = false;
+             if (digits.length < 12) {
+                 this.utrStatusMsg = digits.length === 0 ? 'Check PhonePe → History → Transfer Details → 12-digit UTR' : `Enter all 12 digits (${digits.length}/12 entered)`;
+                 return;
+             }
+             this.utrStatusMsg = '⏳ Verifying 12-digit UTR on server...';
+             fetch('/customer/verify-upi-utr', {
+                 method: 'POST',
+                 headers: {
+                     'Content-Type': 'application/json',
+                     'Accept': 'application/json',
+                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                 },
+                 body: JSON.stringify({ utr: digits })
+             })
+             .then(r => r.json().then(data => ({ ok: r.ok, data })))
+             .then(({ ok, data }) => {
+                 this.utrVerified = Boolean(ok && data.valid);
+                 this.utrStatusError = !this.utrVerified;
+                 this.utrStatusMsg = (this.utrVerified ? '✓ ' : '✗ ') + (data.message || '');
+             })
+             .catch(() => {
+                 this.utrVerified = false;
+                 this.utrStatusError = true;
+                 this.utrStatusMsg = '✗ Could not verify UTR. Please retry.';
+             });
+         },
+         onCheckoutScreenshot(e) {
+             const file = e.target.files && e.target.files[0];
+             this.screenshotValid = Boolean(file && file.type && file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024);
          },
          toggleCheckoutDesktopQr() {
              this.showDesktopQr = !this.showDesktopQr;
@@ -353,43 +414,62 @@
                             </button>
                         </div>
 
-                        <div x-show="paymentLaunched" x-cloak class="nkd-inline-pay-status space-y-2">
+                        <!-- Returned Without Paying Warning -->
+                        <div x-show="notPaidWarning" x-cloak class="p-3 bg-amber-50 border border-amber-300 text-amber-950 rounded-xl space-y-1.5">
+                            <div class="font-extrabold">🚫 Payment Not Completed!</div>
+                            <div class="text-[11px]" x-text="notPaidWarning"></div>
+                            <button type="button" @click="showVerifyPanel = true; notPaidWarning = ''" class="text-[11px] font-bold text-purple-800 underline cursor-pointer">
+                                Already paid from another phone? Verify 12-digit UTR &amp; Screenshot &rarr;
+                            </button>
+                        </div>
+
+                        <!-- Strict Verification Panel (Only shown after returning from UPI app!) -->
+                        <div x-show="showVerifyPanel" x-cloak class="nkd-inline-pay-status space-y-3">
                             <div class="font-extrabold text-purple-950">
-                                📱 UPI App Opened for <span x-text="'₹' + totalAmount.toFixed(2)"></span> — Complete payment and click "Payment Done — Confirm Order"!
+                                🔒 Verify Your <span x-text="'₹' + totalAmount.toFixed(2)"></span> UPI Payment to Unlock Order Submission
                             </div>
                             <div class="flex flex-wrap gap-2">
-                                <button type="button" @click="launchCheckoutUpi()" class="nkd-qr-util-btn">🔄 Open UPI App Again</button>
+                                <button type="button" @click="launchCheckoutUpi()" class="nkd-qr-util-btn">🔄 Pay Again in UPI App</button>
                                 <button type="button" onclick="window.NkdUpiPay && window.NkdUpiPay.copyUpiId(this)" class="nkd-qr-util-btn">📋 Copy {{ $upiConfig['upi_id'] }}</button>
                                 <button type="button" @click="toggleCheckoutDesktopQr()" class="nkd-qr-util-btn">💻 Paying on PC? QR</button>
                             </div>
-                        </div>
 
-                        <!-- Optional Desktop QR Fallback (Hidden by default) -->
-                        <div x-show="showDesktopQr" x-cloak class="pt-2 text-center">
-                            <div class="nkd-qr-canvas-wrap" style="padding:6px;">
-                                <canvas id="co_qr_canvas" width="360" height="360" style="width:164px;height:164px;" aria-label="Desktop Checkout UPI QR"></canvas>
+                            <!-- Optional Desktop QR Fallback -->
+                            <div x-show="showDesktopQr" x-cloak class="pt-2 text-center">
+                                <div class="nkd-qr-canvas-wrap" style="padding:6px;">
+                                    <canvas id="co_qr_canvas" width="360" height="360" style="width:164px;height:164px;" aria-label="Desktop Checkout UPI QR"></canvas>
+                                </div>
+                                <div class="text-[11px] font-bold text-slate-600 mt-1">{{ $upiConfig['payee_name'] }} • {{ $upiConfig['upi_id'] }}</div>
                             </div>
-                            <div class="text-[11px] font-bold text-slate-600 mt-1">{{ $upiConfig['payee_name'] }} • {{ $upiConfig['upi_id'] }}</div>
-                        </div>
 
-                        <!-- Optional Proof Toggle -->
-                        <div>
-                            <button type="button" @click="showOptionalProof = !showOptionalProof" class="text-[11px] font-bold text-slate-500 hover:text-purple-700 underline cursor-pointer">
-                                + Add UTR / Payment Screenshot (Optional)
-                            </button>
-                            <div x-show="showOptionalProof" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 pt-2 border-t border-slate-200">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">UTR / UPI Ref No. (optional)</label>
-                                    <input type="text" name="payment_transaction_id" value="{{ old('payment_transaction_id') }}" maxlength="100" placeholder="e.g. 421598761234" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 outline-hidden">
+                                    <label class="block text-[11px] font-bold text-slate-800 mb-1">1. 12-Digit UTR / UPI Ref No. <span class="text-rose-600">*</span></label>
+                                    <input type="text"
+                                           name="payment_transaction_id"
+                                           x-model="utrInput"
+                                           @input="verifyCheckoutUtr()"
+                                           inputmode="numeric"
+                                           maxlength="12"
+                                           required
+                                           placeholder="e.g. 421598761234"
+                                           class="w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-wider text-slate-900 outline-hidden">
+                                    <div class="text-[11px] font-semibold mt-1" :class="utrVerified ? 'text-emerald-700' : (utrStatusError ? 'text-rose-600' : 'text-slate-500')" x-text="utrStatusMsg"></div>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Payment Screenshot (optional)</label>
-                                    <input type="file" name="payment_screenshot" accept="image/*" class="w-full text-[11px] text-slate-600 bg-white border border-slate-200 rounded-xl p-1.5 cursor-pointer">
+                                    <label class="block text-[11px] font-bold text-slate-800 mb-1">2. Payment Success Screenshot <span class="text-rose-600">*</span></label>
+                                    <input type="file"
+                                           name="payment_screenshot"
+                                           accept="image/*"
+                                           required
+                                           @change="onCheckoutScreenshot($event)"
+                                           class="w-full text-[11px] text-slate-700 bg-white border-2 border-slate-200 rounded-xl p-1.5 cursor-pointer">
+                                    <div class="text-[11px] font-semibold mt-1" :class="screenshotValid ? 'text-emerald-700' : 'text-slate-500'" x-text="screenshotValid ? '✓ Payment screenshot attached' : 'Upload PhonePe / GPay / Paytm success screenshot'"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <input type="hidden" name="payment_confirmed" :value="paymentConfirmed ? '1' : ''">
+                        <input type="hidden" name="payment_confirmed" :value="(utrVerified && screenshotValid) ? '1' : ''">
                     </div>
                 </div>
 
@@ -462,10 +542,10 @@
                         </div>
                     @endif
 
-                    <!-- Direct UPI Launch & Confirm Order Button -->
+                    <!-- Direct UPI Launch & Strict Verified Confirm Button -->
                     <div class="pt-2 space-y-2">
                         <button type="button"
-                                x-show="!paymentLaunched"
+                                x-show="!showVerifyPanel"
                                 @if(!$summary['is_min_order_met'] || $summary['subtotal'] < 100)
                                     onclick="event.preventDefault(); window.showNotificationToast('Minimum purchase amount is ₹100. Please add more products to your cart to continue.', 'warning'); return false;"
                                 @else
@@ -478,15 +558,15 @@
                         </button>
 
                         <button type="submit"
-                                x-show="paymentLaunched"
+                                x-show="showVerifyPanel"
                                 x-cloak
-                                :disabled="!pincodeValid || !paymentConfirmed"
-                                class="nkd-paid-confirm-btn nkd-pulse-ready">
-                            <span>✅ Payment Done (<span x-text="'₹' + totalAmount.toFixed(2)"></span>) — Confirm Order</span>
+                                :disabled="!pincodeValid || !utrVerified || !screenshotValid"
+                                :class="(utrVerified && screenshotValid) ? 'nkd-paid-confirm-btn nkd-pulse-ready' : 'nkd-paid-confirm-btn'">
+                            <span x-text="(utrVerified && screenshotValid) ? ('✅ Payment Verified (₹' + totalAmount.toFixed(2) + ') — Confirm Order') : '🔒 Enter 12-Digit UTR & Screenshot to Unlock'"></span>
                         </button>
 
-                        <p x-show="!paymentLaunched" class="text-[11px] text-slate-500 text-center">
-                            Opens PhonePe, Google Pay, Paytm or your UPI app directly with exact total pre-filled.
+                        <p x-show="!showVerifyPanel" class="text-[11px] text-slate-500 text-center">
+                            🔒 Payment is mandatory. Opens PhonePe, Google Pay, or Paytm directly with exact total pre-filled.
                         </p>
                     </div>
 

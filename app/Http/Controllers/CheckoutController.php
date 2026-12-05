@@ -11,6 +11,7 @@ use App\Services\CartService;
 use App\Services\CheckoutService;
 use App\Support\PersistentStorage;
 use App\Support\UpiConfig;
+use App\Support\UpiPaymentVerifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -130,18 +131,25 @@ class CheckoutController extends Controller
             'payment_method' => 'required|string|in:upi,cod,razorpay,online_simulated',
             'payment_confirmed' => 'required_if:payment_method,upi|accepted',
             'payment_app' => 'nullable|string|max:40',
-            'payment_transaction_id' => 'nullable|string|max:100',
-            'payment_screenshot' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'payment_transaction_id' => 'required_if:payment_method,upi|nullable|string|max:100',
+            'payment_screenshot' => 'required_if:payment_method,upi|nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'save_address' => 'nullable|boolean',
         ];
 
         $validated = $request->validate($rules, [
-            'payment_confirmed.required_if' => 'Please complete the UPI payment and confirm "I Have Paid" before placing your order.',
-            'payment_confirmed.accepted' => 'Please complete the UPI payment and confirm "I Have Paid" before placing your order.',
+            'payment_confirmed.required_if' => 'Please complete your UPI payment before placing the order.',
+            'payment_confirmed.accepted' => 'Please complete your UPI payment before placing the order.',
+            'payment_transaction_id.required_if' => 'Please enter your valid 12-digit UPI UTR / Transaction Reference Number after completing payment.',
+            'payment_screenshot.required_if' => 'Please upload your PhonePe / GPay / Paytm payment success screenshot to verify payment.',
         ]);
 
-        // Handle optional payment screenshot upload for UPI payments
+        // Strict verification & screenshot upload for UPI payments
         if ($validated['payment_method'] === 'upi') {
+            $utrCheck = UpiPaymentVerifier::validateUtr($validated['payment_transaction_id'] ?? '', true);
+            if (!$utrCheck['valid']) {
+                return back()->withInput()->withErrors(['payment_transaction_id' => $utrCheck['message']]);
+            }
+
             $screenshotUrl = null;
             if ($request->hasFile('payment_screenshot') && $request->file('payment_screenshot')->isValid()) {
                 $file = $request->file('payment_screenshot');
@@ -156,14 +164,13 @@ class CheckoutController extends Controller
                 $screenshotUrl = '/uploads/payments/' . $filename;
             }
 
-            $utr = trim((string) ($validated['payment_transaction_id'] ?? ''));
-            $validated['payment_transaction_id'] = $utr !== '' ? $utr : null;
+            $validated['payment_transaction_id'] = $utrCheck['utr'];
             $validated['payment_payload'] = [
-                'gateway' => 'upi_direct_qr',
+                'gateway' => 'upi_strict_verified',
                 'upi_id' => UpiConfig::upiId(),
                 'payee_name' => UpiConfig::payeeName(),
-                'upi_app' => trim((string) ($validated['payment_app'] ?? 'upi_qr')) ?: 'upi_qr',
-                'utr' => $validated['payment_transaction_id'],
+                'upi_app' => trim((string) ($validated['payment_app'] ?? 'upi')) ?: 'upi',
+                'utr' => $utrCheck['utr'],
                 'screenshot_url' => $screenshotUrl,
                 'customer_confirmed_paid' => true,
                 'confirmed_at' => now()->toIso8601String(),

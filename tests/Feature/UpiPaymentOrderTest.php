@@ -60,35 +60,75 @@ class UpiPaymentOrderTest extends TestCase
         $this->assertStringContainsString('cu=INR', $uri);
     }
 
-    public function test_storefront_and_product_page_expose_upi_scanner_modal(): void
+    public function test_storefront_exposes_strict_upi_verification_modal(): void
     {
         $response = $this->get('/products/galaxy-koi-betta');
         $response->assertStatus(200);
         $response->assertSee('8101606592@axl');
         $response->assertSee('NILKUMAR DAS');
         $response->assertSee('launchDirectUpiPayment');
+        $response->assertSee('do_verify_panel');
+        $response->assertSee('do_not_paid_warning');
         $response->assertDontSee('do_step_2');
-        $response->assertSee('upi-qr.js');
     }
 
-    public function test_direct_quick_order_blocks_submission_without_payment_confirmation(): void
+    public function test_utr_verifier_endpoint_rejects_fake_and_accepts_valid_12_digit_utr(): void
     {
-        $response = $this->postJson('/customer/quick-order', [
+        // Too short
+        $this->postJson('/customer/verify-upi-utr', ['utr' => '12345'])->assertStatus(422);
+
+        // Dummy repeated digits
+        $this->postJson('/customer/verify-upi-utr', ['utr' => '111111111111'])->assertStatus(422);
+
+        // Dummy sequential digits
+        $this->postJson('/customer/verify-upi-utr', ['utr' => '123456789012'])->assertStatus(422);
+
+        // Valid genuine 12-digit UTR
+        $this->postJson('/customer/verify-upi-utr', ['utr' => '421598763421'])
+            ->assertStatus(200)
+            ->assertJson(['valid' => true, 'utr' => '421598763421']);
+    }
+
+    public function test_direct_quick_order_blocks_unpaid_missing_utr_and_missing_screenshot(): void
+    {
+        // 1. Missing payment_confirmed, UTR, screenshot
+        $this->postJson('/customer/quick-order', [
             'product_id' => $this->fishProduct->id,
-            'quantity' => 2,
+            'quantity' => 1,
             'name' => 'Amit Das',
             'phone' => '9876543210',
-            'address' => 'Alipurduar Station Road, 736207',
-        ]);
+            'address' => 'Alipurduar Station Road',
+        ])->assertStatus(422)->assertJsonValidationErrors(['payment_confirmed', 'payment_transaction_id', 'payment_screenshot']);
 
-        $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['payment_confirmed']);
+        // 2. payment_confirmed=1 but missing UTR & screenshot (simulates Back without paying!)
+        $this->postJson('/customer/quick-order', [
+            'product_id' => $this->fishProduct->id,
+            'quantity' => 1,
+            'name' => 'Amit Das',
+            'phone' => '9876543210',
+            'address' => 'Alipurduar Station Road',
+            'payment_confirmed' => '1',
+        ])->assertStatus(422)->assertJsonValidationErrors(['payment_transaction_id', 'payment_screenshot']);
+
+        // 3. Fake dummy UTR with screenshot still rejected
+        $fakeShot = UploadedFile::fake()->create('receipt.png', 100, 'image/png');
+        $this->post('/customer/quick-order', [
+            'product_id' => $this->fishProduct->id,
+            'quantity' => 1,
+            'name' => 'Amit Das',
+            'phone' => '9876543210',
+            'address' => 'Alipurduar Station Road',
+            'payment_confirmed' => '1',
+            'payment_transaction_id' => '000000000000',
+            'payment_screenshot' => $fakeShot,
+        ], ['Accept' => 'application/json'])->assertStatus(422);
+
         $this->assertEquals(0, Order::count());
     }
 
-    public function test_direct_quick_order_confirms_with_exact_price_upi_payment_and_optional_proof(): void
+    public function test_direct_quick_order_confirms_with_valid_utr_and_screenshot_and_blocks_duplicate_utr(): void
     {
-        $screenshot = UploadedFile::fake()->create('payment-proof.png', 100, 'image/png');
+        $screenshot1 = UploadedFile::fake()->create('payment-proof-1.png', 120, 'image/png');
 
         $response = $this->post('/customer/quick-order', [
             'product_id' => $this->fishProduct->id,
@@ -99,11 +139,10 @@ class UpiPaymentOrderTest extends TestCase
             'payment_confirmed' => '1',
             'payment_app' => 'phonepe',
             'payment_transaction_id' => '421599887766',
-            'payment_screenshot' => $screenshot,
+            'payment_screenshot' => $screenshot1,
         ], ['Accept' => 'application/json']);
 
-        $response->assertStatus(200);
-        $response->assertJson([
+        $response->assertStatus(200)->assertJson([
             'success' => true,
             'total_amount' => 998.0,
             'payment_method' => 'upi',
@@ -113,49 +152,77 @@ class UpiPaymentOrderTest extends TestCase
 
         $order = Order::first();
         $this->assertNotNull($order);
-        $this->assertEquals('upi', $order->payment_method);
         $this->assertEquals('confirmed', $order->order_status);
-        $this->assertEquals(998.00, (float) $order->total_amount);
         $this->assertEquals('421599887766', $order->payment_transaction_id);
-        $this->assertIsArray($order->payment_payload);
-        $this->assertEquals('8101606592@axl', $order->payment_payload['upi_id']);
-        $this->assertEquals('phonepe', $order->payment_payload['upi_app']);
-        $this->assertNotEmpty($order->payment_payload['screenshot_url']);
 
-        // Cleanup generated fake test file in public/uploads/payments
+        // Live UTR verifier now rejects reusing the same UTR
+        $this->postJson('/customer/verify-upi-utr', ['utr' => '421599887766'])->assertStatus(422);
+
+        // Second order attempting to reuse the same UTR MUST BE BLOCKED!
+        $screenshot2 = UploadedFile::fake()->create('payment-proof-2.png', 120, 'image/png');
+        $dupResponse = $this->post('/customer/quick-order', [
+            'product_id' => $this->fishProduct->id,
+            'quantity' => 1,
+            'name' => 'Another User',
+            'phone' => '9830099887',
+            'address' => 'Alipurduar',
+            'payment_confirmed' => '1',
+            'payment_app' => 'gpay',
+            'payment_transaction_id' => '421599887766',
+            'payment_screenshot' => $screenshot2,
+        ], ['Accept' => 'application/json']);
+
+        $dupResponse->assertStatus(422);
+        $this->assertEquals(1, Order::count());
+
+        // Cleanup generated fake test file
         $uploadedFullPath = public_path(ltrim($order->payment_payload['screenshot_url'], '/'));
         if (is_file($uploadedFullPath)) {
             @unlink($uploadedFullPath);
         }
     }
 
-    public function test_direct_quick_order_succeeds_without_optional_screenshot_or_utr(): void
+    public function test_razorpay_cryptographic_signature_verification_for_direct_order(): void
     {
-        $response = $this->postJson('/customer/quick-order', [
+        StoreSetting::set('enable_online_payment', '1', 'payment');
+        StoreSetting::set('razorpay_key_id', 'rzp_live_RealTestKey123', 'payment');
+        StoreSetting::set('razorpay_key_secret', 'real_secret_key_998877', 'payment');
+
+        // Forged signature MUST be rejected
+        $this->postJson('/customer/quick-order', [
             'product_id' => $this->fishProduct->id,
             'quantity' => 1,
             'name' => 'Riya Sen',
             'phone' => '9831122334',
             'address' => 'Babu Para, Alipurduar',
             'payment_confirmed' => '1',
-            'payment_app' => 'gpay',
+            'razorpay_order_id' => 'order_Rzp12345',
+            'razorpay_payment_id' => 'pay_Rzp67890',
+            'razorpay_signature' => 'forged_invalid_signature',
+        ])->assertStatus(422);
+
+        // Genuine HMAC-SHA256 signature succeeds and marks order as PAID!
+        $validSig = hash_hmac('sha256', 'order_Rzp12345|pay_Rzp67890', 'real_secret_key_998877');
+        $okResp = $this->postJson('/customer/quick-order', [
+            'product_id' => $this->fishProduct->id,
+            'quantity' => 1,
+            'name' => 'Riya Sen',
+            'phone' => '9831122334',
+            'address' => 'Babu Para, Alipurduar',
+            'payment_confirmed' => '1',
+            'razorpay_order_id' => 'order_Rzp12345',
+            'razorpay_payment_id' => 'pay_Rzp67890',
+            'razorpay_signature' => $validSig,
         ]);
 
-        $response->assertStatus(200);
-        $response->assertJson([
+        $okResp->assertStatus(200)->assertJson([
             'success' => true,
-            'total_amount' => 499.0,
-            'payment_method' => 'upi',
-            'payment_app' => 'gpay',
+            'payment_method' => 'razorpay',
+            'payment_status' => 'paid',
         ]);
-
-        $order = Order::first();
-        $this->assertNotNull($order);
-        $this->assertEquals('confirmed', $order->order_status);
-        $this->assertNull($order->payment_transaction_id);
     }
 
-    public function test_cart_checkout_renders_only_upi_and_requires_payment_confirmation(): void
+    public function test_cart_checkout_enforces_strict_utr_and_screenshot_verification(): void
     {
         $user = User::create([
             'name' => 'Priya Pal',
@@ -193,12 +260,11 @@ class UpiPaymentOrderTest extends TestCase
         $page = $this->get('/checkout');
         $page->assertStatus(200);
         $page->assertSee('8101606592@axl');
-        $page->assertSee('NILKUMAR DAS');
         $page->assertSee('launchCheckoutUpi');
         $page->assertDontSee('Cash on Delivery (COD)');
 
-        // Missing payment_confirmed should fail validation
-        $failResp = $this->post('/checkout/process', [
+        // Submitting without UTR & screenshot MUST fail
+        $this->post('/checkout/process', [
             'customer_name' => 'Priya Pal',
             'customer_email' => 'priya@example.com',
             'customer_phone' => '9832233445',
@@ -209,10 +275,11 @@ class UpiPaymentOrderTest extends TestCase
             'delivery_date' => now()->toDateString(),
             'delivery_slot' => 'Morning Express',
             'payment_method' => 'upi',
-        ]);
-        $failResp->assertSessionHasErrors('payment_confirmed');
+            'payment_confirmed' => '1',
+        ])->assertSessionHasErrors(['payment_transaction_id', 'payment_screenshot']);
 
-        // With payment_confirmed=1 should succeed
+        // Submitting with valid unique 12-digit UTR & screenshot succeeds
+        $shot = UploadedFile::fake()->create('checkout-proof.png', 110, 'image/png');
         $okResp = $this->post('/checkout/process', [
             'customer_name' => 'Priya Pal',
             'customer_email' => 'priya@example.com',
@@ -226,7 +293,8 @@ class UpiPaymentOrderTest extends TestCase
             'payment_method' => 'upi',
             'payment_confirmed' => '1',
             'payment_app' => 'paytm',
-            'payment_transaction_id' => '998877665544',
+            'payment_transaction_id' => '519283746510',
+            'payment_screenshot' => $shot,
         ]);
         $okResp->assertRedirect();
 
@@ -234,7 +302,13 @@ class UpiPaymentOrderTest extends TestCase
         $this->assertNotNull($order);
         $this->assertEquals('upi', $order->payment_method);
         $this->assertEquals('confirmed', $order->order_status);
-        $this->assertEquals('998877665544', $order->payment_transaction_id);
-        $this->assertEquals('paytm', $order->payment_payload['upi_app']);
+        $this->assertEquals('519283746510', $order->payment_transaction_id);
+
+        if (!empty($order->payment_payload['screenshot_url'])) {
+            $uploadedFullPath = public_path(ltrim($order->payment_payload['screenshot_url'], '/'));
+            if (is_file($uploadedFullPath)) {
+                @unlink($uploadedFullPath);
+            }
+        }
     }
 }

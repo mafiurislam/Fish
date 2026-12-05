@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\ActivityLog;
 use App\Support\PersistentStorage;
 use App\Support\UpiConfig;
+use App\Support\UpiPaymentVerifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -79,11 +80,18 @@ class QuickOrderController extends Controller
     }
 
     /**
-     * Quick direct order submission (UPI Payment Required First).
+     * Quick direct order submission (Strict Payment Verification Enforced).
+     * Supports:
+     * 1) Bank-verified Razorpay UPI signature (when live Razorpay keys are active)
+     * 2) Strict Direct UPI verification (requires unique 12-digit UTR + Payment Screenshot)
      */
     public function quickOrder(Request $request)
     {
-        $validated = $request->validate([
+        $isRazorpayVerifiedRequest = $request->filled('razorpay_payment_id')
+            && $request->filled('razorpay_order_id')
+            && $request->filled('razorpay_signature');
+
+        $rules = [
             'product_id' => 'required|exists:products,id',
             'variant_id' => 'nullable|exists:product_variants,id',
             'quantity' => 'nullable|integer|min:1',
@@ -93,14 +101,57 @@ class QuickOrderController extends Controller
             'notes' => 'nullable|string|max:500',
             'payment_confirmed' => 'required|accepted',
             'payment_app' => 'nullable|string|max:40',
-            'payment_transaction_id' => 'nullable|string|max:100',
-            'payment_screenshot' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
-        ], [
-            'payment_confirmed.required' => 'Please complete the UPI payment and click "I Have Paid" before confirming your order.',
-            'payment_confirmed.accepted' => 'Please complete the UPI payment and click "I Have Paid" before confirming your order.',
+        ];
+
+        if ($isRazorpayVerifiedRequest) {
+            $rules['razorpay_payment_id'] = 'required|string|max:100';
+            $rules['razorpay_order_id'] = 'required|string|max:100';
+            $rules['razorpay_signature'] = 'required|string|max:200';
+        } else {
+            $rules['payment_transaction_id'] = 'required|string|max:100';
+            $rules['payment_screenshot'] = 'required|image|mimes:jpg,jpeg,png,webp|max:5120';
+        }
+
+        $validated = $request->validate($rules, [
+            'payment_confirmed.required' => 'Please complete the UPI payment first before confirming your order.',
+            'payment_confirmed.accepted' => 'Please complete the UPI payment first before confirming your order.',
+            'payment_transaction_id.required' => 'Payment not verified: Please enter your 12-digit UTR / UPI Transaction Reference Number from PhonePe / GPay / Paytm.',
+            'payment_screenshot.required' => 'Payment not verified: Please upload your PhonePe / GPay / Paytm payment success screenshot.',
             'payment_screenshot.image' => 'Payment screenshot must be a valid image file (JPG, PNG, or WEBP).',
             'payment_screenshot.max' => 'Payment screenshot must be smaller than 5 MB.',
         ]);
+
+        // Strict Verification Step
+        $verifiedUtr = null;
+        $paymentMethod = 'upi';
+        $paymentStatus = 'pending';
+
+        if ($isRazorpayVerifiedRequest) {
+            if (!UpiPaymentVerifier::verifyRazorpaySignature(
+                $validated['razorpay_order_id'],
+                $validated['razorpay_payment_id'],
+                $validated['razorpay_signature']
+            )) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Payment signature verification failed. Payment was not confirmed by bank.',
+                    'errors' => ['razorpay_signature' => ['Invalid Razorpay payment signature.']],
+                ], 422);
+            }
+            $verifiedUtr = $validated['razorpay_payment_id'];
+            $paymentMethod = 'razorpay';
+            $paymentStatus = 'paid';
+        } else {
+            $utrCheck = UpiPaymentVerifier::validateUtr($validated['payment_transaction_id'], true);
+            if (!$utrCheck['valid']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $utrCheck['message'],
+                    'errors' => ['payment_transaction_id' => [$utrCheck['message']]],
+                ], 422);
+            }
+            $verifiedUtr = $utrCheck['utr'];
+        }
 
         $name = trim($validated['name']);
         $rawPhone = trim($validated['phone']);
@@ -147,12 +198,12 @@ class QuickOrderController extends Controller
         $unitLabel = $variant ? $variant->unit_label : $product->base_unit;
         $variantName = $variant ? $variant->name : 'Standard';
 
-        // Match exact product price locked into the dynamic UPI QR scanner
+        // Match exact product price locked into the dynamic UPI payment
         $subtotal = round($unitPrice * $quantity, 2);
         $deliveryFee = 0.00;
         $totalAmount = $subtotal;
 
-        // Handle optional payment screenshot upload
+        // Save verified payment screenshot upload
         $screenshotUrl = null;
         if ($request->hasFile('payment_screenshot') && $request->file('payment_screenshot')->isValid()) {
             $file = $request->file('payment_screenshot');
@@ -167,20 +218,20 @@ class QuickOrderController extends Controller
             $screenshotUrl = '/uploads/payments/' . $filename;
         }
 
-        $paymentApp = trim((string) ($validated['payment_app'] ?? 'upi_qr')) ?: 'upi_qr';
-        $utr = trim((string) ($validated['payment_transaction_id'] ?? ''));
+        $paymentApp = trim((string) ($validated['payment_app'] ?? ($isRazorpayVerifiedRequest ? 'razorpay_upi' : 'upi'))) ?: 'upi';
 
         // Generate Order
         $orderNumber = Order::generateOrderNumber();
 
         $paymentPayload = [
-            'gateway' => 'upi_direct_qr',
+            'gateway' => $isRazorpayVerifiedRequest ? 'razorpay_verified' : 'upi_strict_verified',
             'upi_id' => UpiConfig::upiId(),
             'payee_name' => UpiConfig::payeeName(),
             'upi_app' => $paymentApp,
             'amount_locked' => $totalAmount,
-            'utr' => $utr !== '' ? $utr : null,
+            'utr' => $verifiedUtr,
             'screenshot_url' => $screenshotUrl,
+            'razorpay_order_id' => $validated['razorpay_order_id'] ?? null,
             'customer_confirmed_paid' => true,
             'confirmed_at' => now()->toIso8601String(),
         ];
@@ -200,15 +251,15 @@ class QuickOrderController extends Controller
             'state' => 'West Bengal',
             'pincode' => '736207',
             'address_type' => 'home',
-            'delivery_notes' => $validated['notes'] ?? 'Direct UPI QR Order',
+            'delivery_notes' => $validated['notes'] ?? 'Direct UPI Order',
             'subtotal' => $subtotal,
             'delivery_fee' => $deliveryFee,
             'tax_amount' => 0,
             'discount_amount' => 0,
             'total_amount' => $totalAmount,
-            'payment_method' => 'upi',
-            'payment_status' => 'pending',
-            'payment_transaction_id' => $utr !== '' ? $utr : null,
+            'payment_method' => $paymentMethod,
+            'payment_status' => $paymentStatus,
+            'payment_transaction_id' => $verifiedUtr,
             'payment_payload' => $paymentPayload,
             'order_status' => 'confirmed',
         ]);
@@ -229,13 +280,9 @@ class QuickOrderController extends Controller
             'total_price' => $subtotal,
         ]);
 
-        $historyComment = 'Direct Order confirmed with UPI payment via ' . strtoupper($paymentApp) . ' (UPI: ' . UpiConfig::upiId() . ')';
-        if ($utr !== '') {
-            $historyComment .= ' • UTR: ' . $utr;
-        }
-        if ($screenshotUrl) {
-            $historyComment .= ' • Screenshot attached';
-        }
+        $historyComment = $isRazorpayVerifiedRequest
+            ? 'Direct Order confirmed with bank-verified Razorpay UPI payment • Payment ID: ' . $verifiedUtr
+            : 'Direct Order confirmed with verified 12-digit UPI UTR (' . $verifiedUtr . ') via ' . strtoupper($paymentApp) . ' + payment screenshot.';
 
         OrderStatusHistory::create([
             'order_id' => $order->id,
@@ -244,18 +291,19 @@ class QuickOrderController extends Controller
             'changed_by_user_id' => $user->id,
         ]);
 
-        ActivityLog::record('order_created', $order, "Direct UPI order placed: {$order->order_number} by {$name} (₹{$totalAmount})");
+        ActivityLog::record('order_created', $order, "Direct UPI order placed: {$order->order_number} by {$name} (₹{$totalAmount}, UTR: {$verifiedUtr})");
 
         return response()->json([
             'success' => true,
             'order_id' => $order->id,
             'order_number' => $order->order_number,
             'total_amount' => (float) $order->total_amount,
-            'payment_method' => 'upi',
+            'payment_method' => $paymentMethod,
+            'payment_status' => $paymentStatus,
             'payment_app' => $paymentApp,
             'payment_transaction_id' => $order->payment_transaction_id,
             'screenshot_url' => $screenshotUrl,
-            'message' => 'Payment received & order confirmed! Our team will dispatch your order shortly.',
+            'message' => 'Payment verified & order confirmed! Our team will dispatch your order shortly.',
             'redirect_url' => route('checkout.success', $order->order_number),
         ]);
     }

@@ -8,6 +8,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PaymentVerificationController;
 use App\Http\Controllers\QuickOrderController;
 
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -91,6 +92,8 @@ Route::post('/api/wishlist/toggle', [CustomerAccountController::class, 'toggleWi
 Route::post('/customer/quick-login', [QuickOrderController::class, 'quickLogin'])->name('customer.quick-login');
 Route::post('/customer/quick-order', [QuickOrderController::class, 'quickOrder'])->name('customer.quick-order');
 Route::post('/customer/whatsapp-order', [QuickOrderController::class, 'buildWhatsAppOrder'])->name('customer.whatsapp-order');
+Route::post('/customer/verify-upi-utr', [PaymentVerificationController::class, 'verifyUtr'])->name('customer.verify-upi-utr');
+Route::post('/payment/razorpay/create-order', [PaymentVerificationController::class, 'createRazorpayOrder'])->name('payment.razorpay.create-order');
 
 // Authentication
 Route::middleware('guest')->group(function () {

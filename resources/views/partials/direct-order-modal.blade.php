@@ -2,7 +2,7 @@
     $upiCfg = \App\Support\UpiConfig::frontendConfig();
 @endphp
 
-<!-- Direct Order Checkout Modal (Single-Screen Instant UPI Launch — No Intermediate QR Page) -->
+<!-- Direct Order Checkout Modal (Strict Payment Verification — Cannot Submit Without Real Payment) -->
 <div id="directOrderModal"
      class="fixed inset-0 z-50 overflow-y-auto hidden"
      aria-labelledby="modal-title"
@@ -27,8 +27,8 @@
             <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100 pr-8">
                 <span class="text-xl">⚡</span>
                 <div>
-                    <h3 id="modal-title" class="text-base sm:text-lg font-extrabold text-slate-900 font-heading">Direct Order &amp; Instant UPI Pay</h3>
-                    <p id="do_header_subtitle" class="text-xs text-slate-500">Enter address &amp; tap Pay — opens PhonePe, GPay or Paytm directly with exact price</p>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-extrabold text-slate-900 font-heading">Direct Order &amp; Verified UPI Payment</h3>
+                    <p id="do_header_subtitle" class="text-xs text-slate-500">Complete payment in PhonePe / GPay / Paytm first to unlock order submission</p>
                 </div>
             </div>
 
@@ -36,6 +36,24 @@
             <div id="directOrderError" class="hidden mb-3 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
                 <span class="text-rose-500 font-bold">⚠️</span>
                 <span id="directOrderErrorText"></span>
+            </div>
+
+            <!-- Payment Cancelled / Returned Without Paying Warning Banner -->
+            <div id="do_not_paid_warning" class="hidden mb-3 p-3 bg-amber-50 border border-amber-300 text-amber-950 text-xs rounded-xl space-y-1.5">
+                <div class="flex items-start gap-2">
+                    <span class="text-base leading-none">🚫</span>
+                    <div>
+                        <div class="font-extrabold">Payment Not Completed!</div>
+                        <div id="do_not_paid_warning_text" class="text-[11px] text-amber-900 mt-0.5">
+                            You returned without finishing payment in your UPI app. Order submission stays locked until payment is completed and verified.
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <button type="button" onclick="openDirectOrderVerificationPanel()" class="text-[11px] font-bold text-purple-800 hover:underline cursor-pointer">
+                        Already paid from another phone? Enter 12-digit UTR &amp; Screenshot &rarr;
+                    </button>
+                </div>
             </div>
 
             <!-- Single-Screen Direct Order Form -->
@@ -138,7 +156,8 @@
                         <span id="do_total_calc" class="text-emerald-700 text-base">₹0.00</span>
                     </div>
 
-                    <!-- Compact Instant App Selector Pills (Stays on this same page — no QR page!) -->
+                    @if(!$upiCfg['razorpay_enabled'])
+                    <!-- Compact Instant App Selector Pills (No separate QR screen) -->
                     <div class="pt-1.5 border-t border-slate-200/80">
                         <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
                             <span>Pay Directly With:</span>
@@ -159,9 +178,10 @@
                             </button>
                         </div>
                     </div>
+                    @endif
                 </div>
 
-                <!-- PRIMARY ACTION 1: Direct Instant Launch to Customer's UPI App (PhonePe / GPay / Paytm) -->
+                <!-- PRIMARY ACTION 1: Direct Instant Launch to Customer's UPI App (Stays visible if customer cancels/hits Back!) -->
                 <div id="do_pay_launch_area" class="space-y-2">
                     <button type="button"
                             id="do_proceed_pay_btn"
@@ -171,83 +191,90 @@
                         <span>&rarr;</span>
                     </button>
                     <p class="text-[11px] text-center text-slate-500">
-                        Opens PhonePe, Google Pay, Paytm or your installed UPI app directly with exact price pre-filled.
+                        🔒 Payment is mandatory. Opens PhonePe, Google Pay, or Paytm directly with exact price pre-filled.
                     </p>
                 </div>
 
-                <!-- PRIMARY ACTION 2: Appears INLINE right here immediately after UPI App launches (NO separate QR page!) -->
-                <div id="do_after_launch_area" class="hidden space-y-2.5">
-                    <div class="nkd-inline-pay-status">
-                        <div class="flex items-start gap-2.5">
-                            <span class="text-lg leading-none mt-0.5">📱</span>
-                            <div class="flex-1 text-xs">
+                <!-- PRIMARY ACTION 2: Strict Payment Verification Panel (ONLY opens after customer genuinely switches to UPI app & returns!) -->
+                <div id="do_verify_panel" class="hidden space-y-3">
+                    <div class="nkd-inline-pay-status space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="text-xs">
                                 <div class="font-extrabold text-purple-950">
-                                    UPI App Opened — Pay <span id="do_launched_amount" class="text-purple-800">₹0.00</span> to {{ $upiCfg['payee_name'] }}
+                                    🔒 Verify Your <span id="do_launched_amount" class="text-purple-800">₹0.00</span> UPI Payment
                                 </div>
                                 <div class="text-[11px] text-slate-600 mt-0.5">
-                                    Finish payment in PhonePe / GPay / Paytm, then tap the green button below to submit &amp; confirm your order.
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2 mt-2">
-                                    <button type="button" onclick="launchDirectUpiPayment(true)" class="nkd-qr-util-btn">
-                                        🔄 Open UPI App Again
-                                    </button>
-                                    <button type="button" onclick="window.NkdUpiPay && window.NkdUpiPay.copyUpiId(this)" class="nkd-qr-util-btn">
-                                        📋 Copy {{ $upiCfg['upi_id'] }}
-                                    </button>
-                                    <button type="button" onclick="toggleDesktopQrFallback()" class="nkd-qr-util-btn">
-                                        💻 Paying on PC? QR
-                                    </button>
+                                    Enter the <strong>12-digit UTR / UPI Ref No.</strong> &amp; upload your <strong>Payment Screenshot</strong> from PhonePe / GPay / Paytm to unlock Order Confirmation.
                                 </div>
                             </div>
                         </div>
 
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="launchDirectUpiPayment(true)" class="nkd-qr-util-btn">
+                                🔄 Pay Again in UPI App
+                            </button>
+                            <button type="button" onclick="window.NkdUpiPay && window.NkdUpiPay.copyUpiId(this)" class="nkd-qr-util-btn">
+                                📋 Copy {{ $upiCfg['upi_id'] }}
+                            </button>
+                            <button type="button" onclick="toggleDesktopQrFallback()" class="nkd-qr-util-btn">
+                                💻 Paying on PC? QR
+                            </button>
+                        </div>
+
                         <!-- Optional Desktop-Only Inline QR Fallback (Hidden by default) -->
-                        <div id="do_desktop_qr_wrap" class="hidden mt-3 pt-3 border-t border-purple-200/70 text-center">
+                        <div id="do_desktop_qr_wrap" class="hidden pt-2 border-t border-purple-200/70 text-center">
                             <div class="nkd-qr-canvas-wrap" style="padding:6px;margin-bottom:4px;">
                                 <canvas id="do_qr_canvas" width="360" height="360" style="width:156px;height:156px;" aria-label="Desktop Fallback UPI QR"></canvas>
                             </div>
                             <div class="text-[11px] font-bold text-slate-700">{{ $upiCfg['payee_name'] }} • {{ $upiCfg['upi_id'] }}</div>
                         </div>
-                    </div>
 
-                    <!-- Compact Optional Proof Toggle (keeps screen ultra-clean) -->
-                    <div>
-                        <button type="button"
-                                onclick="toggleDirectOrderProofFields()"
-                                class="text-[11px] font-bold text-slate-500 hover:text-purple-700 underline cursor-pointer">
-                            + Add UTR / Payment Screenshot (Optional)
-                        </button>
-                        <div id="do_optional_proof_wrap" class="hidden nkd-proof-box mt-2">
-                            <div class="space-y-2 text-xs">
-                                <input type="text"
-                                       id="do_utr"
-                                       name="payment_transaction_id"
-                                       maxlength="100"
-                                       placeholder="Enter 12-digit UTR / UPI Ref No. (optional)"
-                                       class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 focus:border-emerald-500 outline-hidden">
-                                <input type="file"
-                                       id="do_screenshot"
-                                       name="payment_screenshot"
-                                       accept="image/*"
-                                       onchange="previewDirectOrderScreenshot(this)"
-                                       class="w-full text-[11px] text-slate-600 bg-white border border-slate-200 rounded-xl p-1.5 cursor-pointer">
-                                <div id="do_screenshot_preview_wrap" class="nkd-screenshot-preview hidden">
-                                    <img id="do_screenshot_preview_img" src="" alt="Payment Screenshot Preview">
-                                    <div class="flex-1 min-w-0">
-                                        <div id="do_screenshot_preview_name" class="text-[11px] font-bold text-slate-800 truncate"></div>
-                                        <div class="text-[10px] text-emerald-700 font-semibold">✓ Attached</div>
-                                    </div>
-                                    <button type="button" onclick="clearDirectOrderScreenshot()" class="text-xs font-bold text-rose-600 px-2 py-1 cursor-pointer">Remove</button>
+                        <!-- Mandatory Verification Field 1: 12-Digit Unique UTR -->
+                        <div class="pt-1 text-xs space-y-1">
+                            <label for="do_utr" class="block font-bold text-slate-800">
+                                1. 12-Digit UTR / UPI Ref Number <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text"
+                                   id="do_utr"
+                                   name="payment_transaction_id"
+                                   inputmode="numeric"
+                                   maxlength="12"
+                                   oninput="onDirectOrderUtrInput(this)"
+                                   placeholder="Enter exact 12-digit UTR (e.g. 421598761234)"
+                                   class="w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-wider text-slate-900 focus:border-purple-600 outline-hidden">
+                            <div id="do_utr_status" class="text-[11px] font-semibold text-slate-500">
+                                Check PhonePe → History → Transfer Details → 12-digit UTR
+                            </div>
+                        </div>
+
+                        <!-- Mandatory Verification Field 2: Payment Success Screenshot -->
+                        <div class="text-xs space-y-1">
+                            <label for="do_screenshot" class="block font-bold text-slate-800">
+                                2. Upload Payment Success Screenshot <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="file"
+                                   id="do_screenshot"
+                                   name="payment_screenshot"
+                                   accept="image/*"
+                                   onchange="previewDirectOrderScreenshot(this)"
+                                   class="w-full text-[11px] text-slate-700 bg-white border-2 border-slate-200 rounded-xl p-1.5 cursor-pointer">
+                            <div id="do_screenshot_preview_wrap" class="nkd-screenshot-preview hidden">
+                                <img id="do_screenshot_preview_img" src="" alt="Payment Screenshot Preview">
+                                <div class="flex-1 min-w-0">
+                                    <div id="do_screenshot_preview_name" class="text-[11px] font-bold text-slate-800 truncate"></div>
+                                    <div class="text-[10px] text-emerald-700 font-bold">✓ Screenshot verified &amp; attached</div>
                                 </div>
+                                <button type="button" onclick="clearDirectOrderScreenshot()" class="text-xs font-bold text-rose-600 px-2 py-1 cursor-pointer">Remove</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Final Confirm & Submit Order Button -->
+                    <!-- LOCKED UNTIL BOTH UTR & SCREENSHOT ARE VERIFIED! -->
                     <button type="submit"
                             id="do_submit_btn"
+                            disabled
                             class="nkd-paid-confirm-btn">
-                        <span>✅ Payment Done (<span id="do_confirm_amount">₹0.00</span>) — Submit Order</span>
+                        <span id="do_submit_btn_label">🔒 Complete Payment Verification to Unlock Submit</span>
                     </button>
                 </div>
 
@@ -275,7 +302,7 @@
 
             <h3 id="success-modal-title" class="text-xl font-extrabold text-slate-900 font-heading">Order Confirmed Successfully!</h3>
             <p class="text-xs text-slate-500 mt-1">
-                Your UPI payment &amp; order have been received. Our team will verify and dispatch your order shortly.
+                Your verified UPI payment &amp; order have been received. Our team will dispatch your order shortly.
             </p>
 
             <div class="my-5 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-left text-xs space-y-1.5">
@@ -289,10 +316,10 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-slate-500">Payment Method:</span>
-                    <span id="succ_payment_method" class="font-bold text-purple-700">UPI Online (PhonePe / GPay / Paytm)</span>
+                    <span id="succ_payment_method" class="font-bold text-purple-700">UPI Online (Verified)</span>
                 </div>
                 <div id="succ_utr_row" class="hidden flex justify-between">
-                    <span class="text-slate-500">UTR / Ref:</span>
+                    <span class="text-slate-500">Verified UTR / Ref:</span>
                     <span id="succ_order_utr" class="font-mono font-bold text-slate-800">-</span>
                 </div>
                 <div id="succ_screenshot_row" class="hidden pt-2 border-t border-slate-200 mt-2">
