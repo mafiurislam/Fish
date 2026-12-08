@@ -80,6 +80,11 @@
 
                         <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
                             <span class="font-black text-emerald-700 text-sm">₹{{ number_format($prod->base_price, 2) }}</span>
+                            @if($prod->formatted_per_piece_price !== null)
+                                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md text-[10px] font-extrabold">
+                                    ₹{{ $prod->formatted_per_piece_price }} per pieces
+                                </span>
+                            @endif
                             <span class="text-slate-300">•</span>
                             <span class="font-bold {{ $prod->stock_quantity <= 0 ? 'text-rose-600' : 'text-slate-700' }}">
                                 Stock: {{ (float)$prod->stock_quantity }}
@@ -169,6 +174,11 @@
                                 <div class="font-extrabold text-slate-900 text-sm font-heading">
                                     ₹{{ number_format($prod->base_price, 2) }}
                                 </div>
+                                @if($prod->formatted_per_piece_price !== null)
+                                    <div class="mt-0.5 inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md text-[10px] font-extrabold">
+                                        ₹{{ $prod->formatted_per_piece_price }} per pieces
+                                    </div>
+                                @endif
                             </td>
 
                             <td class="py-3.5 px-4 whitespace-nowrap">

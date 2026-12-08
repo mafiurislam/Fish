@@ -226,15 +226,25 @@
             </div>
 
             <!-- Price Block -->
-            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60 flex items-baseline gap-3">
-                <span class="text-3xl font-extrabold text-slate-900" x-text="'₹' + currentPrice.toFixed(2)"></span>
-                <span class="text-base text-slate-400 line-through" x-show="comparePrice && comparePrice > currentPrice" x-text="'₹' + (comparePrice ? comparePrice.toFixed(2) : '')"></span>
-                <span class="text-xs text-slate-500 font-medium" x-text="'per ' + unitLabel"></span>
-                
-                <template x-if="comparePrice && comparePrice > currentPrice">
-                    <span class="ml-auto bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-full"
-                          x-text="Math.round(((comparePrice - currentPrice) / comparePrice) * 100) + '% OFF'"></span>
-                </template>
+            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60 space-y-2">
+                <div class="flex items-baseline gap-3">
+                    <span class="text-3xl font-extrabold text-slate-900" x-text="'₹' + currentPrice.toFixed(2)"></span>
+                    <span class="text-base text-slate-400 line-through" x-show="comparePrice && comparePrice > currentPrice" x-text="'₹' + (comparePrice ? comparePrice.toFixed(2) : '')"></span>
+                    <span class="text-xs text-slate-500 font-medium" x-text="'per ' + unitLabel"></span>
+                    
+                    <template x-if="comparePrice && comparePrice > currentPrice">
+                        <span class="ml-auto bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-full"
+                              x-text="Math.round(((comparePrice - currentPrice) / comparePrice) * 100) + '% OFF'"></span>
+                    </template>
+                </div>
+
+                @if($product->formatted_per_piece_price !== null)
+                    <div class="pt-2 border-t border-slate-200/70 flex items-center gap-2">
+                        <span class="inline-flex items-center bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-extrabold px-3 py-1 rounded-xl">
+                            ₹{{ $product->formatted_per_piece_price }} per pieces
+                        </span>
+                    </div>
+                @endif
             </div>
 
             <!-- Owner-Configured Min & Max Order Quantity Info Banner -->

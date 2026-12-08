@@ -21,6 +21,7 @@ class Product extends Model
         'product_type',
         'base_unit',
         'base_price',
+        'per_piece_price',
         'compare_price',
         'is_loose_weight',
         'weight_increment_kg',
@@ -48,6 +49,7 @@ class Product extends Model
 
     protected $casts = [
         'base_price' => 'decimal:2',
+        'per_piece_price' => 'decimal:2',
         'compare_price' => 'decimal:2',
         'is_loose_weight' => 'boolean',
         'weight_increment_kg' => 'decimal:3',
@@ -308,6 +310,22 @@ class Product extends Model
             return round((($this->compare_price - $this->base_price) / $this->compare_price) * 100);
         }
         return null;
+    }
+
+    public function getFormattedPerPiecePriceAttribute(): ?string
+    {
+        if ($this->per_piece_price === null) {
+            return null;
+        }
+
+        $value = (float) $this->per_piece_price;
+        if ($value <= 0) {
+            return null;
+        }
+
+        return floor($value) == $value
+            ? number_format($value, 0, '.', '')
+            : number_format($value, 2, '.', '');
     }
 
     /**

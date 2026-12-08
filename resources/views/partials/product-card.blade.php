@@ -103,6 +103,11 @@
                 <span class="text-sm sm:text-base font-black text-slate-900 leading-tight" x-text="'₹' + currentPrice.toFixed(0)"></span>
                 <span class="text-[10px] text-slate-400 line-through leading-tight font-medium" x-show="comparePrice && comparePrice > currentPrice" x-text="'₹' + (comparePrice ? comparePrice.toFixed(0) : '')"></span>
             </div>
+            @if($product->formatted_per_piece_price !== null)
+                <div class="mt-0.5 inline-flex items-center gap-1 text-[10px] sm:text-xs font-extrabold text-emerald-700 leading-tight truncate">
+                    <span>₹{{ $product->formatted_per_piece_price }} per pieces</span>
+                </div>
+            @endif
         </div>
 
         <!-- Quick Add to Cart with auto-set Min Quantity -->

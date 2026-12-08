@@ -178,6 +178,7 @@ class AdminProductController extends Controller
             'name' => 'required|string|max:200',
             'category_id' => 'nullable|exists:categories,id',
             'base_price' => 'required|numeric|min:0',
+            'per_piece_price' => 'nullable|numeric|min:0',
             'stock_quantity' => 'required|numeric|min:0',
             'min_order_quantity' => 'required|numeric|min:1',
             'uploaded_primary_path' => 'nullable|string|max:255',
@@ -218,6 +219,9 @@ class AdminProductController extends Controller
         $minOrder = (float) $validated['min_order_quantity'];
 
         $validated['category_id'] = $selectedCat->id;
+        $validated['per_piece_price'] = (isset($validated['per_piece_price']) && $validated['per_piece_price'] !== '')
+            ? (float) $validated['per_piece_price']
+            : null;
         $validated['sku'] = 'SKU-' . strtoupper(Str::random(8));
         $validated['product_type'] = 'countable';
         $validated['base_unit'] = 'piece';
@@ -341,6 +345,7 @@ class AdminProductController extends Controller
             'name' => 'required|string|max:200',
             'category_id' => 'nullable|exists:categories,id',
             'base_price' => 'required|numeric|min:0',
+            'per_piece_price' => 'nullable|numeric|min:0',
             'stock_quantity' => 'required|numeric|min:0',
             'min_order_quantity' => 'required|numeric|min:1',
             'uploaded_primary_path' => 'nullable|string|max:255',
@@ -358,6 +363,11 @@ class AdminProductController extends Controller
         $preuploadedPrimary = $this->resolvePreuploadedPath($validated['uploaded_primary_path'] ?? null);
         unset($validated['primary_image'], $validated['gallery_images'], $validated['uploaded_primary_path'], $validated['uploaded_gallery_paths']);
 
+        if ($request->exists('per_piece_price')) {
+            $validated['per_piece_price'] = (isset($validated['per_piece_price']) && $validated['per_piece_price'] !== '')
+                ? (float) $validated['per_piece_price']
+                : null;
+        }
         $validated['min_order_quantity'] = (float) $validated['min_order_quantity'];
         $validated['max_order_quantity'] = self::UNLIMITED_MAX_ORDER; // real cap = available stock
         $validated['manage_stock'] = true;

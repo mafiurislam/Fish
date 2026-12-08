@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Support\CatalogCategoryBootstrap;
 use App\Support\PersistentStorage;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -26,10 +28,24 @@ class AppServiceProvider extends ServiceProvider
 
         if (!$this->app->runningUnitTests()) {
             try {
+                $this->ensureProductPerPiecePriceColumn();
                 CatalogCategoryBootstrap::ensureInitialized();
             } catch (\Throwable $e) {
                 // Ignore during initial schema creation before migrations run
             }
+        }
+    }
+
+    /**
+     * Ensure existing deploy-safe persistent databases automatically get the
+     * per_piece_price column without requiring manual CLI migrations on shared hosting.
+     */
+    private function ensureProductPerPiecePriceColumn(): void
+    {
+        if (Schema::hasTable('products') && !Schema::hasColumn('products', 'per_piece_price')) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->decimal('per_piece_price', 10, 2)->nullable()->after('base_price');
+            });
         }
     }
 

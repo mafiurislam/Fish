@@ -198,7 +198,7 @@
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900 font-heading">3. Price &amp; Quantity</h3>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
                         Price (₹) <span class="text-rose-500">*</span>
@@ -214,6 +214,26 @@
                                placeholder="150"
                                class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl pl-8 pr-3.5 py-3 text-slate-900 font-black text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20">
                     </div>
+                </div>
+
+                <div>
+                    <label class="block font-extrabold text-slate-800 text-xs sm:text-sm mb-1.5">
+                        Per Piece Price (₹)
+                    </label>
+                    <div class="flex bg-slate-50 border border-slate-300 rounded-xl overflow-hidden">
+                        <span class="px-3 flex items-center font-black text-slate-500 text-sm bg-slate-100 border-r border-slate-200 select-none">₹</span>
+                        <input type="number"
+                               step="0.01"
+                               min="0"
+                               name="per_piece_price"
+                               value="{{ old('per_piece_price') }}"
+                               placeholder="25"
+                               class="w-full min-w-0 bg-slate-50 focus:bg-white px-3 py-3 text-slate-900 font-black text-base focus:outline-hidden">
+                        <span class="px-3 flex items-center font-extrabold text-emerald-700 text-xs bg-emerald-50 border-l border-emerald-200 whitespace-nowrap select-none">
+                            per pieces
+                        </span>
+                    </div>
+                    <span class="text-[10px] text-slate-500 block mt-1">Enter only the price number — "per pieces" is added automatically</span>
                 </div>
 
                 <div>
